@@ -1,26 +1,34 @@
 ---
 import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import { lessons, paths, topics, getPath } from "../../data/learning";
-
-const results = [
-  ...lessons.map((lesson) => ({
-    title: lesson.title, description: lesson.summary, type: "Lesson", href: `/learn/${lesson.slug}/`,
-    context: getPath(lesson.pathSlug)?.title ?? "Lesson", external: false,
-    search: [lesson.title, lesson.summary, getPath(lesson.pathSlug)?.title, getPath(lesson.pathSlug)?.skills.join(" "), ...lesson.sections.flatMap((section) => [section.heading, ...(Array.isArray(section.body) ? section.body : [section.body])])].join(" ").toLowerCase(),
-  })),
-  ...paths.map((path) => ({ title: path.title, description: path.description, type: "Course", href: `/paths/${path.slug}/`, context: path.status === "preview" ? "Preview course" : "Starter course", external: false, search: `${path.title} ${path.category} ${path.description} ${path.skills.join(" ")}`.toLowerCase() })),
-  ...topics.map((topic) => ({ title: topic.name, description: topic.description, type: "Topic", href: topic.pathSlug ? `/paths/${topic.pathSlug}/` : topic.resource ?? "/contribute/", context: topic.pathSlug ? topic.category : topic.resource ? "External resource" : "Coming soon · suggest this topic", external: !topic.pathSlug && Boolean(topic.resource), search: `${topic.name} ${topic.category} ${topic.description}`.toLowerCase() })),
-];
+import { searchEntries as results } from "../../data/search";
 ---
 
-<SiteLayout title="Search the library · DishaStack" description="Search technology lessons, courses, and topics.">
-  <section class="search-page shell" data-filter-page>
-    <div class="search-page-header"><p class="community-kicker">THE LIBRARY</p><h1>What would you like to understand?</h1><p>Search lessons, courses, and topics from across the library.</p></div>
-    <div class="search-page-controls"><label class="search-field search-page-input"><span aria-hidden="true">⌕</span><input type="search" data-filter-search placeholder="Try Python, HTTP, accessibility…" aria-label="Search the library" /></label><span class="result-count" data-filter-count role="status" aria-live="polite">{results.length} results</span></div>
-    <noscript><p class="detail-note">Enable JavaScript to filter the library. You can still browse all entries below.</p></noscript>
-    <div class="search-results">{results.map((result) => <article class="search-result" data-filter-card data-search={result.search}><div><span class="search-result-type">{result.type}</span><span class="search-result-context">{result.context}</span></div><h2><a href={siteUrl(result.href)} target={result.external ? "_blank" : undefined} rel={result.external ? "noreferrer" : undefined}>{result.title}</a></h2><p>{result.description}</p></article>)}</div>
-    <div class="empty-results" data-filter-empty hidden><h2>No matches yet.</h2><p>Try another search, or help the community fill this gap.</p><button class="button button-outline button-small" type="button" data-filter-clear>Clear search</button> <a class="button button-dark button-small" href={siteUrl("/contribute/")}>Suggest a topic</a></div>
+<SiteLayout title="Search the library · OpenLearning" description="Search technology lessons, courses, and topics.">
+  <section class="library-page shell" data-filter-page data-filter-match="words" data-filter-sort="relevance">
+    <div class="library-heading">
+      <p class="library-kicker">The library / Search</p>
+      <h1>Find what you need.</h1>
+      <p>Search across topics, courses, and lessons.</p>
+    </div>
+    <form class="library-search-line" role="search" action={siteUrl("/search/")} method="get" transition:name="library-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5"/><path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="library-query">Search what you want to learn</label>
+      <input id="library-query" type="search" name="q" data-filter-search placeholder="Search what you want to learn" autocomplete="off" />
+      <button type="submit" aria-label="Search the library"><span aria-hidden="true">↵</span></button>
+    </form>
+    <div class="library-list-heading"><span data-filter-count role="status" aria-live="polite">{results.length} results</span><a href={siteUrl("/topics/")}>Browse all topics <span aria-hidden="true">→</span></a></div>
+    <noscript><p class="library-note">Enable JavaScript to filter the library. You can still browse every entry below.</p></noscript>
+    <div class="library-results">
+      {results.map((result) => <article class="library-result" data-filter-card data-search={result.search} data-title={result.title}>
+        <a class="library-result-link" href={siteUrl(result.href)} target={result.external ? "_blank" : undefined} rel={result.external ? "noreferrer" : undefined}>
+          <div><p class="library-result-meta">{result.type}<span aria-hidden="true"> / </span>{result.context}</p><h2>{result.title}</h2><p class="library-result-description">{result.description}</p></div>
+          <span class="library-result-arrow" aria-hidden="true">{result.external ? "↗" : "→"}</span>
+          {result.external && <span class="sr-only">(opens in a new tab)</span>}
+        </a>
+      </article>)}
+    </div>
+    <div class="library-empty" data-filter-empty hidden><h2>No matches yet.</h2><p>Try another search, or help the community fill this gap.</p><button type="button" data-filter-clear>Clear search</button><a href={siteUrl("/contribute/")}>Suggest a topic</a></div>
   </section>
   <script>import "../../scripts/filters.ts";</script>
 </SiteLayout>

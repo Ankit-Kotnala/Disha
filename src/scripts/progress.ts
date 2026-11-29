@@ -1,3 +1,5 @@
+import { readSession } from "./auth-state";
+
 export type LearnerProgress = {
   lastLesson?: string;
   startedPaths: string[];
@@ -10,6 +12,9 @@ export type LearnerProgress = {
 };
 
 export const storageKey = "dishastack-progress-v1";
+export type SyncMeta = { version: number; dirty: boolean; conflict?: boolean };
+export const accountProgressKey = (id: string) => "openlearning:progress:" + encodeURIComponent(id);
+const accountMetaKey = (id: string) => "openlearning:sync:" + encodeURIComponent(id);
 const emptyProgress: LearnerProgress = {
   startedPaths: [],
   completedLessons: [],
@@ -21,7 +26,7 @@ const emptyProgress: LearnerProgress = {
   lastLesson: undefined,
 };
 
-function freshProgress(): LearnerProgress {
+export function freshProgress(): LearnerProgress {
   return {
     ...emptyProgress,
     startedPaths: [],
@@ -46,15 +51,94 @@ function stringArrayMap(value: unknown, preserveIndexes = false): Record<string,
   ]));
 }
 
-export function readProgress(): LearnerProgress {
+function readFrom(key: string): LearnerProgress {
   try {
-    const saved = localStorage.getItem(storageKey);
+    const saved = localStorage.getItem(key);
     if (!saved) return freshProgress();
     const parsed: unknown = JSON.parse(saved);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return freshProgress();
     return sanitizeProgress(parsed);
   } catch {
     return freshProgress();
+  }
+}
+
+export function readProgress(): LearnerProgress {
+  const session = readSession();
+  return readFrom(session ? accountProgressKey(session.user.id) : storageKey);
+}
+
+export function readGuestProgress(): LearnerProgress {
+  return readFrom(storageKey);
+}
+
+export function readAccountProgress(id: string): LearnerProgress {
+  return readFrom(accountProgressKey(id));
+}
+
+export function hasGuestProgress(): boolean {
+  const progress = readGuestProgress();
+  return Boolean(progress.lastLesson || progress.startedPaths.length || progress.completedLessons.length
+    || progress.savedLessons.length || progress.completedChallenges.length || progress.completedProjects.length
+    || Object.keys(progress.projectChecks).length || Object.keys(progress.reflections).length);
+}
+
+export function importGuestProgress(): boolean {
+  if (!readSession() || !hasGuestProgress()) return false;
+  const current = readProgress();
+  const guest = readGuestProgress();
+  const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+  const checks = { ...current.projectChecks };
+  for (const [key, values] of Object.entries(guest.projectChecks)) checks[key] = union(checks[key] ?? [], values);
+  const reflections = { ...current.reflections };
+  for (const [key, values] of Object.entries(guest.reflections)) {
+    const existing = reflections[key] ?? [];
+    reflections[key] = Array.from({ length: Math.max(existing.length, values.length) }, (_, index) => existing[index] || values[index] || "");
+  }
+  writeProgress({
+    lastLesson: current.lastLesson ?? guest.lastLesson,
+    startedPaths: union(current.startedPaths, guest.startedPaths),
+    completedLessons: union(current.completedLessons, guest.completedLessons),
+    savedLessons: union(current.savedLessons, guest.savedLessons),
+    completedChallenges: union(current.completedChallenges, guest.completedChallenges),
+    completedProjects: union(current.completedProjects, guest.completedProjects),
+    projectChecks: checks,
+    reflections,
+  });
+  return true;
+}
+
+export function readSyncMeta(id: string): SyncMeta {
+  try {
+    const raw = localStorage.getItem(accountMetaKey(id));
+    if (!raw) return { version: 0, dirty: false };
+    const value = JSON.parse(raw) as SyncMeta;
+    return {
+      version: Number.isSafeInteger(value.version) && value.version >= 0 ? value.version : 0,
+      dirty: value.dirty === true,
+      conflict: value.conflict === true,
+    };
+  } catch {
+    return { version: 0, dirty: false };
+  }
+}
+
+export function writeSyncMeta(id: string, meta: SyncMeta): void {
+  try { localStorage.setItem(accountMetaKey(id), JSON.stringify(meta)); } catch { /* Storage may be blocked. */ }
+}
+
+export function hasAccountProgress(id: string): boolean {
+  try { return localStorage.getItem(accountProgressKey(id)) !== null; } catch { return false; }
+}
+
+export function writeAccountProgress(id: string, value: unknown, meta: SyncMeta): boolean {
+  try {
+    localStorage.setItem(accountProgressKey(id), JSON.stringify(sanitizeProgress(value)));
+    localStorage.setItem(accountMetaKey(id), JSON.stringify(meta));
+    window.dispatchEvent(new CustomEvent("dishastack:progress-change"));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -75,7 +159,12 @@ function sanitizeProgress(value: unknown): LearnerProgress {
 
 export function writeProgress(progress: LearnerProgress): void {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(progress));
+    const session = readSession();
+    localStorage.setItem(session ? accountProgressKey(session.user.id) : storageKey, JSON.stringify(progress));
+    if (session) {
+      const meta = readSyncMeta(session.user.id);
+      writeSyncMeta(session.user.id, { ...meta, dirty: true });
+    }
     window.dispatchEvent(new CustomEvent("dishastack:progress-change"));
   } catch {
     // Storage can be unavailable in restricted browser contexts.
@@ -85,7 +174,7 @@ export function writeProgress(progress: LearnerProgress): void {
 export function restoreProgressBackup(payload: unknown): boolean {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
   const backup = payload as Record<string, unknown>;
-  if (backup.app !== "dishastack" || backup.version !== 1 || !backup.progress || typeof backup.progress !== "object") return false;
+  if (!["dishastack", "openlearning"].includes(String(backup.app)) || backup.version !== 1 || !backup.progress || typeof backup.progress !== "object") return false;
   writeProgress(sanitizeProgress(backup.progress));
   return true;
 }

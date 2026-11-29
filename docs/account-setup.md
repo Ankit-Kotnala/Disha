@@ -1,0 +1,63 @@
+# Set up accounts locally
+
+OpenLearning's learning pages work without an account. Google sign-in and cross-device progress additionally need the separate Node.js API and MongoDB Atlas.
+
+## 1. Allow your computer to connect to Atlas
+
+1. Sign in to [MongoDB Atlas](https://cloud.mongodb.com/) and choose the project containing your cluster.
+2. Open **Database** and confirm the cluster is running. If it is paused, choose **Resume** and wait until it is ready.
+3. Under **Security**, open **Database & Network Access** (in some Atlas layouts, **Network Access**).
+4. Open the **IP Access List** tab, choose **Add IP Address**, select **Add Current IP Address**, and confirm. Wait until the entry is active.
+5. In **Database Users**, check that your database user has permission to read and write the `openlearning` database. A user scoped to this database needs the `readWrite` role.
+
+The access-list entry above covers the computer/network you are using now. If your public IP changes, add the new address. A deployed backend connects from its hosting provider, so that host needs its own Atlas network access; your computer's entry will not grant it access. See [Atlas connection prerequisites](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) and [connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/).
+
+## 2. Configure the API
+
+From the repository root, install dependencies:
+
+```sh
+npm install
+npm install --prefix server
+```
+
+If `server/.env` does not exist, copy `server/.env.example` to `server/.env`. Open `server/.env` on your own computer and set:
+
+- `MONGODB_URI`: your Atlas connection string, including the database user's username and password. If the password contains special URI characters, percent-encode them in the connection string.
+- `GOOGLE_CLIENT_ID`: your Google OAuth **Web application** client ID. The Google client secret is not needed by this sign-in flow.
+- `SESSION_SECRET`: a unique random secret of at least 32 bytes. Generate one locally using `openssl rand -hex 32` and paste it into this field.
+- `ALLOWED_ORIGINS`: the exact frontend origins allowed to call the API, separated by commas. For local development, this can be `http://localhost:4321,http://127.0.0.1:4321`.
+
+Do not commit the `.env` file or share its contents. Restart the API after changing it.
+
+With the cluster accessible and the environment set, run:
+
+```sh
+npm run init-db --prefix server
+```
+
+This creates the `openlearning` database and the `users` and `progress` collections if they do not already exist. Existing data is retained. A successful command prints `OpenLearning database is ready.`
+
+## 3. Configure Google and the frontend
+
+In [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients), open your Web application client and add the origins you use under **Authorized JavaScript origins**. For example, add `http://localhost:4321` for local development and `https://ankit-kotnala.github.io` for the GitHub Pages site. An origin contains no path. If you use `127.0.0.1` locally, add that origin separately. See [Google's OAuth client setup](https://developers.google.com/workspace/guides/create-credentials).
+
+If `.env` in the repository root does not exist, copy `.env.example` to `.env`. Set `PUBLIC_GOOGLE_CLIENT_ID` to the same client ID as the API and set `PUBLIC_API_URL=http://127.0.0.1:8787` for local development. These two values are public frontend configuration; neither should contain a password or client secret.
+
+Run the API and frontend in separate terminals:
+
+```sh
+npm run dev --prefix server
+```
+
+```sh
+npm run dev
+```
+
+Open Astro's local URL and visit **Sign in**. You can explicitly import existing browser progress after signing in. Without the API, learners can still use the site and save progress in their browser.
+
+## 4. Deploy the account service
+
+GitHub Pages can host the static frontend, but it cannot run the API. Deploy the `server/` directory as a separate Node.js service. For Vercel, select `server` as the project root; the `api/` files are Node.js functions. Set the four backend variables from `server/.env.example` in the host's private environment settings, including `https://ankit-kotnala.github.io` in `ALLOWED_ORIGINS`. Configure Atlas to allow the backend's outbound network, not just your computer's IP. Vercel functions normally use dynamic outbound IPs; its [static-IP option](https://vercel.com/changelog/static-ips-are-now-available-for-more-secure-connectivity) is available on paid plans. Check the host's current network options before choosing a deployment setup.
+
+In the GitHub repository, go to **Settings → Secrets and variables → Actions → Variables** and add `PUBLIC_API_URL` (the deployed API origin) and `PUBLIC_GOOGLE_CLIENT_ID` (the public client ID). A new GitHub Pages build is needed after changing these variables. Never put the MongoDB URI or session secret in GitHub Pages variables or frontend files.

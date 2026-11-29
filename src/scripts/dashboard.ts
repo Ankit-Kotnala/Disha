@@ -1,5 +1,8 @@
 import { clearProgress, readProgress, restoreProgressBackup } from "./progress";
 import { siteUrl } from "../utils/paths";
+import { onPageLoad } from "../utils/page-lifecycle";
+import { readSession } from "./auth-state";
+import { bindSyncControls } from "./sync-ui";
 
 type DashboardModel = {
   paths: { slug: string; title: string; lessonSlugs: string[]; projectSlug: string; status: string }[];
@@ -7,9 +10,11 @@ type DashboardModel = {
   projects: { slug: string; title: string }[];
 };
 
+onPageLoad((signal) => {
 const modelElement = document.querySelector<HTMLScriptElement>("[data-dashboard-model]");
 const root = document.querySelector<HTMLElement>("[data-dashboard]");
 if (modelElement && root) {
+  bindSyncControls(root, signal);
   const model = JSON.parse(modelElement.textContent ?? "{}") as DashboardModel;
   const byLesson = new Map(model.lessons.map((lesson) => [lesson.slug, lesson]));
   const byProject = new Map(model.projects.map((project) => [project.slug, project]));
@@ -46,6 +51,8 @@ if (modelElement && root) {
 
   const render = () => {
     const progress = readProgress();
+    const saveNote = root.querySelector<HTMLElement>("[data-current-save]");
+    if (saveNote) saveNote.textContent = readSession() ? "Account progress" : "Stored on this device";
     const lastLesson = progress.lastLesson ? byLesson.get(progress.lastLesson) : undefined;
     const currentPath = (lastLesson && model.paths.find((path) => path.slug === lastLesson.pathSlug))
       ?? [...progress.startedPaths].reverse().map((slug) => model.paths.find((path) => path.slug === slug)).find(Boolean)
@@ -127,12 +134,12 @@ if (modelElement && root) {
 
   const status = root.querySelector<HTMLElement>("[data-backup-status]");
   root.querySelector<HTMLButtonElement>("[data-export-progress]")?.addEventListener("click", () => {
-    const payload = { app: "dishastack", version: 1, exportedAt: new Date().toISOString(), progress: readProgress() };
+    const payload = { app: "openlearning", version: 1, exportedAt: new Date().toISOString(), progress: readProgress() };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "dishastack-progress.json";
+    anchor.download = "openlearning-progress.json";
     anchor.click();
     URL.revokeObjectURL(url);
     if (status) status.textContent = "Backup downloaded. Keep the file somewhere you can find it.";
@@ -144,7 +151,7 @@ if (modelElement && root) {
     if (!file) return;
     try {
       const restored = restoreProgressBackup(JSON.parse(await file.text()) as unknown);
-      if (status) status.textContent = restored ? "Backup restored in this browser." : "This file is not a DishaStack progress backup.";
+      if (status) status.textContent = restored ? "Backup restored in this browser." : "This file is not an OpenLearning progress backup.";
     } catch {
       if (status) status.textContent = "The selected file could not be read as a progress backup.";
     }
@@ -152,9 +159,12 @@ if (modelElement && root) {
   });
 
   root.querySelector<HTMLButtonElement>("[data-reset-progress]")?.addEventListener("click", () => {
-    if (window.confirm("Clear all DishaStack progress saved in this browser?")) clearProgress();
+    const message = readSession() ? "Clear your account progress? This will sync to your account." : "Clear OpenLearning progress saved in this browser?";
+    if (window.confirm(message)) clearProgress();
   });
-  window.addEventListener("dishastack:progress-change", render);
-  window.addEventListener("storage", render);
+  window.addEventListener("dishastack:progress-change", render, { signal });
+  window.addEventListener("storage", render, { signal });
+  window.addEventListener("openlearning:session-change", render, { signal });
   render();
 }
+});

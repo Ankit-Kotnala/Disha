@@ -1,5 +1,7 @@
 import { addProgressItem, readProgress, setLastLesson, toggleSavedLesson } from "./progress";
+import { onPageLoad } from "../utils/page-lifecycle";
 
+onPageLoad(() => {
 document.querySelectorAll<HTMLElement>("[data-lesson]").forEach((lesson) => {
   const slug = lesson.dataset.lessonSlug ?? "";
   const pathSlug = lesson.dataset.lessonPathSlug ?? "";
@@ -76,4 +78,5 @@ document.querySelectorAll<HTMLElement>("[data-lesson]").forEach((lesson) => {
     addProgressItem("completedLessons", slug);
     renderComplete();
   });
+});
 });

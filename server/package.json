@@ -1,0 +1,19 @@
+{
+  "name": "openlearning-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env dev.mjs",
+    "init-db": "node --env-file-if-exists=.env scripts/init-db.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "google-auth-library": "^11.3.4",
+    "jose": "^6.2.18",
+    "mongodb": "^7.9.1"
+  }
+}

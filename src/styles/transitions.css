@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(library-search),
+  ::view-transition-group(learning-destination) {
+    animation-duration: .42s;
+    animation-timing-function: cubic-bezier(.22, .8, .25, 1);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: .25s;
+  }
+}

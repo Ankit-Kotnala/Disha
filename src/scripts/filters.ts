@@ -1,3 +1,7 @@
+import { scoreSearch } from "../utils/search-match";
+import { onPageLoad } from "../utils/page-lifecycle";
+
+onPageLoad(() => {
 const filterPages = document.querySelectorAll<HTMLElement>("[data-filter-page]");
 
 filterPages.forEach((page) => {
@@ -15,8 +19,12 @@ filterPages.forEach((page) => {
   const apply = () => {
     const query = (search?.value ?? "").trim().toLowerCase();
     let visible = 0;
-    cards.forEach((card) => {
-      const textMatch = (card.dataset.search ?? "").includes(query);
+    const ranked = cards.map((card, index) => {
+      const searchable = card.dataset.search ?? "";
+      const score = page.dataset.filterMatch === "words"
+        ? scoreSearch(query, card.dataset.title ?? "", searchable)
+        : searchable.includes(query) ? 0 : null;
+      const textMatch = score !== null;
       const categoryMatch = !category || category.value === "all" || card.dataset.category === category.value;
       const levelMatch = !level || level.value === "all" || card.dataset.level === level.value;
       const selectedStatus = status?.value ?? "all";
@@ -28,7 +36,13 @@ filterPages.forEach((page) => {
       const show = textMatch && categoryMatch && levelMatch && statusMatch;
       card.hidden = !show;
       if (show) visible += 1;
+      return { card, index, score: score ?? Number.MAX_SAFE_INTEGER };
     });
+    if (page.dataset.filterSort === "relevance" && cards[0]?.parentElement) {
+      const parent = cards[0].parentElement;
+      ranked.sort((a, b) => query ? a.score - b.score || a.index - b.index : a.index - b.index);
+      ranked.forEach(({ card }) => parent.append(card));
+    }
     if (count) count.textContent = `${visible} ${visible === 1 ? "result" : "results"}`;
     if (empty) empty.hidden = visible !== 0;
   };
@@ -46,4 +60,5 @@ filterPages.forEach((page) => {
     search?.focus();
   });
   apply();
+});
 });

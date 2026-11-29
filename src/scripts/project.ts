@@ -1,5 +1,7 @@
 import { addProgressItem, readProgress, saveReflection, toggleProjectRequirement } from "./progress";
+import { onPageLoad } from "../utils/page-lifecycle";
 
+onPageLoad((signal) => {
 document.querySelectorAll<HTMLElement>("[data-project]").forEach((project) => {
   const slug = project.dataset.projectSlug ?? "";
   const requirements = [...project.querySelectorAll<HTMLButtonElement>("[data-project-requirement]")];
@@ -41,6 +43,7 @@ document.querySelectorAll<HTMLElement>("[data-project]").forEach((project) => {
     addProgressItem("completedProjects", slug);
     render();
   });
-  window.addEventListener("dishastack:progress-change", render);
+  window.addEventListener("dishastack:progress-change", render, { signal });
   render();
+});
 });

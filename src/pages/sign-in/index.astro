@@ -3,19 +3,37 @@ import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 ---
 
-<SiteLayout title="Account and sync · DishaStack" description="Learn how DishaStack currently saves progress and how to keep a backup.">
-  <section class="account-page shell">
-    <div class="account-card">
-      <p class="eyebrow">DishaStack account</p>
-      <h1>Keep learning without a sign-in.</h1>
-      <p class="account-lede">This version runs as a free static website, so account sync between devices is not enabled. Your course progress, bookmarks, and project checklist stay in this browser.</p>
-      <div class="account-status"><span class="status-indicator"></span><div><strong>Local learning is available</strong><p>Start a course now. No email, password, or payment details are needed.</p></div></div>
-      <div class="account-actions"><a class="button button-dark" href={siteUrl("/dashboard/")}>Go to My Learning</a><a class="button button-outline" href={siteUrl("/paths/")}>Browse courses</a></div>
-      <div class="account-divider"></div>
-      <h2>Moving to another browser?</h2>
-      <p>Open My Learning and download a progress backup. You can restore that file on another browser on this device or another device.</p>
-      <a class="text-link" href={siteUrl("/dashboard/")}>Open progress backup tools</a>
+<SiteLayout title="Your account · OpenLearning" description="Sign in to keep your learning progress with you.">
+  <section class="account-shell shell" data-account>
+    <p class="library-kicker">Your space / Account</p>
+    <div class="account-layout">
+      <div class="account-main">
+        <div data-account-signed-out>
+          <h1>Keep your place.</h1>
+          <p class="account-intro">Sign in to save your progress and pick up where you left off on another device.</p>
+          <div class="google-sign-in" data-google-button></div>
+          <p class="account-message" data-google-unavailable hidden>Google sign-in is being set up. You can keep learning in this browser.</p>
+          <p class="account-message" data-account-message role="status" aria-live="polite"></p>
+          <div class="account-divider"></div>
+          <p class="account-secondary">Prefer to start now? Your progress can be saved in this browser without signing in.</p>
+          <a class="account-link" href={siteUrl("/dashboard/")}>Continue to My learning <span aria-hidden="true">→</span></a>
+        </div>
+        <div data-account-signed-in hidden>
+          <h1>Your account.</h1>
+          <p class="account-intro">Signed in as <strong data-account-name></strong>.</p>
+          <p class="account-sync" data-account-sync role="status" aria-live="polite"></p>
+          <button class="button button-outline" type="button" data-account-reauth hidden>Sign in again</button>
+          <div class="account-actions"><a class="button button-dark" href={siteUrl("/dashboard/")}>Open My learning</a><button class="button button-outline" type="button" data-account-signout>Sign out</button></div>
+          <div class="account-import" data-account-import-wrap hidden><h2>Progress on this browser</h2><p>Add local lessons and bookmarks to this account. Existing account notes are kept when both contain an answer.</p><button type="button" data-account-import>Import browser progress</button></div>
+          <div class="account-conflict" data-sync-conflict hidden><h2>Progress differs on another device.</h2><p>Both copies are safe. Choose which version should be kept in your account.</p><button type="button" data-sync-cloud>Use cloud version</button><button type="button" data-sync-device>Keep this device’s version</button></div>
+        </div>
+      </div>
+      <aside class="account-aside">
+        <p class="library-kicker">What stays with you</p>
+        <ul><li>Lessons you’ve completed</li><li>Saved lessons and projects</li><li>Your place in a course</li></ul>
+        <p>Learning is free, with or without an account.</p>
+      </aside>
     </div>
-    <aside class="account-aside"><span class="eyebrow">Account sync</span><h2>What’s needed to enable it</h2><p>Cross-device accounts need an identity provider and a small database service. This GitHub Pages build has neither, so it does not collect login credentials or claim progress is synced.</p><a href={siteUrl("/about/")} class="text-link">About DishaStack</a></aside>
   </section>
+  <script>import "../../scripts/account.ts";</script>
 </SiteLayout>

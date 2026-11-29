@@ -1,5 +1,7 @@
 import { addProgressItem, readProgress } from "./progress";
+import { onPageLoad } from "../utils/page-lifecycle";
 
+onPageLoad((signal) => {
 document.querySelectorAll<HTMLElement>("[data-challenge]").forEach((challenge) => {
   const slug = challenge.dataset.challengeSlug ?? "greeting-template";
   const form = challenge.querySelector<HTMLFormElement>("[data-challenge-form]");
@@ -45,5 +47,6 @@ document.querySelectorAll<HTMLElement>("[data-challenge]").forEach((challenge) =
     solution.hidden = !solution.hidden;
     solutionButton.textContent = solution.hidden ? "Reveal explanation" : "Hide explanation";
   });
-  window.addEventListener("dishastack:progress-change", renderDone);
+  window.addEventListener("dishastack:progress-change", renderDone, { signal });
+});
 });

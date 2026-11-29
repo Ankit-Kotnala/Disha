@@ -1,23 +1,19 @@
 ---
 import { siteUrl } from "../utils/paths";
 import type { ContentStatus, Level } from "../data/learning";
-import StatusBadge from "./StatusBadge.astro";
+import { statusLabels } from "../data/learning";
 
-interface Topic { name: string; category: string; level: Level; status: ContentStatus; description: string; resource?: string; pathSlug?: string; lastReviewed?: string }
+interface Topic { name: string; category: string; level: Level; status: ContentStatus; description: string; resource?: string; pathSlug?: string }
 interface Props { topic: Topic }
 const { topic } = Astro.props;
-const href = topic.pathSlug ? `/paths/${topic.pathSlug}/` : topic.resource ?? "/contribute/";
+const href = topic.pathSlug ? "/paths/" + topic.pathSlug + "/" : topic.resource ?? "/contribute/";
 const external = !topic.pathSlug && Boolean(topic.resource);
-const searchText = `${topic.name} ${topic.category} ${topic.description}`.toLowerCase();
+const searchText = [topic.name, topic.category, topic.description].join(" ").toLowerCase();
 ---
-
-<article class="topic-card" data-filter-card data-search={searchText} data-category={topic.category} data-status={topic.status} data-level={topic.level}>
-  <div class="topic-card-copy">
-    <span class="eyebrow">{topic.category} <span>·</span> {topic.level}</span>
-    <h3>{external ? <a href={siteUrl(href)} target="_blank" rel="noreferrer">{topic.name}</a> : <a href={siteUrl(href)}>{topic.name}</a>}</h3>
-    <p>{topic.description}</p>
-    {topic.resource && <span class="topic-source">{topic.pathSlug ? "Course and reference" : "External learning resource"}{topic.lastReviewed ? ` · Reviewed ${topic.lastReviewed}` : ""}</span>}
-  </div>
-  <StatusBadge status={topic.status} />
-  <a class="topic-open" href={siteUrl(href)} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} aria-label={`${topic.status === "coming-soon" ? "Suggest content for" : "Open"} ${topic.name}`}>{topic.status === "coming-soon" ? "Suggest" : external ? "Reference" : "Explore"}</a>
+<article class="library-result topic-result" data-filter-card data-search={searchText} data-title={topic.name} data-category={topic.category} data-status={topic.status} data-level={topic.level}>
+  <a class="library-result-link" href={siteUrl(href)} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+    <div><p class="library-result-meta">{topic.category} <span aria-hidden="true">/</span> {topic.level}</p><h2>{topic.name}</h2><p class="library-result-description">{topic.description}</p></div>
+    <div class="topic-result-end"><span>{external ? "External resource" : statusLabels[topic.status]}</span><span aria-hidden="true">{external ? "↗" : "→"}</span></div>
+    {external && <span class="sr-only">(opens in a new tab)</span>}
+  </a>
 </article>

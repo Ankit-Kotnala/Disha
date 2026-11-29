@@ -1,6 +1,6 @@
-# Contributing to DishaStack
+# Contributing to OpenLearning
 
-DishaStack is a place to learn together. A clearer sentence, a working example, a correction, or a new explanation can all help. You do not have to be an expert to contribute.
+OpenLearning is a place to learn together. A clearer sentence, a working example, a correction, or a new explanation can all help. You do not have to be an expert to contribute.
 
 Please be welcoming and constructive. Explain your reasoning, be open to questions and review, and respect other contributors. Do not include personal information, secrets, or material you do not have permission to share.
 
