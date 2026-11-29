@@ -1,5 +1,6 @@
 ---
 import { siteUrl } from "../utils/paths";
+import { repositoryUrl } from "../data/community";
 ---
 <footer class="site-footer">
   <div class="shell footer-inner">
@@ -7,7 +8,7 @@ import { siteUrl } from "../utils/paths";
     <nav aria-label="Footer navigation">
       <a href={siteUrl("/about/")}>About</a>
       <a href={siteUrl("/contribute/")}>Contribute</a>
-      <a href="https://github.com/Ankit-Kotnala/Disha" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href={repositoryUrl} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </footer>

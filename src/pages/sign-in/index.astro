@@ -15,15 +15,15 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
           <p class="account-message" data-google-unavailable hidden>Google sign-in is being set up. You can keep learning in this browser.</p>
           <p class="account-message" data-account-message role="status" aria-live="polite"></p>
           <div class="account-divider"></div>
-          <p class="account-secondary">Prefer to start now? Your progress can be saved in this browser without signing in.</p>
-          <a class="account-link" href={siteUrl("/dashboard/")}>Continue to My learning <span aria-hidden="true">→</span></a>
+          <p class="account-secondary">Lessons are open to everyone. Sign in to view My learning.</p>
+          <a class="account-link" href={siteUrl("/topics/")}>Explore topics <span aria-hidden="true">→</span></a>
         </div>
         <div data-account-signed-in hidden>
           <h1>Your account.</h1>
           <p class="account-intro">Signed in as <strong data-account-name></strong>.</p>
           <p class="account-sync" data-account-sync role="status" aria-live="polite"></p>
           <button class="button button-outline" type="button" data-account-reauth hidden>Sign in again</button>
-          <div class="account-actions"><a class="button button-dark" href={siteUrl("/dashboard/")}>Open My learning</a><button class="button button-outline" type="button" data-account-signout>Sign out</button></div>
+          <div class="account-actions"><a class="button button-dark" href={siteUrl("/dashboard/")} data-open-learning hidden>Open My learning</a><button class="button button-outline" type="button" data-account-signout>Sign out</button></div>
           <div class="account-import" data-account-import-wrap hidden><h2>Progress on this browser</h2><p>Add local lessons and bookmarks to this account. Existing account notes are kept when both contain an answer.</p><button type="button" data-account-import>Import browser progress</button></div>
           <div class="account-conflict" data-sync-conflict hidden><h2>Progress differs on another device.</h2><p>Both copies are safe. Choose which version should be kept in your account.</p><button type="button" data-sync-cloud>Use cloud version</button><button type="button" data-sync-device>Keep this device’s version</button></div>
         </div>

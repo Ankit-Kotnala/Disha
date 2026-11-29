@@ -2,6 +2,7 @@
 import { searchEntries } from "../data/search";
 import { siteUrl } from "../utils/paths";
 import { ClientRouter } from "astro:transitions";
+import AccountDialog from "../components/AccountDialog.astro";
 import "../styles/transitions.css";
 
 const suggestionIndex = searchEntries.map(({ title, type, context, href, external, search }) => ({
@@ -102,12 +103,13 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
         </div>
         <nav class="landing-nav" aria-label="Explore OpenLearning">
           <a href={siteUrl("/topics/")}>Topics</a>
-          <a href={siteUrl("/dashboard/")}>My learning</a>
+          <a href={siteUrl("/dashboard/")} data-open-learning hidden>My learning</a>
           <a href={siteUrl("/sign-in/")} data-account-link>Sign in</a>
           <a href={siteUrl("/contribute/")}>Contribute</a>
         </nav>
         <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
       </form>
+      <AccountDialog />
     </main>
     <script is:inline type="application/json" id="landing-search-data" set:html={suggestionData}></script>
     <script>import "../scripts/landing";</script>
@@ -215,6 +217,11 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     width: min(760px, calc(100% - 48px));
   }
 
+  .landing[data-account-open] .landing-search {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .landing-nav {
     position: absolute;
     top: calc(100% + 8px);
@@ -244,6 +251,10 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   .landing-nav a:hover {
     background: rgba(255, 255, 255, .45);
+  }
+
+  .landing-nav a[hidden] {
+    display: none;
   }
 
   .landing-nav a:focus-visible {
