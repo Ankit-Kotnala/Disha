@@ -1,8 +1,9 @@
 ---
+import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { paths, lessons, projects } from "../../data/learning";
 const model = JSON.stringify({
-  paths: paths.map(({ slug, title, lessonSlugs, projectSlug }) => ({ slug, title, lessonSlugs, projectSlug })),
+  paths: paths.map(({ slug, title, lessonSlugs, projectSlug, status }) => ({ slug, title, lessonSlugs, projectSlug, status })),
   lessons: lessons.map(({ slug, title, duration, pathSlug }) => ({ slug, title, duration, pathSlug })),
   projects: projects.map(({ slug, title }) => ({ slug, title })),
 }).replace(/</g, "\\u003c");
@@ -12,14 +13,14 @@ const model = JSON.stringify({
   <div class="dashboard-shell shell" data-dashboard>
     <div class="dashboard-heading">
       <div><p class="eyebrow">My learning</p><h1>Your work, picked up where you left it.</h1><p class="dashboard-lede">Progress is saved in this browser. No account or sign-in is required.</p></div>
-      <a href="/sign-in/" class="dashboard-account-link">Account and sync <span aria-hidden="true">→</span></a>
+      <a href={siteUrl("/sign-in/")} class="dashboard-account-link">Account and sync</a>
     </div>
 
     <section class="resume-card" aria-labelledby="current-title">
       <div class="resume-card-label"><span class="eyebrow" data-current-label>YOUR CURRENT COURSE</span><span class="local-save-note"><i></i> Stored on this device</span></div>
       <div class="resume-card-body">
         <div class="resume-card-copy"><h2 data-current-title>Choose your first course.</h2><p data-current-description>Start with a small goal and build your knowledge one lesson at a time.</p></div>
-        <a href="/paths/" class="button button-dark" data-current-link>Browse courses</a>
+        <a href={siteUrl("/paths/")} class="button button-dark" data-current-link>Browse courses</a>
       </div>
       <div class="dashboard-progress" data-current-progress hidden>
         <div class="progress-meta"><span data-current-count>0 lessons</span><span data-current-percent>0%</span></div>
@@ -35,17 +36,17 @@ const model = JSON.stringify({
 
     <div class="dashboard-columns">
       <section class="dashboard-section">
-        <div class="dashboard-section-heading"><div><p class="eyebrow">For later</p><h2>Saved lessons</h2></div><a href="/paths/" class="text-link">Find a lesson <span aria-hidden="true">→</span></a></div>
+        <div class="dashboard-section-heading"><div><p class="eyebrow">For later</p><h2>Saved lessons</h2></div><a href={siteUrl("/paths/")} class="text-link">Find a lesson</a></div>
         <div class="dashboard-list" data-saved-list></div>
       </section>
       <section class="dashboard-section">
-        <div class="dashboard-section-heading"><div><p class="eyebrow">Your checkpoints</p><h2>Completed lessons</h2></div><a href="/paths/" class="text-link">All courses <span aria-hidden="true">→</span></a></div>
+        <div class="dashboard-section-heading"><div><p class="eyebrow">Your checkpoints</p><h2>Completed lessons</h2></div><a href={siteUrl("/paths/")} class="text-link">All courses</a></div>
         <div class="dashboard-list" data-completed-list></div>
       </section>
     </div>
 
     <section class="dashboard-section dashboard-project-section">
-      <div class="dashboard-section-heading"><div><p class="eyebrow">Make it tangible</p><h2>Projects</h2></div><a href="/projects/" class="text-link">Project library <span aria-hidden="true">→</span></a></div>
+      <div class="dashboard-section-heading"><div><p class="eyebrow">Make it tangible</p><h2>Projects</h2></div><a href={siteUrl("/projects/")} class="text-link">Project library</a></div>
       <div class="dashboard-list" data-project-list></div>
     </section>
 

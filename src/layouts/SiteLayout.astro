@@ -1,5 +1,7 @@
 ---
+import { siteUrl } from "../utils/paths";
 import "../styles/global.css";
+import "../styles/community.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 
@@ -9,8 +11,8 @@ interface Props {
 }
 
 const {
-  title = "DishaStack — Learn technology by building",
-  description = "Free technology courses with clear lessons, practice, and projects.",
+  title = "DishaStack — Learn together, build together",
+  description = "A community-built place to learn technology and make knowledge better together.",
 } = Astro.props;
 ---
 
@@ -21,7 +23,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f8f6" />
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={siteUrl("/favicon.svg")} type="image/svg+xml" />
     <title>{title}</title>
     <slot name="head" />
   </head>

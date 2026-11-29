@@ -1,4 +1,5 @@
 ---
+import { siteUrl } from "../utils/paths";
 import type { LearningPath } from "../data/learning";
 import ProgressBar from "./ProgressBar.astro";
 interface Props { path: LearningPath }
@@ -6,13 +7,13 @@ const { path } = Astro.props;
 const firstLesson = path.lessonSlugs[0];
 ---
 
-<div data-path-actions data-path-slug={path.slug} data-project-slug={path.projectSlug} data-lesson-slugs={path.lessonSlugs.join(",")}>
+<div data-path-actions data-path-slug={path.slug} data-path-status={path.status} data-project-slug={path.projectSlug} data-lesson-slugs={path.lessonSlugs.join(",")}>
   <div data-path-progress-view hidden style="max-width:380px;margin-top:17px"><ProgressBar value={0} label={`0 of ${path.lessonSlugs.length} lessons`} /></div>
   <div class="path-action-row">
-    <a href={`/learn/${firstLesson}/`} data-start-path class="button button-lime">{path.status === "complete" ? "Start this path" : "Try the preview lesson"}</a>
-    <a href={`/projects/${path.projectSlug}/`} class="button button-outline">View the project</a>
+    <a href={siteUrl(`/learn/${firstLesson}/`)} data-start-path class="button button-lime">{path.status === "complete" ? "Start this path" : "Try the preview lesson"}</a>
+    <a href={siteUrl(`/projects/${path.projectSlug}/`)} class="button button-outline">View the project</a>
   </div>
-  <p class="path-complete-note" data-path-complete-note hidden>You’ve completed every lesson in this path. Your project is the next step.</p>
+  <p class="path-complete-note" data-path-complete-note hidden>{path.status === "preview" ? "You’ve read the available preview. This course can keep growing with community contributions." : "You’ve completed the lessons in this starter course. Your project is the next step."}</p>
 </div>
 
 <script>

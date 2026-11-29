@@ -1,7 +1,8 @@
 import { clearProgress, readProgress, restoreProgressBackup } from "./progress";
+import { siteUrl } from "../utils/paths";
 
 type DashboardModel = {
-  paths: { slug: string; title: string; lessonSlugs: string[]; projectSlug: string }[];
+  paths: { slug: string; title: string; lessonSlugs: string[]; projectSlug: string; status: string }[];
   lessons: { slug: string; title: string; duration: string; pathSlug: string }[];
   projects: { slug: string; title: string }[];
 };
@@ -16,7 +17,7 @@ if (modelElement && root) {
   const appendLink = (container: HTMLElement, href: string, label: string, meta = "") => {
     const row = document.createElement("a");
     row.className = "saved-item";
-    row.href = href;
+    row.href = siteUrl(href);
     const title = document.createElement("strong");
     title.textContent = label;
     row.append(title);
@@ -25,11 +26,6 @@ if (modelElement && root) {
       detail.textContent = meta;
       row.append(detail);
     }
-    const arrow = document.createElement("span");
-    arrow.className = "saved-item-arrow";
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "→";
-    row.append(arrow);
     container.append(row);
   };
 
@@ -42,8 +38,8 @@ if (modelElement && root) {
     p.textContent = description;
     const a = document.createElement("a");
     a.className = "text-link";
-    a.href = href;
-    a.textContent = `${linkLabel} →`;
+    a.href = siteUrl(href);
+    a.textContent = linkLabel;
     wrapper.append(strong, p, a);
     container.replaceChildren(wrapper);
   };
@@ -76,10 +72,10 @@ if (modelElement && root) {
     if (currentPath) {
       if (title) title.textContent = currentPath.title;
       if (label) label.textContent = "YOUR CURRENT COURSE";
-      if (description) description.textContent = lessonToResume ? `Continue with “${lessonToResume.title}”.` : "You’ve completed the lessons. The project is your next step.";
+      if (description) description.textContent = lessonToResume ? `Continue with “${lessonToResume.title}”.` : currentPath.status === "preview" ? "You’ve read the available preview. More lessons can be added by the community." : "You’ve completed the lessons. The project is your next step.";
       if (link) {
-        link.href = lessonToResume ? `/learn/${lessonToResume.slug}/` : `/projects/${currentPath.projectSlug}/`;
-        link.textContent = lessonToResume ? "Continue learning" : "Open course project";
+        link.href = siteUrl(lessonToResume ? `/learn/${lessonToResume.slug}/` : currentPath.status === "preview" ? `/paths/${currentPath.slug}/` : `/projects/${currentPath.projectSlug}/`);
+        link.textContent = lessonToResume ? "Continue learning" : currentPath.status === "preview" ? "View course" : "Open course project";
       }
       if (progressBox) progressBox.hidden = false;
       if (fill) fill.style.width = `${percent}%`;
@@ -90,7 +86,7 @@ if (modelElement && root) {
       if (title) title.textContent = "Choose your first course.";
       if (label) label.textContent = "READY WHEN YOU ARE";
       if (description) description.textContent = "Start with a small goal and build your knowledge one lesson at a time.";
-      if (link) { link.href = "/paths/"; link.textContent = "Browse courses"; }
+      if (link) { link.href = siteUrl("/paths/"); link.textContent = "Browse courses"; }
       if (progressBox) progressBox.hidden = true;
     }
 

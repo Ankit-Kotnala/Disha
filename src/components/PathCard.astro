@@ -1,4 +1,5 @@
 ---
+import { siteUrl } from "../utils/paths";
 import type { LearningPath } from "../data/learning";
 import StatusBadge from "./StatusBadge.astro";
 
@@ -8,16 +9,16 @@ const searchText = `${path.title} ${path.category} ${path.level} ${path.skills.j
 ---
 
 <article class:list={["path-card", `accent-${path.accent}`, { "path-card-compact": compact }]} data-filter-card data-search={searchText} data-level={path.level} data-status={path.status}>
-  <div class="course-index" aria-hidden="true">{String(path.lessonSlugs.length).padStart(2, "0")}</div>
+  <div class="course-index" aria-hidden="true">&#123; &#125;</div>
   <div class="course-main">
     <div class="course-label"><span>{path.category}</span><span aria-hidden="true">/</span><span>{path.level}</span></div>
-    <h3><a href={`/paths/${path.slug}/`}>{path.title}</a></h3>
+    <h3><a href={siteUrl(`/paths/${path.slug}/`)}>{path.title}</a></h3>
     {!compact && <p class="path-description">{path.description}</p>}
     <div class="skill-tags">{path.skills.slice(0, compact ? 4 : 5).map((skill) => <span>{skill}</span>)}</div>
     <div data-path-progress data-path-slug={path.slug} data-lesson-slugs={path.lessonSlugs.join(",")} hidden></div>
   </div>
-  <div class="course-facts"><StatusBadge status={path.status} /><span>{path.duration}</span><span>{path.lessonSlugs.length} {path.lessonSlugs.length === 1 ? "lesson" : "lessons"}</span></div>
-  <a href={`/paths/${path.slug}/`} class="course-open" aria-label={`${path.status === "complete" ? "View" : "Preview"} ${path.title}`}><span>{path.status === "complete" ? "View course" : "Preview"}</span><span aria-hidden="true">→</span></a>
+  <div class="course-facts"><StatusBadge status={path.status} /><span>{path.duration}</span></div>
+  <a href={siteUrl(`/paths/${path.slug}/`)} class="course-open" aria-label={`${path.status === "complete" ? "View" : "Preview"} ${path.title}`}><span>{path.status === "complete" ? "View course" : "Preview"}</span></a>
 </article>
 
 <script>

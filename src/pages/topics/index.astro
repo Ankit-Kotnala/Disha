@@ -16,7 +16,7 @@ const categories = [...new Set(topics.map((topic) => topic.category))];
     </div>
     <div class="topic-list topic-grid">{topics.map((topic) => <TopicCard topic={topic} />)}</div>
     <div class="empty-results" data-filter-empty hidden><h3>No topics found</h3><p>Clear a filter or try a broader search.</p><button class="button button-outline button-small" type="button" data-filter-clear>Clear filters</button></div>
-    <div class="detail-note" style="margin-top:30px"><strong>How to read the labels:</strong> Complete path means lessons and a project are available. Preview means you can sample the direction. Curated resources link to outside learning material. Coming soon means we have not published the content yet.</div>
+    <div class="detail-note" style="margin-top:30px"><strong>How to read the labels:</strong> Starter course means lessons and a project are available. Preview means you can sample the direction. Curated resources link to outside learning material. Coming soon means we have not published the content yet.</div>
   </div></section>
   <script>import "../../scripts/filters.ts";</script>
 </SiteLayout>

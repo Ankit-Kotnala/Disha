@@ -1,4 +1,5 @@
 ---
+import { siteUrl } from "../utils/paths";
 import { paths } from "../data/learning";
 const goalPaths = [
   { goal: "web", slug: "build-your-first-web-app" },
@@ -19,7 +20,7 @@ const goalPaths = [
     <div hidden aria-hidden="true">{goalPaths.map(({ goal, path }) => <span data-goal-option={goal} data-slug={path.slug} data-title={path.title} data-description={path.description}></span>)}</div>
     <div class="goal-recommendation" data-goal-result role="status" hidden>
       <div><span class="eyebrow" data-goal-context></span><strong data-goal-title></strong><p data-goal-description></p></div>
-      <a class="button button-lime" data-goal-link href="/paths/">View path</a>
+      <a class="button button-lime" data-goal-link href={siteUrl("/paths/")}>View path</a>
     </div>
     <button class="goal-skip" type="button" data-goal-skip>Skip for now</button>
   </div>

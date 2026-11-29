@@ -10,6 +10,8 @@ filterPages.forEach((page) => {
   const empty = page.querySelector<HTMLElement>("[data-filter-empty]");
   const clear = page.querySelector<HTMLButtonElement>("[data-filter-clear]");
 
+  if (search) search.value = new URLSearchParams(window.location.search).get("q") ?? search.value;
+
   const apply = () => {
     const query = (search?.value ?? "").trim().toLowerCase();
     let visible = 0;
