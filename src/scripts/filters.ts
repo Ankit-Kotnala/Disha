@@ -43,4 +43,5 @@ filterPages.forEach((page) => {
     apply();
     search?.focus();
   });
+  apply();
 });

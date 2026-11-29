@@ -17,7 +17,7 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((lesson) => less
 
 <SiteLayout title={`${path.title} · DishaStack`} description={path.description}>
   <section class="path-detail-hero"><div class="shell">
-    <Breadcrumbs items={[{ label: "Learning paths", href: "/paths/" }, { label: path.title }]} />
+    <Breadcrumbs items={[{ label: "Courses", href: "/paths/" }, { label: path.title }]} />
     <StatusBadge status={path.status} />
     <span class="eyebrow path-eyebrow">{path.eyebrow}</span>
     <h1>{path.title}</h1><p>{path.description}</p>

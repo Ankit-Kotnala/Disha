@@ -1,7 +1,9 @@
-import { addProgressItem, readProgress, toggleSavedLesson } from "./progress";
+import { addProgressItem, readProgress, setLastLesson, toggleSavedLesson } from "./progress";
 
 document.querySelectorAll<HTMLElement>("[data-lesson]").forEach((lesson) => {
   const slug = lesson.dataset.lessonSlug ?? "";
+  const pathSlug = lesson.dataset.lessonPathSlug ?? "";
+  if (slug && pathSlug) setLastLesson(slug, pathSlug);
   const choices = [...lesson.querySelectorAll<HTMLButtonElement>("[data-answer-choice]")];
   const checkButton = lesson.querySelector<HTMLButtonElement>("[data-check-answer]");
   const answerResult = lesson.querySelector<HTMLElement>("[data-answer-result]");
