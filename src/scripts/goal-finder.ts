@@ -1,5 +1,7 @@
 import { siteUrl } from "../utils/paths";
+import { onPageLoad } from "../utils/page-lifecycle";
 
+onPageLoad(() => {
 const roots = document.querySelectorAll<HTMLElement>("[data-goal-finder]");
 
 roots.forEach((root) => {
@@ -37,4 +39,5 @@ roots.forEach((root) => {
     root.hidden = false;
     reopen.hidden = true;
   });
+});
 });

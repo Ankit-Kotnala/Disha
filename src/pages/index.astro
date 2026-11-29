@@ -1,5 +1,17 @@
 ---
+import { searchEntries } from "../data/search";
 import { siteUrl } from "../utils/paths";
+import { ClientRouter } from "astro:transitions";
+import "../styles/transitions.css";
+
+const suggestionIndex = searchEntries.map(({ title, type, context, href, external, search }) => ({
+  title, type, context, href: siteUrl(href), external, search,
+}));
+const introTopics = ["Python", "JavaScript", "Databases & SQL"].filter((title) =>
+  searchEntries.some((entry) => entry.type === "Topic" && entry.title === title)
+);
+// Do not let content containing "</script>" escape the JSON script element.
+const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -7,34 +19,98 @@ import { siteUrl } from "../utils/paths";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#e1e6e9" />
+    <meta name="theme-color" content="#dfe2dc" />
     <meta name="description" content="Search free, community-built lessons, courses, and topics." />
-    <link rel="icon" href={siteUrl("/favicon.svg")} type="image/svg+xml" />
-    <title>DishaStack — Search the learning library</title>
+    <link rel="icon" href={siteUrl("/openlearning-icon-32.png")} type="image/png" sizes="32x32" />
+    <link rel="icon" href={siteUrl("/favicon.svg?v=openlearning")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={siteUrl("/openlearning-touch-icon.png")} sizes="180x180" />
+    <title>OpenLearning — Search the learning library</title>
+    <ClientRouter />
+    <script>import "../scripts/transitions.ts"; import "../scripts/cloud-sync.ts"; import "../scripts/account-navigation.ts";</script>
+    <script is:inline data-astro-rerun>
+      document.documentElement.classList.add("landing-js");
+      window.setTimeout(() => {
+        if (!document.querySelector(".landing")?.hasAttribute("data-nav-ready")) {
+          document.documentElement.classList.remove("landing-js");
+        }
+      }, 2000);
+    </script>
+    <script is:inline>
+      try {
+        if (!localStorage.getItem("dishastack:welcome-seen")) {
+          document.documentElement.classList.add("first-visit");
+          localStorage.setItem("dishastack:welcome-seen", "1");
+        }
+      } catch {
+        // When storage is unavailable, show the introduction without remembering the visit.
+        document.documentElement.classList.add("first-visit");
+      }
+      if (document.documentElement.classList.contains("first-visit")) {
+        const finishIntro = () => {
+          document.documentElement.classList.remove("first-visit");
+          document.removeEventListener("focusin", finishIntro);
+          document.removeEventListener("pointerdown", finishIntro);
+        };
+        // Focusing skips the introduction permanently, rather than restarting it on blur.
+        document.addEventListener("focusin", finishIntro, { once: true });
+        document.addEventListener("pointerdown", finishIntro, { once: true });
+        window.setTimeout(finishIntro, 1600);
+      }
+    </script>
   </head>
   <body>
     <main class="landing" id="main-content">
+      <div class="landing-intro" aria-hidden="true">
+        <span class="intro-label">Explore the library</span>
+        <div class="intro-topics">
+          {introTopics.map((title) => <span class="intro-topic">{title}</span>)}
+        </div>
+      </div>
       <h1 class="visually-hidden">Search the learning library</h1>
       <form class="landing-search" action={siteUrl("/search/")} method="get" role="search">
-        <label class="visually-hidden" for="landing-query">Search what you want to learn</label>
-        <input
-          id="landing-query"
-          class="landing-search-input"
-          type="search"
-          name="q"
-          placeholder="Search what you want to learn"
-          enterkeyhint="search"
-          autocapitalize="off"
-          spellcheck="false"
-        />
-        <button class="landing-search-submit" type="submit" aria-label="Search the library">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5" />
-            <path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-          </svg>
-        </button>
+        <div class="landing-search-line" transition:name="library-search">
+          <label class="visually-hidden" for="landing-query">Search what you want to learn</label>
+          <div class="landing-input-wrap">
+            <input
+              id="landing-query"
+              class="landing-search-input"
+              type="search"
+              name="q"
+              placeholder="Search what you want to learn"
+              enterkeyhint="search"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <button class="landing-search-clear" type="button" aria-label="Clear search" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="landing-search-submit" type="submit" aria-label="Search the library">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5" />
+              <path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="landing-results" hidden>
+          <ul id="landing-suggestions" class="landing-suggestions" role="listbox" aria-label="Search suggestions"></ul>
+          <p class="landing-no-results" hidden>No suggestions yet. Press Enter to search the library.</p>
+          <p class="landing-completion-tip" aria-hidden="true" hidden>Press → to complete <span data-prediction></span></p>
+        </div>
+        <nav class="landing-nav" aria-label="Explore OpenLearning">
+          <a href={siteUrl("/topics/")}>Topics</a>
+          <a href={siteUrl("/dashboard/")}>My learning</a>
+          <a href={siteUrl("/sign-in/")} data-account-link>Sign in</a>
+          <a href={siteUrl("/contribute/")}>Contribute</a>
+        </nav>
+        <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
       </form>
     </main>
+    <script is:inline type="application/json" id="landing-search-data" set:html={suggestionData}></script>
+    <script>import "../scripts/landing";</script>
   </body>
 </html>
 
@@ -45,7 +121,7 @@ import { siteUrl } from "../utils/paths";
 
   :global(html) {
     min-height: 100%;
-    background: #e1e6e9;
+    background: #dfe2dc;
   }
 
   :global(body) {
@@ -65,8 +141,28 @@ import { siteUrl } from "../utils/paths";
     overflow: hidden;
     place-items: center;
     background:
-      radial-gradient(ellipse at 29% 4%, rgba(255, 255, 255, .27), transparent 58%),
-      linear-gradient(135deg, #e9edef 0%, #dce2e6 100%);
+      radial-gradient(ellipse at 30% 12%, rgba(249, 248, 240, .68), transparent 58%),
+      linear-gradient(130deg, #e8e8e1, #cbd3ce);
+  }
+
+  .landing::before {
+    position: absolute;
+    inset: -30%;
+    background:
+      radial-gradient(ellipse at 34% 38%, rgba(255, 255, 248, .3), transparent 44%),
+      radial-gradient(ellipse at 78% 72%, rgba(119, 147, 137, .12), transparent 44%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .landing::after {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    content: "";
+    opacity: .045;
+    pointer-events: none;
+    mix-blend-mode: multiply;
   }
 
   .visually-hidden {
@@ -80,33 +176,133 @@ import { siteUrl } from "../utils/paths";
     border: 0;
   }
 
+  .landing-intro {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: min(560px, calc(100% - 40px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro-label {
+    color: #5d6c69;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .intro-topics {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 3vw, 36px);
+    color: #354b4b;
+    font-size: clamp(.85rem, 1.4vw, 1.05rem);
+    white-space: nowrap;
+  }
+
+  .intro-topic {
+    opacity: 0;
+  }
+
   .landing-search {
     position: relative;
     z-index: 1;
+    width: min(760px, calc(100% - 48px));
+  }
+
+  .landing-nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: max(120px, min(300px, calc(50svh - 2rem)));
+    overflow-y: auto;
+    color: #354750;
+    overscroll-behavior: contain;
+  }
+
+  .landing-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 10px 12px;
+    color: inherit;
+    border-bottom: 1px solid rgba(83, 102, 111, .13);
+    border-radius: 4px;
+    font-size: clamp(.95rem, 1.2vw, 1.05rem);
+    line-height: 1.35;
+    text-decoration: none;
+    transition: background-color .18s ease;
+  }
+
+  .landing-nav a:hover {
+    background: rgba(255, 255, 255, .45);
+  }
+
+  .landing-nav a:focus-visible {
+    outline: 2px solid #607783;
+    outline-offset: 4px;
+  }
+
+  :global(.landing-js) .landing:not([data-nav-open]) .landing-nav,
+  .landing[data-nav-ready]:not([data-nav-open]) .landing-nav {
+    display: none;
+  }
+
+  .landing-search-line {
+    position: relative;
     display: flex;
     align-items: center;
     gap: clamp(12px, 1.5vw, 22px);
-    width: min(760px, calc(100% - 48px));
     padding: 8px 0 15px;
     border-bottom: 1px solid #8e9ba3;
-    transition: border-color .2s ease;
   }
 
-  .landing-search:focus-within {
-    border-bottom-color: #405761;
+  .landing-search-line::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: #405761;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s ease;
+  }
+
+  .landing-search:focus-within .landing-search-line::after {
+    transform: scaleX(1);
+  }
+
+  .landing-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
   }
 
   .landing-search-input {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
+    font: 400 clamp(1.2rem, 2.7vw, 2.45rem)/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -.025em;
+  }
+
+  .landing-search-input {
+    position: relative;
+    display: block;
     padding: 0;
     color: #354750;
     background: transparent;
     border: 0;
     border-radius: 0;
     outline: 0;
-    font: 400 clamp(1.2rem, 2.7vw, 2.45rem)/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    letter-spacing: -.025em;
     -webkit-appearance: none;
     appearance: none;
   }
@@ -116,14 +312,14 @@ import { siteUrl } from "../utils/paths";
     opacity: 1;
   }
 
-  .landing-search-input:focus-visible {
-    outline: 2px solid #607783;
-    outline-offset: 6px;
+  :global(.search-ready) .landing-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    display: none;
   }
 
-  .landing-search-submit {
+  .landing-search-submit,
+  .landing-search-clear {
     display: grid;
-    order: -1;
     flex: 0 0 auto;
     place-items: center;
     width: 44px;
@@ -135,51 +331,207 @@ import { siteUrl } from "../utils/paths";
     cursor: pointer;
   }
 
-  .landing-search-submit:focus-visible {
+  .landing-search-submit {
+    order: -1;
+  }
+
+  .landing-search-clear[hidden] {
+    display: none;
+  }
+
+  .landing-search-submit:focus-visible,
+  .landing-search-clear:focus-visible {
     outline: 2px solid #607783;
-    outline-offset: 3px;
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   .landing-search-submit svg {
     width: clamp(25px, 2.6vw, 37px);
     height: clamp(25px, 2.6vw, 37px);
+    transition: transform .25s ease;
+  }
+
+  .landing-search-submit:hover svg {
+    transform: scale(1.08);
+  }
+
+  .landing-search-clear svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .landing-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    max-height: max(120px, min(300px, calc(50svh - 2rem)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .landing-results[hidden],
+  .landing-no-results[hidden],
+  .landing-completion-tip[hidden] {
+    display: none;
+  }
+
+  @supports selector(:has(*)) {
+    .landing-search:has(.landing-search-input:placeholder-shown) .landing-search-clear,
+    .landing-search:has(.landing-search-input:placeholder-shown) .landing-results {
+      display: none;
+    }
+  }
+
+  .landing-suggestions {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-suggestions :global(.landing-suggestion) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 46px;
+    padding: 10px 12px;
+    color: #354750;
+    border-bottom: 1px solid rgba(83, 102, 111, .13);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color .18s ease;
+  }
+
+  .landing-suggestions :global(.landing-suggestion:hover),
+  .landing-suggestions :global(.landing-suggestion[aria-selected="true"]) {
+    background: rgba(255, 255, 255, .45);
+  }
+
+  .landing-suggestions :global(.suggestion-title) {
+    font-size: clamp(.95rem, 1.2vw, 1.05rem);
+    line-height: 1.35;
+  }
+
+  .landing-suggestions :global(.suggestion-meta) {
+    flex: 0 0 auto;
+    color: #4d5d61;
+    font-size: .78rem;
+    white-space: nowrap;
+  }
+
+  .landing-no-results {
+    margin: 0;
+    padding: 14px 12px;
+    color: #4d5d61;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+
+  .landing-completion-tip {
+    margin: 0;
+    padding: 10px 12px;
+    color: #4d5d61;
+    font-size: .76rem;
+  }
+
+  .landing-completion-tip [data-prediction] {
+    color: #354750;
+    font-weight: 600;
+  }
+
+  @media (pointer: coarse) {
+    .landing-completion-tip {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .landing::before {
-      position: absolute;
-      inset: -30%;
-      background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .48) 50%, transparent 65%);
-      content: "";
-      pointer-events: none;
-      animation: light-sweep 1.3s cubic-bezier(.22, .65, .26, 1) both;
+      animation: ambient-drift 24s ease-in-out infinite alternate;
     }
 
-    .landing-search {
-      animation: reveal-search .6s ease-out .65s both;
+    :global(.first-visit) .landing-intro {
+      animation: intro-appear 1.5s ease both;
     }
 
-    .landing:focus-within .landing-search {
+    :global(.first-visit) .intro-topic {
+      animation: intro-topic-reveal .4s ease-out .05s both;
+    }
+
+    :global(.first-visit) .intro-topic:nth-child(2) {
+      animation-delay: .15s;
+    }
+
+    :global(.first-visit) .intro-topic:nth-child(3) {
+      animation-delay: .25s;
+    }
+
+    :global(.first-visit) .landing-search {
+      animation: reveal-search .55s ease-out .95s both;
+    }
+
+    .landing:focus-within .landing-intro {
+      display: none;
+    }
+
+    :global(.first-visit) .landing:focus-within .landing-search {
       animation: none;
+    }
+
+    .landing-results:not([hidden]),
+    .landing[data-nav-open] .landing-nav {
+      animation: reveal-results .18s ease-out both;
     }
   }
 
-  @keyframes light-sweep {
-    0% { opacity: 0; transform: translateX(-35%); }
-    25% { opacity: 1; }
-    75% { opacity: .6; }
-    100% { opacity: 0; transform: translateX(35%); }
+  @keyframes ambient-drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+  }
+
+  @keyframes intro-appear {
+    0% { opacity: 0; transform: translateY(4px); }
+    15%, 57% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-4px); }
+  }
+
+  @keyframes intro-topic-reveal {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes reveal-search {
-    from { opacity: 0; transform: translateY(5px); }
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes reveal-results {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-search-line::after,
+    .landing-search-submit svg,
+    .landing-nav a,
+    .landing-suggestions :global(.landing-suggestion) {
+      transition: none;
+    }
+
+    .landing-search-submit:hover svg {
+      transform: none;
+    }
   }
 
   @media (max-width: 480px) {
     .landing-search {
-      gap: 8px;
       width: calc(100% - 40px);
+    }
+
+    .landing-search-line {
+      gap: 8px;
       padding-bottom: 10px;
     }
 

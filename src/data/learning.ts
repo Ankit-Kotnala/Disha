@@ -132,6 +132,8 @@ for (const lesson of lessons) {
 
 export const topics = [
   { name: "Web development", category: "Build for the web", level: "Beginner" as Level, status: "complete" as ContentStatus, description: "HTML, CSS, JavaScript, accessibility, and responsive interfaces.", resource: "https://developer.mozilla.org/en-US/docs/Learn_web_development", pathSlug: "build-your-first-web-app" },
+  { name: "JavaScript", category: "Web development", level: "Beginner" as Level, status: "preview" as ContentStatus, description: "Add interactivity to web pages using JavaScript.", resource: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", pathSlug: "build-your-first-web-app" },
+  { name: "Java", category: "Programming languages", level: "Beginner" as Level, status: "curated" as ContentStatus, description: "Learn Java fundamentals and explore the Java platform with the official tutorials.", resource: "https://dev.java/learn/" },
   { name: "Python", category: "Python & data", level: "Beginner" as Level, status: "preview" as ContentStatus, description: "Readable programming basics, automation, data work, and beyond.", resource: "https://docs.python.org/3/tutorial/", pathSlug: "python-and-data-foundations" },
   { name: "Data analysis", category: "Python & data", level: "Beginner" as Level, status: "curated" as ContentStatus, description: "Ask useful questions, inspect data, and communicate what you find.", resource: "https://www.kaggle.com/learn" },
   { name: "AI foundations", category: "AI & machine learning", level: "Beginner" as Level, status: "preview" as ContentStatus, description: "Understand modern AI, its limits, evaluation, and responsible use.", resource: "https://huggingface.co/learn", pathSlug: "ai-foundations-and-applications" },

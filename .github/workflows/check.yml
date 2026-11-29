@@ -17,7 +17,12 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix server
       - run: npm run check
+      - run: npm test
+      - run: npm test --prefix server
       - run: npm run build
         env:
           DISHASTACK_BASE: /Disha
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+          PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.PUBLIC_GOOGLE_CLIENT_ID }}

@@ -1,6 +1,6 @@
 # Learning content license
 
-Unless otherwise noted, the original written learning material in DishaStack is licensed under the **Creative Commons Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0)**:
+Unless otherwise noted, the original written learning material in OpenLearning is licensed under the **Creative Commons Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0)**:
 
 <https://creativecommons.org/licenses/by-sa/4.0/legalcode.en>
 

@@ -1,7 +1,10 @@
 ---
 import { siteUrl } from "../utils/paths";
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/community.css";
+import "../styles/library.css";
+import "../styles/transitions.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 
@@ -11,7 +14,7 @@ interface Props {
 }
 
 const {
-  title = "DishaStack — Learn together, build together",
+  title = "OpenLearning — Learn together, build together",
   description = "A community-built place to learn technology and make knowledge better together.",
 } = Astro.props;
 ---
@@ -21,10 +24,14 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f8f6" />
+    <meta name="theme-color" content="#dfe2dc" />
     <meta name="description" content={description} />
-    <link rel="icon" href={siteUrl("/favicon.svg")} type="image/svg+xml" />
+    <link rel="icon" href={siteUrl("/openlearning-icon-32.png")} type="image/png" sizes="32x32" />
+    <link rel="icon" href={siteUrl("/favicon.svg?v=openlearning")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={siteUrl("/openlearning-touch-icon.png")} sizes="180x180" />
     <title>{title}</title>
+    <ClientRouter />
+    <script>import "../scripts/transitions.ts"; import "../scripts/cloud-sync.ts"; import "../scripts/account-navigation.ts";</script>
     <slot name="head" />
   </head>
   <body>

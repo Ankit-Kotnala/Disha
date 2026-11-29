@@ -12,6 +12,6 @@ const path = getPath(lesson.pathSlug);
 if (!path) throw new Error(`No learning path found for ${lesson.slug}`);
 ---
 
-<SiteLayout title={`${lesson.title} · DishaStack`} description={lesson.summary}>
+<SiteLayout title={`${lesson.title} · OpenLearning`} description={lesson.summary}>
   <LessonExperience lesson={lesson} path={path} />
 </SiteLayout>

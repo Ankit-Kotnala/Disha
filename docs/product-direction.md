@@ -1,4 +1,4 @@
-# DishaStack product direction
+# OpenLearning product direction
 
 ## Purpose
 

@@ -1,22 +1,31 @@
 ---
+import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import TopicCard from "../../components/TopicCard.astro";
 import { topics } from "../../data/learning";
 const categories = [...new Set(topics.map((topic) => topic.category))];
 ---
 
-<SiteLayout title="Technology library · DishaStack" description="Browse technology topics and see which paths are ready, in preview, or curated from other sources.">
-  <section class="page-hero"><div class="shell"><p class="eyebrow">Technology index</p><h1>Browse by subject.</h1><p>Find a course, a useful reference, or a subject we’re still building. Each entry tells you what’s available and where it leads.</p></div></section>
-  <section class="section"><div class="shell" data-filter-page>
-    <div class="topic-toolbar">
-      <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-filter-search value={Astro.url.searchParams.get("q") ?? ""} placeholder="Search a technology or skill" aria-label="Search topics" /></label>
-      <select class="filter-select" data-filter-category aria-label="Filter by area"><option value="all">All areas</option>{categories.map((category) => <option value={category}>{category}</option>)}</select>
-      <select class="filter-select" data-filter-status aria-label="Filter by content availability"><option value="all">All content</option><option value="learning">Learning here</option><option value="resources">Resources & coming soon</option></select>
-      <span class="result-count" data-filter-count>{topics.length} results</span>
+<SiteLayout title="Topics · OpenLearning" description="Browse the technology library and explore courses, lessons, and references.">
+  <section class="library-page shell" data-filter-page data-filter-match="words" data-filter-sort="relevance">
+    <div class="library-heading">
+      <p class="library-kicker">The library / Explore</p>
+      <h1>Explore topics.</h1>
+      <p>Choose a subject and start wherever you like.</p>
     </div>
-    <div class="topic-list topic-grid">{topics.map((topic) => <TopicCard topic={topic} />)}</div>
-    <div class="empty-results" data-filter-empty hidden><h3>No topics found</h3><p>Clear a filter or try a broader search.</p><button class="button button-outline button-small" type="button" data-filter-clear>Clear filters</button></div>
-    <div class="detail-note" style="margin-top:30px"><strong>How to read the labels:</strong> Starter course means lessons and a project are available. Preview means you can sample the direction. Curated resources link to outside learning material. Coming soon means we have not published the content yet.</div>
-  </div></section>
+    <form class="library-search-line" role="search" action={siteUrl("/topics/")} method="get" transition:name="library-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5"/><path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="topics-query">Search topics</label>
+      <input id="topics-query" name="q" type="search" data-filter-search placeholder="Search a technology or skill" autocomplete="off" />
+      <button type="submit" aria-label="Search topics"><span aria-hidden="true">↵</span></button>
+    </form>
+    <div class="library-filters">
+      <label><span>Area</span><select data-filter-category aria-label="Filter by area"><option value="all">All areas</option>{categories.map((category) => <option value={category}>{category}</option>)}</select></label>
+      <label><span>Availability</span><select data-filter-status aria-label="Filter by content availability"><option value="all">All content</option><option value="learning">Learning here</option><option value="resources">Resources & coming soon</option></select></label>
+      <span data-filter-count role="status" aria-live="polite">{topics.length} results</span>
+    </div>
+    <div class="library-results">{topics.map((topic) => <TopicCard topic={topic} />)}</div>
+    <div class="library-empty" data-filter-empty hidden><h2>No topics found.</h2><p>Try a broader search or clear the filters.</p><button type="button" data-filter-clear>Clear filters</button></div>
+  </section>
   <script>import "../../scripts/filters.ts";</script>
 </SiteLayout>

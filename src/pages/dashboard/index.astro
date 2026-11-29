@@ -9,17 +9,18 @@ const model = JSON.stringify({
 }).replace(/</g, "\\u003c");
 ---
 
-<SiteLayout title="My learning · DishaStack" description="Resume a course, revisit saved lessons, and see your learning progress.">
+<SiteLayout title="My learning · OpenLearning" description="Resume a course, revisit saved lessons, and see your learning progress.">
   <div class="dashboard-shell shell" data-dashboard>
     <div class="dashboard-heading">
-      <div><p class="eyebrow">My learning</p><h1>Your work, picked up where you left it.</h1><p class="dashboard-lede">Progress is saved in this browser. No account or sign-in is required.</p></div>
-      <a href={siteUrl("/sign-in/")} class="dashboard-account-link">Account and sync</a>
+      <div><p class="library-kicker">Your space / My learning</p><h1>Pick up where you left off.</h1><p class="dashboard-lede" data-account-sync role="status" aria-live="polite">Progress is saved in this browser.</p></div>
+      <a href={siteUrl("/sign-in/")} class="dashboard-account-link">Account <span aria-hidden="true">→</span></a>
     </div>
 
+    <div class="account-conflict" data-sync-conflict hidden><h2>Progress differs on another device.</h2><p>Both copies are safe. Choose which version should be kept in your account.</p><button type="button" data-sync-cloud>Use cloud version</button><button type="button" data-sync-device>Keep this device’s version</button></div>
     <section class="resume-card" aria-labelledby="current-title">
-      <div class="resume-card-label"><span class="eyebrow" data-current-label>YOUR CURRENT COURSE</span><span class="local-save-note"><i></i> Stored on this device</span></div>
+      <div class="resume-card-label"><span class="eyebrow" data-current-label>YOUR CURRENT COURSE</span><span class="local-save-note" data-current-save><i></i> Stored on this device</span></div>
       <div class="resume-card-body">
-        <div class="resume-card-copy"><h2 data-current-title>Choose your first course.</h2><p data-current-description>Start with a small goal and build your knowledge one lesson at a time.</p></div>
+        <div class="resume-card-copy"><h2 id="current-title" data-current-title>Choose your first course.</h2><p data-current-description>Start with a small goal and build your knowledge one lesson at a time.</p></div>
         <a href={siteUrl("/paths/")} class="button button-dark" data-current-link>Browse courses</a>
       </div>
       <div class="dashboard-progress" data-current-progress hidden>
@@ -51,10 +52,10 @@ const model = JSON.stringify({
     </section>
 
     <section class="progress-tools">
-      <div><p class="eyebrow">Your data</p><h2>Keep a copy of your progress.</h2><p>Export a small backup file to move progress to another browser. It does not include passwords or personal account details.</p><div class="progress-tools-status" data-backup-status role="status" aria-live="polite"></div></div>
+      <div><p class="eyebrow">Your data</p><h2>Keep a copy of your progress.</h2><p>Download a backup you can restore in another browser.</p><div class="progress-tools-status" data-backup-status role="status" aria-live="polite"></div></div>
       <div class="progress-tools-actions"><button class="button button-outline" type="button" data-export-progress>Download backup</button><label class="button button-outline import-label">Restore backup<input type="file" accept="application/json,.json" data-import-progress hidden /></label></div>
     </section>
-    <div class="dashboard-reset"><span>Progress only exists in this browser unless you download a backup.</span><button type="button" data-reset-progress>Clear local progress</button></div>
+    <div class="dashboard-reset"><span>Backups stay under your control.</span><button type="button" data-reset-progress>Clear progress</button></div>
   </div>
   <script type="application/json" data-dashboard-model set:html={model}></script>
   <script>import "../../scripts/dashboard.ts";</script>

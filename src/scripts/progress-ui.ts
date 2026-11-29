@@ -1,5 +1,6 @@
 import { addProgressItem, readProgress } from "./progress";
 import { siteUrl } from "../utils/paths";
+import { onPageLoad } from "../utils/page-lifecycle";
 
 function renderProgress(): void {
   const progress = readProgress();
@@ -65,6 +66,7 @@ function renderProgress(): void {
   });
 }
 
+onPageLoad((signal) => {
 document.querySelectorAll<HTMLAnchorElement>("[data-start-path]").forEach((link) => {
   link.addEventListener("click", () => {
     const container = link.closest<HTMLElement>("[data-path-actions]");
@@ -72,6 +74,7 @@ document.querySelectorAll<HTMLAnchorElement>("[data-start-path]").forEach((link)
   });
 });
 
-window.addEventListener("dishastack:progress-change", renderProgress);
-window.addEventListener("storage", renderProgress);
+window.addEventListener("dishastack:progress-change", renderProgress, { signal });
+window.addEventListener("storage", renderProgress, { signal });
 renderProgress();
+});
