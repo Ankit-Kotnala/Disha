@@ -1,8 +1,8 @@
-import { clearProgress, readProgress } from "./progress";
+import { clearProgress, readProgress, restoreProgressBackup } from "./progress";
 
 type DashboardModel = {
   paths: { slug: string; title: string; lessonSlugs: string[]; projectSlug: string }[];
-  lessons: { slug: string; title: string; duration: string }[];
+  lessons: { slug: string; title: string; duration: string; pathSlug: string }[];
   projects: { slug: string; title: string }[];
 };
 
@@ -14,17 +14,22 @@ if (modelElement && root) {
   const byProject = new Map(model.projects.map((project) => [project.slug, project]));
 
   const appendLink = (container: HTMLElement, href: string, label: string, meta = "") => {
-    const row = document.createElement("div");
+    const row = document.createElement("a");
     row.className = "saved-item";
-    const link = document.createElement("a");
-    link.href = href;
-    link.textContent = label;
-    row.append(link);
+    row.href = href;
+    const title = document.createElement("strong");
+    title.textContent = label;
+    row.append(title);
     if (meta) {
-      const text = document.createElement("span");
-      text.textContent = meta;
-      row.append(text);
+      const detail = document.createElement("span");
+      detail.textContent = meta;
+      row.append(detail);
     }
+    const arrow = document.createElement("span");
+    arrow.className = "saved-item-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    row.append(arrow);
     container.append(row);
   };
 
@@ -38,83 +43,117 @@ if (modelElement && root) {
     const a = document.createElement("a");
     a.className = "text-link";
     a.href = href;
-    a.textContent = linkLabel;
+    a.textContent = `${linkLabel} →`;
     wrapper.append(strong, p, a);
     container.replaceChildren(wrapper);
   };
 
   const render = () => {
     const progress = readProgress();
-    const currentPath = [...progress.startedPaths].reverse().map((slug) => model.paths.find((path) => path.slug === slug)).find(Boolean)
-      ?? model.paths.find((path) => path.lessonSlugs.some((slug) => progress.completedLessons.includes(slug)));
-    const currentTitle = root.querySelector<HTMLElement>("[data-current-title]");
-    const currentDescription = root.querySelector<HTMLElement>("[data-current-description]");
-    const currentLink = root.querySelector<HTMLAnchorElement>("[data-current-link]");
-    const currentLabel = root.querySelector<HTMLElement>("[data-current-label]");
-    const currentBar = root.querySelector<HTMLElement>("[data-current-progress]");
-    const currentFill = root.querySelector<HTMLElement>("[data-current-fill]");
-    const currentTrack = root.querySelector<HTMLElement>("[data-current-track]");
-    const currentPercent = root.querySelector<HTMLElement>("[data-current-percent]");
-    const currentCount = root.querySelector<HTMLElement>("[data-current-count]");
+    const lastLesson = progress.lastLesson ? byLesson.get(progress.lastLesson) : undefined;
+    const currentPath = (lastLesson && model.paths.find((path) => path.slug === lastLesson.pathSlug))
+      ?? [...progress.startedPaths].reverse().map((slug) => model.paths.find((path) => path.slug === slug)).find(Boolean)
+      ?? [...progress.completedLessons].reverse().map((slug) => {
+        const lesson = byLesson.get(slug);
+        return lesson ? model.paths.find((path) => path.slug === lesson.pathSlug) : undefined;
+      }).find(Boolean);
+
+    const title = root.querySelector<HTMLElement>("[data-current-title]");
+    const description = root.querySelector<HTMLElement>("[data-current-description]");
+    const link = root.querySelector<HTMLAnchorElement>("[data-current-link]");
+    const label = root.querySelector<HTMLElement>("[data-current-label]");
+    const progressBox = root.querySelector<HTMLElement>("[data-current-progress]");
+    const fill = root.querySelector<HTMLElement>("[data-current-fill]");
+    const track = root.querySelector<HTMLElement>("[data-current-track]");
+    const percentText = root.querySelector<HTMLElement>("[data-current-percent]");
+    const countText = root.querySelector<HTMLElement>("[data-current-count]");
 
     const completedCount = currentPath?.lessonSlugs.filter((slug) => progress.completedLessons.includes(slug)).length ?? 0;
     const nextLesson = currentPath?.lessonSlugs.find((slug) => !progress.completedLessons.includes(slug));
+    const shouldResumeLast = Boolean(lastLesson && currentPath?.lessonSlugs.includes(lastLesson.slug) && !progress.completedLessons.includes(lastLesson.slug));
+    const lessonToResume = shouldResumeLast ? lastLesson : nextLesson ? byLesson.get(nextLesson) : undefined;
     const percent = currentPath ? Math.round((completedCount / Math.max(1, currentPath.lessonSlugs.length)) * 100) : 0;
     if (currentPath) {
-      if (currentTitle) currentTitle.textContent = currentPath.title;
-      if (currentLabel) currentLabel.textContent = "Your current path";
-      if (currentDescription) currentDescription.textContent = nextLesson ? byLesson.get(nextLesson)?.title ?? "Continue your path." : "All lessons completed — start the project.";
-      if (currentLink) {
-        currentLink.href = nextLesson ? `/learn/${nextLesson}/` : `/projects/${currentPath.projectSlug}/`;
-        currentLink.textContent = nextLesson ? "Continue learning" : "Open project";
+      if (title) title.textContent = currentPath.title;
+      if (label) label.textContent = "YOUR CURRENT COURSE";
+      if (description) description.textContent = lessonToResume ? `Continue with “${lessonToResume.title}”.` : "You’ve completed the lessons. The project is your next step.";
+      if (link) {
+        link.href = lessonToResume ? `/learn/${lessonToResume.slug}/` : `/projects/${currentPath.projectSlug}/`;
+        link.textContent = lessonToResume ? "Continue learning" : "Open course project";
       }
-      if (currentBar) currentBar.hidden = false;
-      if (currentFill) currentFill.style.width = `${percent}%`;
-      if (currentTrack) currentTrack.setAttribute("aria-valuenow", String(percent));
-      if (currentPercent) currentPercent.textContent = `${percent}%`;
-      if (currentCount) currentCount.textContent = `${completedCount} of ${currentPath.lessonSlugs.length} lessons`;
+      if (progressBox) progressBox.hidden = false;
+      if (fill) fill.style.width = `${percent}%`;
+      if (track) track.setAttribute("aria-valuenow", String(percent));
+      if (percentText) percentText.textContent = `${percent}%`;
+      if (countText) countText.textContent = `${completedCount} of ${currentPath.lessonSlugs.length} lessons`;
     } else {
-      if (currentTitle) currentTitle.textContent = "Choose your first path.";
-      if (currentLabel) currentLabel.textContent = "Ready when you are";
-      if (currentDescription) currentDescription.textContent = "Start with a small goal and build your knowledge one lesson at a time.";
-      if (currentLink) { currentLink.href = "/paths/"; currentLink.textContent = "Explore paths"; }
-      if (currentBar) currentBar.hidden = true;
+      if (title) title.textContent = "Choose your first course.";
+      if (label) label.textContent = "READY WHEN YOU ARE";
+      if (description) description.textContent = "Start with a small goal and build your knowledge one lesson at a time.";
+      if (link) { link.href = "/paths/"; link.textContent = "Browse courses"; }
+      if (progressBox) progressBox.hidden = true;
     }
 
     const countLessons = root.querySelector<HTMLElement>("[data-count-lessons]");
     const countChallenges = root.querySelector<HTMLElement>("[data-count-challenges]");
     const countProjects = root.querySelector<HTMLElement>("[data-count-projects]");
-    if (countLessons) countLessons.textContent = String(progress.completedLessons.length);
+    if (countLessons) countLessons.textContent = String(progress.completedLessons.filter((slug) => byLesson.has(slug)).length);
     if (countChallenges) countChallenges.textContent = String(progress.completedChallenges.length);
-    if (countProjects) countProjects.textContent = String(progress.completedProjects.length);
+    if (countProjects) countProjects.textContent = String(progress.completedProjects.filter((slug) => byProject.has(slug)).length);
 
-    const savedContainer = root.querySelector<HTMLElement>("[data-saved-list]");
-    if (savedContainer) {
+    const savedList = root.querySelector<HTMLElement>("[data-saved-list]");
+    if (savedList) {
       const saved = progress.savedLessons.map((slug) => byLesson.get(slug)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson));
       if (saved.length) {
-        savedContainer.replaceChildren();
-        saved.forEach((lesson) => appendLink(savedContainer, `/learn/${lesson.slug}/`, lesson.title, lesson.duration));
-      } else showEmpty(savedContainer, "Nothing saved yet.", "Bookmark a lesson and it will appear here.", "/paths/", "Find a lesson");
+        savedList.replaceChildren();
+        saved.forEach((lesson) => appendLink(savedList, `/learn/${lesson.slug}/`, lesson.title, lesson.duration));
+      } else showEmpty(savedList, "Nothing saved yet.", "Bookmark a lesson and it will be waiting here.", "/paths/", "Browse courses");
     }
 
-    const completedContainer = root.querySelector<HTMLElement>("[data-completed-list]");
-    if (completedContainer) {
+    const completedList = root.querySelector<HTMLElement>("[data-completed-list]");
+    if (completedList) {
       const completed = [...progress.completedLessons].reverse().map((slug) => byLesson.get(slug)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson));
       if (completed.length) {
-        completedContainer.replaceChildren();
-        completed.slice(0, 4).forEach((lesson) => appendLink(completedContainer, `/learn/${lesson.slug}/`, lesson.title, "Complete"));
-      } else showEmpty(completedContainer, "Your first checkpoint is waiting.", "Complete a lesson to see it here.", "/paths/", "Choose a path");
+        completedList.replaceChildren();
+        completed.slice(0, 5).forEach((lesson) => appendLink(completedList, `/learn/${lesson.slug}/`, lesson.title, "Completed"));
+      } else showEmpty(completedList, "Your first checkpoint is waiting.", "Mark a lesson complete to see it here.", "/paths/", "Choose a course");
     }
 
-    const projectsContainer = root.querySelector<HTMLElement>("[data-project-list]");
-    if (projectsContainer) {
+    const projectList = root.querySelector<HTMLElement>("[data-project-list]");
+    if (projectList) {
       const completed = progress.completedProjects.map((slug) => byProject.get(slug)).filter((project): project is NonNullable<typeof project> => Boolean(project));
       if (completed.length) {
-        projectsContainer.replaceChildren();
-        completed.forEach((project) => appendLink(projectsContainer, `/projects/${project.slug}/`, project.title, "Complete"));
-      } else showEmpty(projectsContainer, "Build when you’re ready.", "Projects turn several small skills into something you can show.", "/projects/", "Browse project briefs");
+        projectList.replaceChildren();
+        completed.forEach((project) => appendLink(projectList, `/projects/${project.slug}/`, project.title, "Completed"));
+      } else showEmpty(projectList, "Your project work starts here.", "Use a project brief to bring several lessons together.", "/projects/", "Browse project briefs");
     }
   };
+
+  const status = root.querySelector<HTMLElement>("[data-backup-status]");
+  root.querySelector<HTMLButtonElement>("[data-export-progress]")?.addEventListener("click", () => {
+    const payload = { app: "dishastack", version: 1, exportedAt: new Date().toISOString(), progress: readProgress() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "dishastack-progress.json";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    if (status) status.textContent = "Backup downloaded. Keep the file somewhere you can find it.";
+  });
+
+  root.querySelector<HTMLInputElement>("[data-import-progress]")?.addEventListener("change", async (event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const restored = restoreProgressBackup(JSON.parse(await file.text()) as unknown);
+      if (status) status.textContent = restored ? "Backup restored in this browser." : "This file is not a DishaStack progress backup.";
+    } catch {
+      if (status) status.textContent = "The selected file could not be read as a progress backup.";
+    }
+    input.value = "";
+  });
 
   root.querySelector<HTMLButtonElement>("[data-reset-progress]")?.addEventListener("click", () => {
     if (window.confirm("Clear all DishaStack progress saved in this browser?")) clearProgress();

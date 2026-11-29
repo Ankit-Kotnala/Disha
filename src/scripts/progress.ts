@@ -1,4 +1,5 @@
 export type LearnerProgress = {
+  lastLesson?: string;
   startedPaths: string[];
   completedLessons: string[];
   savedLessons: string[];
@@ -17,10 +18,20 @@ const emptyProgress: LearnerProgress = {
   completedProjects: [],
   projectChecks: {},
   reflections: {},
+  lastLesson: undefined,
 };
 
 function freshProgress(): LearnerProgress {
-  return { ...emptyProgress, projectChecks: {}, reflections: {} };
+  return {
+    ...emptyProgress,
+    startedPaths: [],
+    completedLessons: [],
+    savedLessons: [],
+    completedChallenges: [],
+    completedProjects: [],
+    projectChecks: {},
+    reflections: {},
+  };
 }
 
 function stringArray(value: unknown): string[] {
@@ -41,19 +52,25 @@ export function readProgress(): LearnerProgress {
     if (!saved) return freshProgress();
     const parsed: unknown = JSON.parse(saved);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return freshProgress();
-    const value = parsed as Record<string, unknown>;
-    return {
-      startedPaths: stringArray(value.startedPaths),
-      completedLessons: stringArray(value.completedLessons),
-      savedLessons: stringArray(value.savedLessons),
-      completedChallenges: stringArray(value.completedChallenges),
-      completedProjects: stringArray(value.completedProjects),
-      projectChecks: stringArrayMap(value.projectChecks),
-      reflections: stringArrayMap(value.reflections, true),
-    };
+    return sanitizeProgress(parsed);
   } catch {
     return freshProgress();
   }
+}
+
+function sanitizeProgress(value: unknown): LearnerProgress {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return freshProgress();
+  const record = value as Record<string, unknown>;
+  return {
+    lastLesson: typeof record.lastLesson === "string" ? record.lastLesson : undefined,
+    startedPaths: stringArray(record.startedPaths),
+    completedLessons: stringArray(record.completedLessons),
+    savedLessons: stringArray(record.savedLessons),
+    completedChallenges: stringArray(record.completedChallenges),
+    completedProjects: stringArray(record.completedProjects),
+    projectChecks: stringArrayMap(record.projectChecks),
+    reflections: stringArrayMap(record.reflections, true),
+  };
 }
 
 export function writeProgress(progress: LearnerProgress): void {
@@ -65,11 +82,27 @@ export function writeProgress(progress: LearnerProgress): void {
   }
 }
 
+export function restoreProgressBackup(payload: unknown): boolean {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+  const backup = payload as Record<string, unknown>;
+  if (backup.app !== "dishastack" || backup.version !== 1 || !backup.progress || typeof backup.progress !== "object") return false;
+  writeProgress(sanitizeProgress(backup.progress));
+  return true;
+}
+
 export function addProgressItem(field: "startedPaths" | "completedLessons" | "completedChallenges" | "completedProjects", slug: string): void {
   const progress = readProgress();
   if (progress[field].includes(slug)) return;
   progress[field].push(slug);
   writeProgress(progress);
+}
+
+export function setLastLesson(lessonSlug: string, pathSlug: string): void {
+  const progress = readProgress();
+  const changed = progress.lastLesson !== lessonSlug || !progress.startedPaths.includes(pathSlug);
+  if (!progress.startedPaths.includes(pathSlug)) progress.startedPaths.push(pathSlug);
+  progress.lastLesson = lessonSlug;
+  if (changed) writeProgress(progress);
 }
 
 export function toggleSavedLesson(slug: string): void {

@@ -49,7 +49,9 @@ function renderProgress(): void {
 
   document.querySelectorAll<HTMLElement>("[data-lesson-status]").forEach((status) => {
     const done = progress.completedLessons.includes(status.dataset.lessonStatus ?? "");
-    status.textContent = done ? "✓ Done" : "Ready";
+    status.textContent = status.classList.contains("rail-step-number")
+      ? done ? "✓" : status.dataset.step ?? ""
+      : done ? "✓ Done" : "Ready";
     status.classList.toggle("lesson-done", done);
   });
 

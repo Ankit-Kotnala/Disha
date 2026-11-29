@@ -1,33 +1,60 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import { lessons, paths, projects } from "../../data/learning";
-
-const dashboardModel = JSON.stringify({
+import { paths, lessons, projects } from "../../data/learning";
+const model = JSON.stringify({
   paths: paths.map(({ slug, title, lessonSlugs, projectSlug }) => ({ slug, title, lessonSlugs, projectSlug })),
-  lessons: lessons.map(({ slug, title, duration }) => ({ slug, title, duration })),
+  lessons: lessons.map(({ slug, title, duration, pathSlug }) => ({ slug, title, duration, pathSlug })),
   projects: projects.map(({ slug, title }) => ({ slug, title })),
-}).replaceAll("<", "\\u003c");
+}).replace(/</g, "\\u003c");
 ---
 
-<SiteLayout title="My learning · DishaStack" description="See your locally saved learning progress, bookmarked lessons, and completed projects.">
-  <section class="dashboard-hero"><div class="shell dashboard-hero-inner"><div><span class="eyebrow">Your learning space</span><h1>Keep your momentum.</h1><p>Pick up where you left off, revisit a saved lesson, or choose a new path.</p></div><span class="demo-note">Saved only in this browser</span></div></section>
-  <section class="section"><div class="shell" data-dashboard>
-    <div class="dashboard-grid">
-      <article class="dashboard-card resume-card">
-        <div><span class="eyebrow" data-current-label>Ready when you are</span><h2 data-current-title>Choose your first path.</h2><p data-current-description>Start with a small goal and build your knowledge one lesson at a time.</p>
-          <div class="progress-wrap" data-current-progress hidden><div class="progress-meta"><span data-current-count>0 lessons</span><span data-current-percent>0%</span></div><div class="progress-track" data-current-track role="progressbar" aria-label="Path progress" aria-valuemin="0" aria-valuemax="100"><span data-current-fill></span></div></div>
-        </div>
-        <a href="/paths/" data-current-link class="button button-lime">Explore paths</a>
-      </article>
-      <article class="dashboard-card"><h2>Your progress</h2><div class="dashboard-stat-row"><div class="dashboard-stat"><strong data-count-lessons>0</strong><span>Lessons completed</span></div><div class="dashboard-stat"><strong data-count-challenges>0</strong><span>Challenges solved</span></div><div class="dashboard-stat"><strong data-count-projects>0</strong><span>Projects finished</span></div></div><p class="dashboard-small-note">No streak pressure. Your progress reflects what you chose to learn.</p></article>
-      <article class="dashboard-card"><h2>Saved lessons</h2><div class="saved-list" data-saved-list><div class="dashboard-empty"><strong>Nothing saved yet.</strong><p>Bookmark a lesson and it will appear here.</p><a href="/paths/" class="text-link">Find a lesson</a></div></div></article>
-      <article class="dashboard-card"><h2>Recently completed</h2><div class="saved-list" data-completed-list><div class="dashboard-empty"><strong>Your first checkpoint is waiting.</strong><p>Complete a lesson to see it here.</p><a href="/paths/" class="text-link">Choose a path</a></div></div></article>
-      <article class="dashboard-card"><h2>Projects</h2><div class="saved-list" data-project-list><div class="dashboard-empty"><strong>Build when you’re ready.</strong><p>Projects turn several small skills into something you can show.</p><a href="/projects/" class="text-link">Browse project briefs</a></div></div></article>
-      <article class="dashboard-card dashboard-next"><span class="eyebrow">JavaScript · about 10 minutes</span><h2>Practise one small idea.</h2><p>Try a short exercise on strings, then continue with a learning path when you’re ready.</p><a href="/practice/" class="button button-outline button-small">Open the exercise</a></article>
+<SiteLayout title="My learning · DishaStack" description="Resume a course, revisit saved lessons, and see your learning progress.">
+  <div class="dashboard-shell shell" data-dashboard>
+    <div class="dashboard-heading">
+      <div><p class="eyebrow">My learning</p><h1>Your work, picked up where you left it.</h1><p class="dashboard-lede">Progress is saved in this browser. No account or sign-in is required.</p></div>
+      <a href="/sign-in/" class="dashboard-account-link">Account and sync <span aria-hidden="true">→</span></a>
     </div>
-    <button class="reset-progress" type="button" data-reset-progress>Reset this browser’s progress</button>
-    <p class="dashboard-small-note">Progress is stored in local browser storage. It does not sync between devices.</p>
-  </div></section>
-  <script type="application/json" data-dashboard-model set:html={dashboardModel}></script>
+
+    <section class="resume-card" aria-labelledby="current-title">
+      <div class="resume-card-label"><span class="eyebrow" data-current-label>YOUR CURRENT COURSE</span><span class="local-save-note"><i></i> Stored on this device</span></div>
+      <div class="resume-card-body">
+        <div class="resume-card-copy"><h2 data-current-title>Choose your first course.</h2><p data-current-description>Start with a small goal and build your knowledge one lesson at a time.</p></div>
+        <a href="/paths/" class="button button-dark" data-current-link>Browse courses</a>
+      </div>
+      <div class="dashboard-progress" data-current-progress hidden>
+        <div class="progress-meta"><span data-current-count>0 lessons</span><span data-current-percent>0%</span></div>
+        <div class="progress-track" data-current-track role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-current-fill></span></div>
+      </div>
+    </section>
+
+    <div class="dashboard-stats" aria-label="Learning totals">
+      <div><strong data-count-lessons>0</strong><span>Lessons completed</span></div>
+      <div><strong data-count-challenges>0</strong><span>Challenges completed</span></div>
+      <div><strong data-count-projects>0</strong><span>Projects completed</span></div>
+    </div>
+
+    <div class="dashboard-columns">
+      <section class="dashboard-section">
+        <div class="dashboard-section-heading"><div><p class="eyebrow">For later</p><h2>Saved lessons</h2></div><a href="/paths/" class="text-link">Find a lesson <span aria-hidden="true">→</span></a></div>
+        <div class="dashboard-list" data-saved-list></div>
+      </section>
+      <section class="dashboard-section">
+        <div class="dashboard-section-heading"><div><p class="eyebrow">Your checkpoints</p><h2>Completed lessons</h2></div><a href="/paths/" class="text-link">All courses <span aria-hidden="true">→</span></a></div>
+        <div class="dashboard-list" data-completed-list></div>
+      </section>
+    </div>
+
+    <section class="dashboard-section dashboard-project-section">
+      <div class="dashboard-section-heading"><div><p class="eyebrow">Make it tangible</p><h2>Projects</h2></div><a href="/projects/" class="text-link">Project library <span aria-hidden="true">→</span></a></div>
+      <div class="dashboard-list" data-project-list></div>
+    </section>
+
+    <section class="progress-tools">
+      <div><p class="eyebrow">Your data</p><h2>Keep a copy of your progress.</h2><p>Export a small backup file to move progress to another browser. It does not include passwords or personal account details.</p><div class="progress-tools-status" data-backup-status role="status" aria-live="polite"></div></div>
+      <div class="progress-tools-actions"><button class="button button-outline" type="button" data-export-progress>Download backup</button><label class="button button-outline import-label">Restore backup<input type="file" accept="application/json,.json" data-import-progress hidden /></label></div>
+    </section>
+    <div class="dashboard-reset"><span>Progress only exists in this browser unless you download a backup.</span><button type="button" data-reset-progress>Clear local progress</button></div>
+  </div>
+  <script type="application/json" data-dashboard-model set:html={model}></script>
   <script>import "../../scripts/dashboard.ts";</script>
 </SiteLayout>
