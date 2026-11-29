@@ -2,6 +2,7 @@ import { clearProgress, readProgress, restoreProgressBackup } from "./progress";
 import { siteUrl } from "../utils/paths";
 import { onPageLoad } from "../utils/page-lifecycle";
 import { readSession } from "./auth-state";
+import { readSyncStatus } from "./cloud-sync";
 import { bindSyncControls } from "./sync-ui";
 
 type DashboardModel = {
@@ -13,6 +14,7 @@ type DashboardModel = {
 onPageLoad((signal) => {
 const modelElement = document.querySelector<HTMLScriptElement>("[data-dashboard-model]");
 const root = document.querySelector<HTMLElement>("[data-dashboard]");
+const gate = document.querySelector<HTMLElement>("[data-dashboard-gate]");
 if (modelElement && root) {
   bindSyncControls(root, signal);
   const model = JSON.parse(modelElement.textContent ?? "{}") as DashboardModel;
@@ -50,6 +52,10 @@ if (modelElement && root) {
   };
 
   const render = () => {
+    const signedIn = Boolean(readSession()) && readSyncStatus() !== "expired";
+    root.hidden = !signedIn;
+    if (gate) gate.hidden = signedIn;
+    if (!signedIn) return;
     const progress = readProgress();
     const saveNote = root.querySelector<HTMLElement>("[data-current-save]");
     if (saveNote) saveNote.textContent = readSession() ? "Account progress" : "Stored on this device";
@@ -165,6 +171,7 @@ if (modelElement && root) {
   window.addEventListener("dishastack:progress-change", render, { signal });
   window.addEventListener("storage", render, { signal });
   window.addEventListener("openlearning:session-change", render, { signal });
+  window.addEventListener("openlearning:sync-change", render, { signal });
   render();
 }
 });

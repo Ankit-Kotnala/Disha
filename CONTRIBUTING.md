@@ -6,7 +6,7 @@ Please be welcoming and constructive. Explain your reasoning, be open to questio
 
 ## Suggest an improvement
 
-Use **Suggest an improvement** on a lesson to open a GitHub issue with the lesson identified, or [open an issue](https://github.com/Ankit-Kotnala/Disha/issues/new) for a new topic, a site problem, or an idea. Describe what you expected and what would help. A suggestion does not require code.
+Use **Suggest an improvement** on a lesson to open a GitHub issue with the lesson identified, or [open an issue](https://github.com/Ankit-Kotnala/OpenLearning/issues/new) for a new topic, a site problem, or an idea. Describe what you expected and what would help. A suggestion does not require code.
 
 ## Improve a lesson on GitHub
 

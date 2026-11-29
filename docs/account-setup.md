@@ -40,7 +40,7 @@ This creates the `openlearning` database and the `users` and `progress` collecti
 
 ## 3. Configure Google and the frontend
 
-In [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients), open your Web application client and add the origins you use under **Authorized JavaScript origins**. For example, add `http://localhost:4321` for local development and `https://ankit-kotnala.github.io` for the GitHub Pages site. An origin contains no path. If you use `127.0.0.1` locally, add that origin separately. See [Google's OAuth client setup](https://developers.google.com/workspace/guides/create-credentials).
+In [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients), open the **Web application** client whose ID matches the one in your `.env` files. Under **Authorized JavaScript origins**, add `http://localhost` and `http://localhost:4321` for local development and `https://ankit-kotnala.github.io` for the GitHub Pages site, each as a separate entry. An origin contains no path. If you use `127.0.0.1` locally, add that origin separately. This popup flow does not need these entries under **Authorized redirect URIs**. Save the changes; [Google notes that they can take five minutes to a few hours to take effect](https://support.google.com/cloud/answer/15549257).
 
 If `.env` in the repository root does not exist, copy `.env.example` to `.env`. Set `PUBLIC_GOOGLE_CLIENT_ID` to the same client ID as the API and set `PUBLIC_API_URL=http://127.0.0.1:8787` for local development. These two values are public frontend configuration; neither should contain a password or client secret.
 
@@ -54,7 +54,7 @@ npm run dev --prefix server
 npm run dev
 ```
 
-Open Astro's local URL and visit **Sign in**. You can explicitly import existing browser progress after signing in. Without the API, learners can still use the site and save progress in their browser.
+Open Astro's local URL, focus the search field, and choose **Sign in**. The account dialog opens without leaving the page. **My learning** appears after sign-in, and existing browser progress can then be explicitly imported. Without the API, learners can still read lessons and save progress in their browser, but My learning requires an account.
 
 ## 4. Deploy the account service
 

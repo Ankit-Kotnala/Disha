@@ -1,4 +1,4 @@
-export const repositoryUrl = "https://github.com/Ankit-Kotnala/Disha";
+export const repositoryUrl = import.meta.env.PUBLIC_REPOSITORY_URL || "https://github.com/Ankit-Kotnala/OpenLearning";
 export const repositoryBranch = "main";
 export const contributionGuideUrl = `${repositoryUrl}/blob/${repositoryBranch}/CONTRIBUTING.md`;
 

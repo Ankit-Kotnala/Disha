@@ -17,7 +17,7 @@ Open the local URL printed by Astro. Use `npm run check` for Astro and TypeScrip
 
 ## Stack and structure
 
-Astro renders the learning library as static HTML, with TypeScript for content and small browser interactions. The frontend can be deployed to GitHub Pages. An optional, separate Node.js API verifies Google sign-in and stores account progress in MongoDB. Without the account service, progress, bookmarks, and project notes stay in the current browser, with export and import available in My Learning.
+Astro renders the learning library as static HTML, with TypeScript for content and small browser interactions. The frontend can be deployed to GitHub Pages. A separate Node.js API verifies Google sign-in and stores account progress in MongoDB. Lessons remain open without an account; browser-only progress can be imported after signing in. My Learning and its backup tools are available to signed-in learners.
 
 ```text
 src/
@@ -36,7 +36,7 @@ The existing web course is a starter course; Python and AI are previews. Some to
 
 ## Deployment
 
-`npm run build` generates a static site in `dist/`. The GitHub Pages workflow builds with the `/Disha/` base path and publishes after a push to `main`. In the repository's GitHub settings, select **Pages → Build and deployment → Source → GitHub Actions** to enable it. To build the project-site version locally, run `DISHASTACK_BASE=/Disha npm run build` and then `DISHASTACK_BASE=/Disha npm run preview`. The repository and base path can remain `/Disha/` even though the product is named OpenLearning.
+`npm run build` generates a static site in `dist/`. The GitHub Pages workflow builds with a base path matching the repository name and publishes after a push to `main`. In the repository's GitHub settings, select **Pages → Build and deployment → Source → GitHub Actions** to enable it. For the `OpenLearning` repository, the site is served at `/OpenLearning/`. To test that project-site path locally, run `DISHASTACK_BASE=/OpenLearning npm run build` and then `DISHASTACK_BASE=/OpenLearning npm run preview`. The workflow also configures contribution links for the repository being built.
 
 The GitHub edit links target the `main` branch and become available for a new lesson once its file has been merged there.
 
@@ -44,7 +44,7 @@ The GitHub edit links target the `main` branch and become available for a new le
 
 GitHub Pages cannot run database or authentication code. Deploy the separate `server/` directory to a Node.js host such as Vercel (set the project root directory to `server`). The two serverless endpoints are `/api/auth` and `/api/progress`. MongoDB credentials and the session signing secret must only be configured on that backend, never in the static site or the repository.
 
-1. Create a Google OAuth **Web application** client. Add the frontend origins you use, for example `https://ankit-kotnala.github.io` and `http://localhost:4321`, as authorized JavaScript origins. The Google web client ID is public; this ID-token flow does not require a Google client secret in the frontend.
+1. Create a Google OAuth **Web application** client. Add the frontend origins you use, for example `https://ankit-kotnala.github.io` and `http://localhost:4321`, as authorized JavaScript origins. The Google web client ID is public; this ID-token flow does not require a Google client secret.
 2. Configure the backend environment using the names in [server/.env.example](server/.env.example): `MONGODB_URI`, `GOOGLE_CLIENT_ID`, a unique random `SESSION_SECRET` of at least 32 bytes, and a comma-separated `ALLOWED_ORIGINS` list. Generate a secret locally with `openssl rand -hex 32`. Configure MongoDB Atlas network access for the backend host; verify its outbound networking and access-list requirements before deploying.
 3. Install the API dependencies with `npm install --prefix server`. With its environment configured, `npm run init-db --prefix server` creates the `openlearning` database and its `users` and `progress` collections if they do not already exist. It does not clear existing data.
 4. Set the frontend's public `PUBLIC_API_URL` to the backend origin and `PUBLIC_GOOGLE_CLIENT_ID` to the same Google client ID. For GitHub Pages, add both as repository **Variables** with those names; the workflow includes them in the static build. They are public configuration, not secrets.

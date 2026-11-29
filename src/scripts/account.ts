@@ -33,9 +33,7 @@ function loadGoogle(): Promise<void> {
   return googleLoader;
 }
 
-onPageLoad((signal) => {
-  const root = document.querySelector<HTMLElement>("[data-account]");
-  if (!root) return;
+function setupAccount(root: HTMLElement, signal: AbortSignal) {
   const signedOut = root.querySelector<HTMLElement>("[data-account-signed-out]");
   const signedIn = root.querySelector<HTMLElement>("[data-account-signed-in]");
   const name = root.querySelector<HTMLElement>("[data-account-name]");
@@ -44,6 +42,7 @@ onPageLoad((signal) => {
   const button = root.querySelector<HTMLElement>("[data-google-button]");
   const importWrap = root.querySelector<HTMLElement>("[data-account-import-wrap]");
   const reauth = root.querySelector<HTMLButtonElement>("[data-account-reauth]");
+  const title = root.querySelector<HTMLElement>("[data-account-dialog-title]");
   bindSyncControls(root, signal);
 
   const render = () => {
@@ -51,6 +50,7 @@ onPageLoad((signal) => {
     if (signedOut) signedOut.hidden = Boolean(session);
     if (signedIn) signedIn.hidden = !session;
     if (name) name.textContent = session?.user.name || session?.user.email || "your Google account";
+    if (title) title.textContent = session ? "Your account." : "Keep your place.";
     if (unavailable) unavailable.hidden = accountConfigured;
     if (importWrap) importWrap.hidden = !session || !hasGuestProgress();
     if (reauth) reauth.hidden = !session || readSyncStatus() !== "expired";
@@ -74,7 +74,11 @@ onPageLoad((signal) => {
   window.addEventListener("openlearning:sync-change", render, { signal });
   render();
 
-  if (accountConfigured && button) {
+  let googleMounted = false;
+  const mountGoogle = () => {
+    if (!accountConfigured || !button || googleMounted) return;
+    googleMounted = true;
+    if (message) message.textContent = "Loading Google sign-in…";
     void loadGoogle().then(() => {
       if (signal.aborted || !window.google?.accounts.id) return;
       window.google.accounts.id.initialize({
@@ -89,9 +93,31 @@ onPageLoad((signal) => {
           });
         },
       });
-      window.google.accounts.id.renderButton(button, { theme: "outline", size: "large", text: "continue_with", width: 280 });
+      let renderedWidth = 0;
+      const renderButton = () => {
+        const width = Math.min(280, button.clientWidth);
+        if (!width || width === renderedWidth || signal.aborted || !window.google?.accounts.id) return;
+        renderedWidth = width;
+        button.replaceChildren();
+        window.google.accounts.id.renderButton(button, { type: "standard", theme: "outline", size: "large", text: "continue_with", width: String(width) });
+      };
+      renderButton();
+      if (typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(renderButton);
+        observer.observe(button);
+        signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+      }
+      if (message) message.textContent = "";
     }).catch(() => {
+      googleMounted = false;
       if (!signal.aborted && message) message.textContent = "Google sign-in couldn’t load. Check your connection and try again.";
     });
-  }
+  };
+
+  if (root.hasAttribute("data-account-lazy")) root.addEventListener("openlearning:account-open", mountGoogle, { signal });
+  else mountGoogle();
+}
+
+onPageLoad((signal) => {
+  document.querySelectorAll<HTMLElement>("[data-account]").forEach((root) => setupAccount(root, signal));
 });

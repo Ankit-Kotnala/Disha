@@ -10,10 +10,19 @@ const model = JSON.stringify({
 ---
 
 <SiteLayout title="My learning · OpenLearning" description="Resume a course, revisit saved lessons, and see your learning progress.">
-  <div class="dashboard-shell shell" data-dashboard>
+  <section class="dashboard-gate shell" data-dashboard-gate>
+    <p class="library-kicker">Your space / My learning</p>
+    <h1>Sign in to see your learning.</h1>
+    <p>Keep track of lessons and pick up where you left off. You can still explore the library without an account.</p>
+    <div class="dashboard-gate-actions">
+      <a class="button button-dark" href={siteUrl("/sign-in/")} data-open-account>Sign in</a>
+      <a class="text-link" href={siteUrl("/topics/")}>Explore topics</a>
+    </div>
+  </section>
+  <div class="dashboard-shell shell" data-dashboard hidden>
     <div class="dashboard-heading">
-      <div><p class="library-kicker">Your space / My learning</p><h1>Pick up where you left off.</h1><p class="dashboard-lede" data-account-sync role="status" aria-live="polite">Progress is saved in this browser.</p></div>
-      <a href={siteUrl("/sign-in/")} class="dashboard-account-link">Account <span aria-hidden="true">→</span></a>
+      <div><p class="library-kicker">Your space / My learning</p><h1 tabindex="-1" data-dashboard-focus>Pick up where you left off.</h1><p class="dashboard-lede" data-account-sync role="status" aria-live="polite">Progress is saved in this browser.</p></div>
+      <a href={siteUrl("/sign-in/")} class="dashboard-account-link" data-open-account>Account <span aria-hidden="true">→</span></a>
     </div>
 
     <div class="account-conflict" data-sync-conflict hidden><h2>Progress differs on another device.</h2><p>Both copies are safe. Choose which version should be kept in your account.</p><button type="button" data-sync-cloud>Use cloud version</button><button type="button" data-sync-device>Keep this device’s version</button></div>

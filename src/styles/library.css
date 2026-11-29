@@ -203,6 +203,10 @@ body {
 .progress-track span, .resume-progress span { background: #4a7868; }
 
 .dashboard-shell { padding-block: 54px 80px; }
+.dashboard-gate { min-height: calc(100vh - 160px); padding-block: clamp(54px, 9vw, 100px); }
+.dashboard-gate h1 { margin: 0; color: #263d3c; font-size: clamp(2.15rem, 4.4vw, 3.25rem); font-weight: 630; letter-spacing: -.05em; line-height: 1.1; }
+.dashboard-gate > p:not(.library-kicker) { max-width: 520px; margin: 16px 0 0; color: #52665f; font-size: 1rem; line-height: 1.7; }
+.dashboard-gate-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
 .dashboard-heading { margin-bottom: 30px; }
 .dashboard-heading h1 { margin-top: 0; color: #263d3c; font-weight: 630; }
 .dashboard-account-link { color: #345e56; font-size: .85rem; }

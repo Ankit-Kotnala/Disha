@@ -30,7 +30,8 @@ jobs:
       - run: npm test --prefix server
       - run: npm run build
         env:
-          DISHASTACK_BASE: /Disha
+          DISHASTACK_BASE: /${{ github.event.repository.name }}
+          PUBLIC_REPOSITORY_URL: https://github.com/${{ github.repository }}
           PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
           PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.PUBLIC_GOOGLE_CLIENT_ID }}
       - uses: actions/upload-pages-artifact@v4
