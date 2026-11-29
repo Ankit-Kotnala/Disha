@@ -11,7 +11,7 @@ const initialQuery = Astro.url.searchParams.get("q") ?? "";
     <div class="topic-toolbar">
       <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-filter-search value={initialQuery} placeholder="Search courses, tools, or skills" aria-label="Search courses" /></label>
       <select class="filter-select" data-filter-level aria-label="Filter by level"><option value="all">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
-      <select class="filter-select" data-filter-status aria-label="Filter by content status"><option value="all">All content</option><option value="complete">Complete paths</option><option value="preview">Previews</option></select>
+      <select class="filter-select" data-filter-status aria-label="Filter by content status"><option value="all">All content</option><option value="complete">Starter courses</option><option value="preview">Previews</option></select>
       <span class="result-count" data-filter-count>{paths.length} results</span>
     </div>
     <div class="course-list path-grid">{paths.map((path) => <PathCard path={path} />)}</div>

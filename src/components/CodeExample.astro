@@ -1,0 +1,9 @@
+---
+import type { CodeExample } from "../data/learning";
+interface Props { example: CodeExample }
+const { example } = Astro.props;
+---
+<div class="code-card">
+  <div class="code-card-head"><span>{example.label}<span class="code-language">{example.language}</span></span><button type="button" data-copy-code>Copy code</button></div>
+  <pre><code data-code-content>{example.source}</code></pre>
+</div>

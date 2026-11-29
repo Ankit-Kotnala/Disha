@@ -1,86 +1,48 @@
 # DishaStack
 
-DishaStack is a free, project-first technology learning site. Learners can browse without an account. Their bookmarks, lesson progress, challenge results, project checklists, and reflection notes are stored in that browser only.
+DishaStack is a community-built library for learning technology. Read lessons for free, follow a course or jump to a specific idea, and help improve explanations for the next person.
 
-## Stack
+Every lesson links to its source and a GitHub issue flow. Contributors can add their name and GitHub handle to the lesson they improve; the lesson page and contributor directory use those credits after the change is merged and the site is rebuilt. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started and [the product direction](docs/product-direction.md) for the intent behind the project.
 
-- **Astro 7** renders the routes to static HTML at build time.
-- **TypeScript** defines the curriculum and implements the small browser interactions.
-- **Native browser APIs** provide form handling, filtering, clipboard access, and local storage. There is no React, Next.js, or client-side UI framework.
-- **Plain CSS** provides the responsive visual system; there is no Tailwind dependency.
-- **Astro/Vite** bundles only the scripts used on a page.
-- **Sites static hosting** serves the generated `dist/` directory.
+## Run locally
 
-This fits the product because lesson text, path summaries, and project briefs are mostly stable content. Astro sends those pages as HTML and adds small scripts only to controls that need them. Accounts, cloud sync, payments, analytics, and server code are not part of this MVP.
-
-## Directory map
-
-```text
-disha-stack/
-├── .openai/
-│   └── hosting.json          # Site project ID and static output directory
-├── public/
-│   └── favicon.svg           # Browser tab icon, copied without processing
-├── src/
-│   ├── components/           # Reusable Astro markup: cards, navigation, lessons
-│   ├── data/
-│   │   └── learning.ts       # Typed paths, topics, lessons, projects, and lookups
-│   ├── layouts/
-│   │   └── SiteLayout.astro  # Shared HTML document, metadata, header, and footer
-│   ├── pages/                # File-based URLs; dynamic slugs are prebuilt
-│   ├── scripts/              # Small browser-only TypeScript modules
-│   │   ├── dashboard.ts      # Local progress dashboard rendering
-│   │   ├── filters.ts        # Path and topic search and filters
-│   │   ├── goal-finder.ts    # Goal-to-path recommendation form
-│   │   ├── lesson.ts         # Quiz, hints, bookmarks, copy, completion
-│   │   ├── practice.ts       # Challenge feedback and completion
-│   │   ├── progress.ts       # Version-compatible localStorage helpers
-│   │   ├── progress-ui.ts    # Progress bars and lesson status labels
-│   │   └── project.ts        # Checklists and reflection notes
-│   └── styles/
-│       └── global.css        # Shared tokens, layout, responsive and component styles
-├── astro.config.mjs          # Static output and trailing slash behavior
-├── package.json              # Runtime and build commands
-├── package-lock.json         # Reproducible npm dependency versions
-└── tsconfig.json             # Strict TypeScript settings
-```
-
-### Routes
-
-Astro maps files under `src/pages/` to URLs:
-
-- `index.astro` → `/`
-- `paths/index.astro` → `/paths/`
-- `paths/[slug].astro` → one generated route per learning path
-- `learn/[slug].astro` → one generated route per lesson
-- `topics/index.astro` → `/topics/`
-- `practice/index.astro` → `/practice/`
-- `projects/index.astro` → `/projects/`
-- `projects/[slug].astro` → one generated route per project
-- `dashboard/index.astro` → `/dashboard/`
-- `about/index.astro` → `/about/`
-- `404.astro` → the not-found page
-
-The bracketed `[slug]` files use `getStaticPaths()` to produce the concrete pages during `npm run build`.
-
-### Content model
-
-`src/data/learning.ts` is the source of truth. It exports typed `LearningPath` and `Lesson` data, topic and project arrays, status labels, and lookup helpers. The web path is fully authored; Python/data and AI are clearly labeled previews. Add content there before adding pages by hand—the route templates render the data consistently.
-
-### Browser state
-
-`src/scripts/progress.ts` owns the `dishastack-progress-v1` local storage record and preserves existing MVP progress when the shape grows. Other scripts call its helpers rather than writing progress separately. Data stays on the device and does not sync across browsers.
-
-## Develop and build
-
-Use Node.js 22.22 or newer and npm:
+Install Node.js 22.22 or newer and npm, then run:
 
 ```sh
 npm install
 npm run dev
-npm run check
-npm run build
-npm run preview
 ```
 
-The production build is static HTML, CSS, and page-specific JavaScript under `dist/`. `.openai/hosting.json` points the Site publisher to that directory.
+Open the local URL printed by Astro. Use `npm run check` for Astro and TypeScript diagnostics, `npm run build` to generate the static site, and `npm run preview` to serve the build locally.
+
+## Stack and structure
+
+Astro renders static HTML, with TypeScript for content and small browser interactions. The interface uses plain CSS and native browser APIs; there is no client-side UI framework or server. Progress, bookmarks, and project notes stay in the current browser, with export and import available in My Learning.
+
+```text
+src/
+├── content/lessons/     # One typed file per lesson and its contributor credits
+├── data/                # Course, topic, project, and GitHub link definitions
+├── components/          # Shared navigation, lesson display, and controls
+├── layouts/             # Shared page layout and metadata
+├── pages/               # Static routes for learning and the community
+├── scripts/             # Browser search, progress, and practice interactions
+└── styles/              # Shared and community visual systems
+```
+
+`src/data/learning.ts` defines the courses and collects lesson files. To add a lesson, add a file under `src/content/lessons/` and include its slug in a course's `lessonSlugs` array. See [the contribution guide](CONTRIBUTING.md) for an example and the review process.
+
+The existing web course is a starter course; Python and AI are previews. Some topic links point to external references. The library grows as material is contributed and reviewed.
+
+## Deployment
+
+`npm run build` generates a static site in `dist/`. The GitHub Pages workflow builds with the `/Disha/` base path and publishes after a push to `main`. In the repository's GitHub settings, select **Pages → Build and deployment → Source → GitHub Actions** to enable it. To build the project-site version locally, run `DISHASTACK_BASE=/Disha npm run build` and then `DISHASTACK_BASE=/Disha npm run preview`.
+
+There is no backend or cross-device account sync. The GitHub edit links target the `main` branch and become available for a new lesson once its file has been merged there.
+
+## Licenses
+
+- Platform software and original code examples: [MIT](LICENSE).
+- Original lesson explanations, questions, exercises, project briefs, and other instructional text: [CC BY-SA 4.0](CONTENT_LICENSE.md).
+
+External references retain their own terms. For more on attribution and contributions, see [CONTRIBUTING.md](CONTRIBUTING.md).

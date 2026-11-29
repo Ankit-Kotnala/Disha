@@ -60,16 +60,16 @@ document.querySelectorAll<HTMLElement>("[data-lesson]").forEach((lesson) => {
     solutionButton.textContent = solution.hidden ? "Reveal an example answer" : "Hide the example answer";
   });
 
-  lesson.querySelector<HTMLButtonElement>("[data-copy-code]")?.addEventListener("click", async (event) => {
+  lesson.querySelectorAll<HTMLButtonElement>("[data-copy-code]").forEach((copyButton) => copyButton.addEventListener("click", async (event) => {
     const button = event.currentTarget as HTMLButtonElement;
-    const code = lesson.querySelector<HTMLElement>("[data-code-content]")?.textContent ?? "";
+    const code = button.closest(".code-card")?.querySelector<HTMLElement>("[data-code-content]")?.textContent ?? "";
     try {
       await navigator.clipboard.writeText(code);
       button.textContent = "Copied";
     } catch {
       button.textContent = "Select code to copy";
     }
-  });
+  }));
 
   lesson.querySelector<HTMLButtonElement>("[data-save-lesson]")?.addEventListener("click", () => toggleSavedLesson(slug));
   completeButton?.addEventListener("click", () => {

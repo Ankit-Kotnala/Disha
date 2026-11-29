@@ -1,7 +1,8 @@
 import { readProgress } from "./progress";
+import { siteUrl } from "../utils/paths";
 
 type HomeModel = {
-  paths: { slug: string; title: string; lessonSlugs: string[]; projectSlug: string }[];
+  paths: { slug: string; title: string; lessonSlugs: string[]; projectSlug: string; status: string }[];
   lessons: { slug: string; title: string; duration: string; pathSlug: string }[];
 };
 
@@ -26,9 +27,9 @@ if (root && modelElement) {
     if (!course) {
       if (title) title.textContent = "Pick up where you left off";
       if (description) description.textContent = "Choose a course and your current lesson will be ready here next time.";
-      if (link) { link.href = "/paths/"; link.innerHTML = "Explore courses <span aria-hidden=\"true\">→</span>"; }
+      if (link) { link.href = siteUrl("/dashboard/"); link.textContent = "My learning"; }
       if (kicker) kicker.textContent = "YOUR LEARNING";
-      if (meta) meta.textContent = "Free · No account required";
+      if (meta) meta.textContent = "Saved in this browser";
       if (progressWrap) progressWrap.hidden = true;
       return;
     }
@@ -39,10 +40,10 @@ if (root && modelElement) {
       : course.lessonSlugs.find((slug) => !progress.completedLessons.includes(slug));
     const currentLesson = currentSlug ? lessonBySlug.get(currentSlug) : undefined;
     if (title) title.textContent = course.title;
-    if (description) description.textContent = currentLesson ? `Continue with “${currentLesson.title}”.` : "You’ve finished the lessons. The project is your next step.";
+    if (description) description.textContent = currentLesson ? `Continue with “${currentLesson.title}”.` : course.status === "preview" ? "You’ve read the available preview. More lessons can be added by the community." : "You’ve finished the lessons. The project is your next step.";
     if (link) {
-      link.href = currentLesson ? `/learn/${currentLesson.slug}/` : `/projects/${course.projectSlug}/`;
-      link.innerHTML = currentLesson ? "Continue lesson <span aria-hidden=\"true\">→</span>" : "Open project <span aria-hidden=\"true\">→</span>";
+      link.href = siteUrl(currentLesson ? `/learn/${currentLesson.slug}/` : course.status === "preview" ? `/paths/${course.slug}/` : `/projects/${course.projectSlug}/`);
+      link.textContent = currentLesson ? "Continue lesson" : course.status === "preview" ? "View course" : "Open project";
     }
     if (kicker) kicker.textContent = "CONTINUE LEARNING";
     if (meta) meta.textContent = `${completed} of ${course.lessonSlugs.length} lessons complete`;

@@ -1,4 +1,5 @@
 ---
+import { siteUrl } from "../utils/paths";
 import type { projects } from "../data/learning";
 type Project = (typeof projects)[number];
 interface Props { project: Project }
@@ -24,7 +25,7 @@ const { project } = Astro.props;
   <aside>
     <div class="panel"><h3>Skills you’ll practise</h3><div class="skill-list">{project.skills.map((skill) => <span>{skill}</span>)}</div></div>
     <div class="panel"><h3>Reflect on your work</h3><p>Use these questions to describe the choices you made.</p><div class="reflection-list">{project.reflection.map((question, index) => <label>{question}<textarea data-reflection-index={index} placeholder="Write a note for yourself"></textarea></label>)}</div></div>
-    <div class="panel"><h3>Keep your work yours</h3><p>The brief is free to use. Your project files stay on your device unless you choose to publish them.</p><a href="/paths/" class="text-link">Find another path</a></div>
+    <div class="panel"><h3>Keep your work yours</h3><p>The brief is free to use. Your project files stay on your device unless you choose to publish them.</p><a href={siteUrl("/paths/")} class="text-link">Find another path</a></div>
   </aside>
 </div>
 

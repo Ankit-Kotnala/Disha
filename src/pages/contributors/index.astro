@@ -1,0 +1,25 @@
+---
+import { siteUrl } from "../../utils/paths";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { lessons } from "../../data/learning";
+import { githubProfileUrl, repositoryUrl } from "../../data/community";
+
+const people = new Map<string, { name: string; github: string; lessons: { title: string; slug: string }[] }>();
+for (const lesson of lessons) {
+  for (const contributor of lesson.contributors ?? []) {
+    const handle = contributor.github.replace(/^@/, "");
+    const key = handle.toLowerCase();
+    const person = people.get(key) ?? { name: contributor.name, github: handle, lessons: [] };
+    if (!person.lessons.some((item) => item.slug === lesson.slug)) person.lessons.push({ title: lesson.title, slug: lesson.slug });
+    people.set(key, person);
+  }
+}
+const contributors = [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<SiteLayout title="Contributors · DishaStack" description="Meet the people improving the DishaStack learning library.">
+  <section class="people-page shell"><div class="people-heading"><p class="community-kicker">THE PEOPLE BEHIND THE LESSONS</p><h1>Knowledge has a human side.</h1><p>Each name here represents someone who helped make an explanation more useful. Thank you for sharing what you know.</p></div>
+    {contributors.length ? <div class="people-list">{contributors.map((person) => <article class="person-row"><div class="person-initial" aria-hidden="true">{person.name.charAt(0).toUpperCase()}</div><div><h2><a href={githubProfileUrl(person.github)} target="_blank" rel="noreferrer">{person.name}</a></h2><p>@{person.github}</p><div class="person-lessons"><span>Contributed to:</span>{person.lessons.map((lesson) => <a href={siteUrl(`/learn/${lesson.slug}/`)}>{lesson.title}</a>)}</div></div></article>)}</div> : <div class="people-empty"><span aria-hidden="true">&#123; + &#125;</span><div><h2>Help write the first chapter.</h2><p>Lesson credits will appear here as contributors add their names to lessons and their changes are merged and published.</p><a class="button button-dark" href={siteUrl("/contribute/")}>Contribute a lesson</a></div></div>}
+    <div class="people-repo-note">Contributions to the site itself are also visible in the <a href={`${repositoryUrl}/graphs/contributors`} target="_blank" rel="noreferrer">GitHub contribution history</a>.</div>
+  </section>
+</SiteLayout>

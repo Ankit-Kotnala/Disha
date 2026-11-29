@@ -1,12 +1,16 @@
+---
+import { siteUrl } from "../utils/paths";
+---
 <footer class="site-footer">
   <div class="shell footer-main">
     <div class="footer-brand-block">
-      <a href="/" class="brand footer-brand"><span class="brand-mark" aria-hidden="true">D</span><span>Disha<span class="brand-light">Stack</span></span></a>
-      <p>Technology learning, made clear and kept free.</p>
+      <a href={siteUrl("/")} class="brand footer-brand"><span class="brand-mark" aria-hidden="true">D</span><span>Disha<span class="brand-light">Stack</span></span></a>
+      <p>A community-built place to learn, share, and make knowledge better together.</p>
     </div>
     <div class="footer-links">
-      <div><strong>Learn</strong><a href="/paths/">Courses</a><a href="/topics/">Topics</a><a href="/practice/">Practice</a></div>
-      <div><strong>Your space</strong><a href="/projects/">Projects</a><a href="/dashboard/">My learning</a><a href="/sign-in/">Sign in</a></div>
+      <div><strong>Learn</strong><a href={siteUrl("/paths/")}>Courses</a><a href={siteUrl("/topics/")}>Topics</a><a href={siteUrl("/practice/")}>Practice</a></div>
+      <div><strong>Community</strong><a href={siteUrl("/contribute/")}>Contribute</a><a href={siteUrl("/contributors/")}>Contributors</a><a href="https://github.com/Ankit-Kotnala/Disha" target="_blank" rel="noreferrer">GitHub</a></div>
+      <div><strong>Your space</strong><a href={siteUrl("/projects/")}>Projects</a><a href={siteUrl("/dashboard/")}>My learning</a><a href={siteUrl("/about/")}>About</a></div>
     </div>
   </div>
   <div class="shell footer-bottom"><span>© 2026 DishaStack · Learning should be open to everyone.</span><span>Progress is stored in this browser.</span></div>

@@ -1,9 +1,9 @@
 ---
 import { statusLabels, type ContentStatus } from "../data/learning";
 
-interface Props { status: ContentStatus }
-const { status } = Astro.props;
+interface Props { status: ContentStatus; label?: string }
+const { status, label } = Astro.props;
 const statusClass = status === "complete" ? "status-complete" : status === "preview" ? "status-preview" : status === "curated" ? "status-curated" : "status-soon";
 ---
 
-<span class:list={["status-badge", statusClass]}><span class="status-bullet"></span>{statusLabels[status]}</span>
+<span class:list={["status-badge", statusClass]}><span class="status-bullet"></span>{label ?? statusLabels[status]}</span>
