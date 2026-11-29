@@ -1,81 +1,190 @@
 ---
 import { siteUrl } from "../utils/paths";
-import SiteLayout from "../layouts/SiteLayout.astro";
-import PathCard from "../components/PathCard.astro";
-import { paths, topics, lessons, getLesson } from "../data/learning";
-import { repositoryUrl } from "../data/community";
-
-const pythonLesson = getLesson("python-first-steps");
-const featuredTopics = topics.filter((topic) => ["Web development", "Python", "Databases & SQL", "AI foundations", "Git & collaboration", "Cloud & DevOps"].includes(topic.name));
-const homeModel = JSON.stringify({
-  paths: paths.map(({ slug, title, lessonSlugs, projectSlug, status }) => ({ slug, title, lessonSlugs, projectSlug, status })),
-  lessons: lessons.map(({ slug, title, duration, pathSlug }) => ({ slug, title, duration, pathSlug })),
-}).replace(/</g, "\\u003c");
 ---
 
-<SiteLayout title="DishaStack — Learn together, build together" description="A community-built place to learn technology, share knowledge, and make explanations better together.">
-  <section class="community-hero">
-    <div class="shell community-hero-grid">
-      <div class="community-hero-copy">
-        <p class="hero-label"><span class="hero-label-mark">&lt;/&gt;</span> A KNOWLEDGE BASE FOR DEVELOPERS</p>
-        <h1>Learn together.<br /><span>Build understanding.</span></h1>
-        <p class="community-hero-lede">A free, community-built place to explore technology. Read what you need, go as deep as you want, and help make the next explanation better.</p>
-        <form class="community-search" action={siteUrl("/search/")} method="get" role="search">
-          <label class="sr-only" for="home-search">Search lessons, topics, and courses</label>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <input id="home-search" name="q" type="search" placeholder="Search a language, concept, or lesson" />
-          <button type="submit">Search</button>
-        </form>
-        <div class="community-popular"><span>Explore:</span><a href={siteUrl("/search/?q=python")}>Python</a><a href={siteUrl("/search/?q=web")}>Web</a><a href={siteUrl("/search/?q=javascript")}>JavaScript</a><a href={siteUrl("/search/?q=ai")}>AI</a></div>
-      </div>
-      <aside class="reading-preview" aria-label="A lesson from the library">
-        <div class="reading-preview-header"><span class="preview-file-icon" aria-hidden="true">&#123;&#125;</span><span>FROM THE LIBRARY</span><span class="preview-file-name">python / introduction</span></div>
-        <div class="reading-preview-body">
-          <span class="preview-topic">PYTHON <span>·</span> LESSON</span>
-          <h2>{pythonLesson?.title}</h2>
-          <p>{pythonLesson?.summary}</p>
-          {pythonLesson?.code && <pre aria-label="Python example"><code>{pythonLesson.code.source}</code></pre>}
-          <div class="reading-preview-footer"><span>Start with a small idea.</span><a href={siteUrl("/learn/python-first-steps/")}>Read this lesson</a></div>
-        </div>
-      </aside>
-    </div>
-    <div class="shell community-hero-foot"><span><strong>Learn freely</strong> · No account required</span><span><strong>Improve together</strong> · Every lesson can grow</span><a href={siteUrl("/contribute/")}>How to contribute</a></div>
-  </section>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e1e6e9" />
+    <meta name="description" content="Search free, community-built lessons, courses, and topics." />
+    <link rel="icon" href={siteUrl("/favicon.svg")} type="image/svg+xml" />
+    <title>DishaStack — Search the learning library</title>
+  </head>
+  <body>
+    <main class="landing" id="main-content">
+      <h1 class="visually-hidden">Search the learning library</h1>
+      <form class="landing-search" action={siteUrl("/search/")} method="get" role="search">
+        <label class="visually-hidden" for="landing-query">Search what you want to learn</label>
+        <input
+          id="landing-query"
+          class="landing-search-input"
+          type="search"
+          name="q"
+          placeholder="Search what you want to learn"
+          enterkeyhint="search"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button class="landing-search-submit" type="submit" aria-label="Search the library">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5" />
+            <path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </form>
+    </main>
+  </body>
+</html>
 
-  <section class="community-section">
-    <div class="shell community-library-grid">
-      <div>
-        <div class="community-section-heading"><div><p class="community-kicker">THE LIBRARY</p><h2>Find your way in.</h2><p>Follow a course or jump straight to the concept you need. There’s no required order.</p></div><a class="community-link" href={siteUrl("/paths/")}>All courses</a></div>
-        <div class="course-list community-course-list">{paths.map((path) => <PathCard path={path} compact />)}</div>
-      </div>
-      <aside class="community-sidebar">
-        <div class="community-side-heading"><h2>Explore topics</h2><a href={siteUrl("/topics/")}>View all</a></div>
-        <div class="community-topic-list">{featuredTopics.map((topic) => {
-          const href = topic.pathSlug ? `/paths/${topic.pathSlug}/` : topic.resource ?? "/topics/";
-          const external = !topic.pathSlug && Boolean(topic.resource);
-          return <a href={siteUrl(href)} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}><span>{topic.name}</span><small>{external ? "External resource" : topic.status === "preview" ? "Preview" : "Course"}</small></a>;
-        })}</div>
-        <div class="community-resume" data-home-resume>
-          <p class="community-kicker" data-resume-kicker>YOUR LEARNING</p>
-          <h3 data-resume-title>Pick up where you left off</h3>
-          <p data-resume-description>Choose a course and return to it whenever you like.</p>
-          <div class="resume-progress" data-resume-progress hidden><span data-resume-progress-fill></span></div>
-          <div class="community-resume-bottom"><span data-resume-meta>Saved in this browser</span><a data-resume-link href={siteUrl("/dashboard/")}>My learning</a></div>
-        </div>
-      </aside>
-    </div>
-  </section>
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
 
-  <section class="community-contribute-band">
-    <div class="shell community-contribute-grid">
-      <div class="contribute-band-copy"><p class="community-kicker">THE COMMUNITY</p><h2>Knowledge gets better<br />when we share it.</h2><p>Spotted a gap? Found a better example? Your experience could be the explanation someone else needed.</p><div class="contribute-band-actions"><a href={siteUrl("/contribute/")} class="button community-button-light">Start contributing</a><a href={repositoryUrl} class="community-github-link" target="_blank" rel="noreferrer">View the GitHub repository</a></div></div>
-      <div class="contribute-steps" aria-label="How contributions work"><div><span class="step-icon">✳</span><div><h3>Find something to improve</h3><p>Fix an error, add context, or write a lesson.</p></div></div><div><span class="step-icon">&#123;&#125;</span><div><h3>Open a pull request</h3><p>Share your change for review on GitHub.</p></div></div><div><span class="step-icon">◎</span><div><h3>Leave your mark</h3><p>Add your name to the lesson’s contributor list.</p></div></div></div>
-    </div>
-  </section>
+  :global(html) {
+    min-height: 100%;
+    background: #e1e6e9;
+  }
 
-  <section class="community-section community-more">
-    <div class="shell community-more-grid"><div><p class="community-kicker">KEEP EXPLORING</p><h2>Learning happens by doing, too.</h2><p>Try a short exercise, build something, or come back to an idea from another angle.</p></div><div class="community-more-links"><a href={siteUrl("/practice/")}><strong>Practise a concept</strong><span>Try a short JavaScript challenge</span></a><a href={siteUrl("/projects/")}><strong>Build a project</strong><span>Put what you learn to work</span></a><a href={siteUrl("/contributors/")}><strong>Meet the contributors</strong><span>See the people improving the library</span></a></div></div>
-  </section>
-  <script type="application/json" data-home-model set:html={homeModel}></script>
-  <script>import "../scripts/home.ts";</script>
-</SiteLayout>
+  :global(body) {
+    min-width: 0;
+    min-height: 100vh;
+    margin: 0;
+    color: #364750;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .landing {
+    position: relative;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at 29% 4%, rgba(255, 255, 255, .27), transparent 58%),
+      linear-gradient(135deg, #e9edef 0%, #dce2e6 100%);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .landing-search {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.5vw, 22px);
+    width: min(760px, calc(100% - 48px));
+    padding: 8px 0 15px;
+    border-bottom: 1px solid #8e9ba3;
+    transition: border-color .2s ease;
+  }
+
+  .landing-search:focus-within {
+    border-bottom-color: #405761;
+  }
+
+  .landing-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    color: #354750;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    font: 400 clamp(1.2rem, 2.7vw, 2.45rem)/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -.025em;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .landing-search-input::placeholder {
+    color: #44545e;
+    opacity: 1;
+  }
+
+  .landing-search-input:focus-visible {
+    outline: 2px solid #607783;
+    outline-offset: 6px;
+  }
+
+  .landing-search-submit {
+    display: grid;
+    order: -1;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: #40535e;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .landing-search-submit:focus-visible {
+    outline: 2px solid #607783;
+    outline-offset: 3px;
+  }
+
+  .landing-search-submit svg {
+    width: clamp(25px, 2.6vw, 37px);
+    height: clamp(25px, 2.6vw, 37px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .landing::before {
+      position: absolute;
+      inset: -30%;
+      background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .48) 50%, transparent 65%);
+      content: "";
+      pointer-events: none;
+      animation: light-sweep 1.3s cubic-bezier(.22, .65, .26, 1) both;
+    }
+
+    .landing-search {
+      animation: reveal-search .6s ease-out .65s both;
+    }
+
+    .landing:focus-within .landing-search {
+      animation: none;
+    }
+  }
+
+  @keyframes light-sweep {
+    0% { opacity: 0; transform: translateX(-35%); }
+    25% { opacity: 1; }
+    75% { opacity: .6; }
+    100% { opacity: 0; transform: translateX(35%); }
+  }
+
+  @keyframes reveal-search {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .landing-search {
+      gap: 8px;
+      width: calc(100% - 40px);
+      padding-bottom: 10px;
+    }
+
+    .landing-search-input {
+      font-size: clamp(1rem, 4.5vw, 1.2rem);
+    }
+  }
+</style>
