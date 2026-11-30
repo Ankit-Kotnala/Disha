@@ -93,6 +93,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
                   : <span class="landing-prompt-key">{character}</span>
                 )}
               </span>
+              <span class="landing-prompt-text" hidden></span>
             </span>
           </div>
           <button class="landing-search-clear" type="button" aria-label="Clear search" hidden>
@@ -517,6 +518,10 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       grid-area: 1 / 1;
       overflow: hidden;
       white-space: nowrap;
+    }
+
+    .landing-prompt-text[hidden] {
+      display: none;
     }
 
     .landing-prompt-text :global(.landing-prompt-key) {
