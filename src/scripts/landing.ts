@@ -1,5 +1,6 @@
 import { scoreSearch } from "../utils/search-match";
 import { onPageLoad } from "../utils/page-lifecycle";
+import { setupPromptMotion } from "./prompt-motion";
 
 type Suggestion = {
   title: string;
@@ -14,6 +15,7 @@ onPageLoad((signal) => {
 const form = document.querySelector<HTMLFormElement>(".landing-search");
 const landing = document.querySelector<HTMLElement>(".landing");
 const input = form?.querySelector<HTMLInputElement>("#landing-query");
+const prompt = form?.querySelector<HTMLElement>(".landing-prompt");
 const clear = form?.querySelector<HTMLButtonElement>(".landing-search-clear");
 const results = form?.querySelector<HTMLElement>(".landing-results");
 const list = form?.querySelector<HTMLUListElement>("#landing-suggestions");
@@ -22,6 +24,7 @@ const completionTip = form?.querySelector<HTMLElement>(".landing-completion-tip"
 const predictionLabel = form?.querySelector<HTMLElement>("[data-prediction]");
 const statusMessage = form?.querySelector<HTMLElement>("[data-search-status]");
 const data = document.querySelector<HTMLScriptElement>("#landing-search-data");
+const refreshPrompt = input && prompt ? setupPromptMotion(prompt, input, signal) : () => {};
 
 if (form && input && clear && results && list && noResults && completionTip && predictionLabel && statusMessage && data?.textContent) {
   // If enhancement fails, the original search form still works.
@@ -74,6 +77,7 @@ if (form && input && clear && results && list && noResults && completionTip && p
     };
 
     const update = () => {
+      refreshPrompt();
       lastValue = input.value;
       updateNavigation();
       const query = input.value.trim().toLocaleLowerCase();
@@ -156,6 +160,7 @@ if (form && input && clear && results && list && noResults && completionTip && p
       if (document.activeElement === input) {
         update();
       } else {
+        refreshPrompt();
         lastValue = input.value;
         updateNavigation();
         clear.hidden = input.value.length === 0;

@@ -12,6 +12,7 @@ const introTopics = ["Python", "JavaScript", "Databases & SQL"].filter((title) =
   searchEntries.some((entry) => entry.type === "Topic" && entry.title === title)
 );
 const searchPrompt = "Search what you want to learn";
+const searchPrompts = [searchPrompt, ...introTopics.map((title) => `Search ${title}`)];
 // Do not let content containing "</script>" escape the JSON script element.
 const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 ---
@@ -85,11 +86,11 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
               autocomplete="off"
               spellcheck="false"
             />
-            <span class="landing-prompt" aria-hidden="true">
+            <span class="landing-prompt" aria-hidden="true" data-prompts={JSON.stringify(searchPrompts)}>
               <span class="landing-prompt-text">
-                {Array.from(searchPrompt).map((character, index) => character === " "
+                {Array.from(searchPrompt).map((character) => character === " "
                   ? "\u00a0"
-                  : <span class="landing-prompt-key" style={`--key-index: ${index}`}>{character}</span>
+                  : <span class="landing-prompt-key">{character}</span>
                 )}
               </span>
             </span>
@@ -518,11 +519,9 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       white-space: nowrap;
     }
 
-    .landing-prompt-key {
+    .landing-prompt-text :global(.landing-prompt-key) {
       display: inline-block;
       transform-origin: center top;
-      animation: prompt-keypress 5s cubic-bezier(.35, 0, .25, 1) infinite;
-      animation-delay: calc(var(--key-index) * 55ms);
     }
 
     .landing::before {
@@ -566,12 +565,6 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   @keyframes ambient-drift {
     from { transform: translate3d(-2%, -1%, 0) scale(1); }
     to { transform: translate3d(2%, 2%, 0) scale(1.06); }
-  }
-
-  @keyframes prompt-keypress {
-    0%, 12%, 100% { transform: translateY(0) scaleY(1); }
-    4% { transform: translateY(3px) scaleY(.96); }
-    8% { transform: translateY(-1px) scaleY(1.01); }
   }
 
   @keyframes intro-appear {
