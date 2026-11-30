@@ -22,7 +22,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fae2ad" />
+    <meta name="theme-color" content="#58a1f6" />
     <meta name="description" content="Search free, community-built lessons, courses, and topics." />
     <link rel="icon" href={siteUrl("/openlearning-icon-32.png?v=ol2")} type="image/png" sizes="32x32" />
     <link rel="icon" href={siteUrl("/favicon.svg?v=ol2")} type="image/svg+xml" />
@@ -135,23 +135,23 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   :global(html) {
     min-height: 100%;
-    background: #fae2ad;
+    background: #58a1f6;
   }
 
   :global(body) {
     min-width: 0;
     min-height: 100vh;
     margin: 0;
-    color: #50372d;
+    color: #030e19;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   .landing {
-    --landing-ink: #50372d;
-    --landing-muted: #684638;
-    --landing-rule: rgba(117, 75, 54, .38);
-    --landing-accent: #a5532d;
+    --landing-ink: #030e19;
+    --landing-muted: #030e19;
+    --landing-rule: rgba(3, 14, 25, .48);
+    --landing-accent: #030e19;
     position: relative;
     display: grid;
     min-height: 100vh;
@@ -159,18 +159,15 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     overflow: hidden;
     place-items: center;
     color: var(--landing-ink);
-    background:
-      radial-gradient(ellipse at 25% 10%, rgba(255, 253, 224, .76), transparent 57%),
-      radial-gradient(ellipse at 88% 90%, rgba(220, 121, 51, .14), transparent 48%),
-      linear-gradient(130deg, #fff7d8, #ffe4a7 55%, #f3b77f);
+    background: linear-gradient(90deg, #9fccfa, #0974f1);
   }
 
   .landing::before {
     position: absolute;
     inset: -30%;
     background:
-      radial-gradient(ellipse at 34% 38%, rgba(255, 253, 224, .32), transparent 44%),
-      radial-gradient(ellipse at 78% 72%, rgba(210, 119, 48, .1), transparent 44%);
+      radial-gradient(ellipse at 34% 38%, rgba(255, 255, 255, .05), transparent 44%),
+      radial-gradient(ellipse at 78% 72%, rgba(255, 255, 255, .04), transparent 44%);
     content: "";
     pointer-events: none;
   }
@@ -178,7 +175,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing::after {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(circle, rgba(131, 72, 42, .28) 1px, transparent 1.25px);
+    background-image: radial-gradient(circle, rgba(3, 30, 62, .24) 1px, transparent 1.25px);
     background-size: 22px 22px;
     content: "";
     opacity: .55;
@@ -272,7 +269,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     min-height: 46px;
     padding: 10px 12px;
     color: inherit;
-    border-bottom: 1px solid rgba(117, 75, 54, .16);
+    border-bottom: 1px solid rgba(3, 14, 25, .2);
     border-radius: 4px;
     font-size: clamp(.95rem, 1.2vw, 1.05rem);
     line-height: 1.35;
@@ -350,7 +347,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   .landing-search-input::placeholder {
-    color: #5c3f33;
+    color: var(--landing-ink);
     opacity: 1;
   }
 
@@ -444,7 +441,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     min-height: 46px;
     padding: 10px 12px;
     color: var(--landing-ink);
-    border-bottom: 1px solid rgba(117, 75, 54, .16);
+    border-bottom: 1px solid rgba(3, 14, 25, .2);
     border-radius: 4px;
     text-decoration: none;
     transition: background-color .18s ease;
@@ -504,7 +501,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       display: grid;
       align-items: center;
       overflow: hidden;
-      color: #5c3f33;
+      color: var(--landing-ink);
       font: 400 clamp(1.2rem, 2.7vw, 2.45rem)/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       letter-spacing: -.025em;
       pointer-events: none;
