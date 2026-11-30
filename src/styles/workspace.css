@@ -16,9 +16,10 @@ body {
   backdrop-filter: blur(18px);
 }
 
-.header-inner {
+.header-inner.shell {
   width: min(1456px, calc(100% - 64px));
   min-height: 72px;
+  padding-inline: clamp(8px, 1vw, 16px);
   gap: 32px;
 }
 
@@ -161,7 +162,7 @@ body {
 .workspace-surface .project-symbol { color: #58796d; background: #e5ede6; }
 
 @media (max-width: 1000px) {
-  .header-inner, .workspace-surface { width: calc(100% - 40px); }
+  .header-inner.shell, .workspace-surface { width: calc(100% - 40px); }
   .header-inner { gap: 18px; }
   .main-nav { gap: 15px; }
 }
@@ -191,7 +192,7 @@ body {
 }
 
 @media (max-width: 480px) {
-  .header-inner, .workspace-surface { width: calc(100% - 16px); }
+  .header-inner.shell, .workspace-surface { width: calc(100% - 16px); }
   .workspace-surface { margin-bottom: 8px; border-radius: 18px; }
   .workspace-surface .shell,
   .workspace-surface .library-page { width: calc(100% - 28px); }
