@@ -22,7 +22,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f8dfca" />
+    <meta name="theme-color" content="#fae2ad" />
     <meta name="description" content="Search free, community-built lessons, courses, and topics." />
     <link rel="icon" href={siteUrl("/openlearning-icon-32.png?v=ol2")} type="image/png" sizes="32x32" />
     <link rel="icon" href={siteUrl("/favicon.svg?v=ol2")} type="image/svg+xml" />
@@ -135,7 +135,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   :global(html) {
     min-height: 100%;
-    background: #f8dfca;
+    background: #fae2ad;
   }
 
   :global(body) {
@@ -160,17 +160,17 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     place-items: center;
     color: var(--landing-ink);
     background:
-      radial-gradient(ellipse at 25% 10%, rgba(255, 250, 237, .76), transparent 57%),
-      radial-gradient(ellipse at 88% 90%, rgba(211, 119, 67, .17), transparent 48%),
-      linear-gradient(130deg, #fff0df, #f8d9c0 55%, #efc19f);
+      radial-gradient(ellipse at 25% 10%, rgba(255, 253, 224, .76), transparent 57%),
+      radial-gradient(ellipse at 88% 90%, rgba(220, 121, 51, .14), transparent 48%),
+      linear-gradient(130deg, #fff7d8, #ffe4a7 55%, #f3b77f);
   }
 
   .landing::before {
     position: absolute;
     inset: -30%;
     background:
-      radial-gradient(ellipse at 34% 38%, rgba(255, 252, 241, .32), transparent 44%),
-      radial-gradient(ellipse at 78% 72%, rgba(202, 114, 65, .1), transparent 44%);
+      radial-gradient(ellipse at 34% 38%, rgba(255, 253, 224, .32), transparent 44%),
+      radial-gradient(ellipse at 78% 72%, rgba(210, 119, 48, .1), transparent 44%);
     content: "";
     pointer-events: none;
   }
