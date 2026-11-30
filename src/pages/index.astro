@@ -84,6 +84,10 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
               autocomplete="off"
               spellcheck="false"
             />
+            <span class="landing-prompt" aria-hidden="true" data-rotating={introTopics.length === 3 || undefined}>
+              <span class="landing-prompt-text">Search what you want to learn</span>
+              {introTopics.length === 3 && introTopics.map((title) => <span class="landing-prompt-text">Search {title}</span>)}
+            </span>
           </div>
           <button class="landing-search-clear" type="button" aria-label="Clear search" hidden>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -335,6 +339,10 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     opacity: 1;
   }
 
+  .landing-prompt {
+    display: none;
+  }
+
   :global(.search-ready) .landing-search-input::-webkit-search-cancel-button {
     -webkit-appearance: none;
     display: none;
@@ -471,6 +479,40 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .landing-search-input:placeholder-shown::placeholder {
+      color: transparent;
+    }
+
+    .landing-search-input:placeholder-shown + .landing-prompt {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      color: #44545e;
+      font: 400 clamp(1.2rem, 2.7vw, 2.45rem)/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -.025em;
+      pointer-events: none;
+    }
+
+    .landing-search-input:focus:placeholder-shown + .landing-prompt {
+      padding-left: 2px;
+    }
+
+    .landing-prompt-text {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .landing-prompt[data-rotating] .landing-prompt-text {
+      animation: prompt-cycle 24s linear infinite;
+    }
+
+    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(2) { animation-delay: -18s; }
+    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(3) { animation-delay: -12s; }
+    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(4) { animation-delay: -6s; }
+
     .landing::before {
       animation: ambient-drift 24s ease-in-out infinite alternate;
     }
@@ -512,6 +554,13 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   @keyframes ambient-drift {
     from { transform: translate3d(-2%, -1%, 0) scale(1); }
     to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+  }
+
+  @keyframes prompt-cycle {
+    0%, 20% { opacity: 1; transform: translateY(0); }
+    24%, 96% { opacity: 0; transform: translateY(-6px); }
+    97% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes intro-appear {
@@ -559,6 +608,10 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     }
 
     .landing-search-input {
+      font-size: clamp(1rem, 4.5vw, 1.2rem);
+    }
+
+    .landing-search-input:placeholder-shown + .landing-prompt {
       font-size: clamp(1rem, 4.5vw, 1.2rem);
     }
   }

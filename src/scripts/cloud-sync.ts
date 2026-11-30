@@ -96,6 +96,7 @@ async function establishSession(sessionRequest: Promise<AccountSession>): Promis
     if (meta.conflict) setStatus("conflict");
     else if (meta.dirty) scheduleSync();
     else setStatus("synced");
+    window.dispatchEvent(new Event("openlearning:sign-in-complete"));
   } catch (error) {
     if (!readSession()) setStatus("signed-out");
     throw error;

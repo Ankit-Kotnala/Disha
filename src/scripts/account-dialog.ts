@@ -130,6 +130,7 @@ onPageLoad((signal) => {
   dialog.querySelectorAll<HTMLButtonElement>("[data-dialog-close]").forEach((button) => {
     button.addEventListener("click", () => { void close(); }, { signal });
   });
+  dialog.addEventListener("openlearning:return-to-search", () => { void close(); }, { signal });
   dialog.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || event.isComposing) return;
     event.preventDefault();
