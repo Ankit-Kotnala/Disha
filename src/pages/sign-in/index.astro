@@ -1,39 +1,15 @@
 ---
-import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import AccountPanel from "../../components/AccountPanel.astro";
 ---
 
 <SiteLayout title="Your account · OpenLearning" description="Sign in to keep your learning progress with you.">
-  <section class="account-shell shell" data-account>
-    <p class="library-kicker">Your space / Account</p>
-    <div class="account-layout">
-      <div class="account-main">
-        <div data-account-signed-out>
-          <h1>Keep your place.</h1>
-          <p class="account-intro">Sign in to save your progress and pick up where you left off on another device.</p>
-          <div class="google-sign-in" data-google-button></div>
-          <p class="account-message" data-google-unavailable hidden>Google sign-in is being set up. You can keep learning in this browser.</p>
-          <p class="account-message" data-account-message role="status" aria-live="polite"></p>
-          <div class="account-divider"></div>
-          <p class="account-secondary">Lessons are open to everyone. Sign in to view My learning.</p>
-          <a class="account-link" href={siteUrl("/topics/")}>Explore topics <span aria-hidden="true">→</span></a>
-        </div>
-        <div data-account-signed-in hidden>
-          <h1>Your account.</h1>
-          <p class="account-intro">Signed in as <strong data-account-name></strong>.</p>
-          <p class="account-sync" data-account-sync role="status" aria-live="polite"></p>
-          <button class="button button-outline" type="button" data-account-reauth hidden>Sign in again</button>
-          <div class="account-actions"><a class="button button-dark" href={siteUrl("/dashboard/")} data-open-learning hidden>Open My learning</a><button class="button button-outline" type="button" data-account-signout>Sign out</button></div>
-          <div class="account-import" data-account-import-wrap hidden><h2>Progress on this browser</h2><p>Add local lessons and bookmarks to this account. Existing account notes are kept when both contain an answer.</p><button type="button" data-account-import>Import browser progress</button></div>
-          <div class="account-conflict" data-sync-conflict hidden><h2>Progress differs on another device.</h2><p>Both copies are safe. Choose which version should be kept in your account.</p><button type="button" data-sync-cloud>Use cloud version</button><button type="button" data-sync-device>Keep this device’s version</button></div>
-        </div>
-      </div>
-      <aside class="account-aside">
-        <p class="library-kicker">What stays with you</p>
-        <ul><li>Lessons you’ve completed</li><li>Saved lessons and projects</li><li>Your place in a course</li></ul>
-        <p>Learning is free, with or without an account.</p>
-      </aside>
+  <h1 class="sr-only">Your OpenLearning account</h1>
+  <section class="account-dialog account-dialog-embedded" aria-labelledby="account-dialog-title">
+    <div class="account-dialog-content">
+      <div class="account-dialog-header"><span class="account-dialog-brand">OpenLearning</span></div>
+      <AccountPanel />
     </div>
   </section>
-  <script>import "../../scripts/account.ts";</script>
+  <script>import "../../scripts/account.ts"; import "../../scripts/email-account.ts";</script>
 </SiteLayout>

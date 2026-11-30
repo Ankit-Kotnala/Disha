@@ -1,7 +1,7 @@
 import { onPageLoad } from "../utils/page-lifecycle";
 import { readSession } from "./auth-state";
 import { hasGuestProgress, importGuestProgress, readSyncMeta } from "./progress";
-import { accountConfigured, googleClientId, readSyncStatus, signInWithGoogle, signOut } from "./cloud-sync";
+import { accountCapabilities, googleConfigured, googleClientId, readSyncStatus, signInWithGoogle, signOut } from "./cloud-sync";
 import { bindSyncControls } from "./sync-ui";
 
 declare global {
@@ -43,16 +43,18 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
   const importWrap = root.querySelector<HTMLElement>("[data-account-import-wrap]");
   const reauth = root.querySelector<HTMLButtonElement>("[data-account-reauth]");
   const title = root.querySelector<HTMLElement>("[data-account-dialog-title]");
+  let tokenFlow = false;
+  let googleAvailable = false;
   bindSyncControls(root, signal);
 
   const render = () => {
     const session = readSession();
-    if (signedOut) signedOut.hidden = Boolean(session);
-    if (signedIn) signedIn.hidden = !session;
-    if (name) name.textContent = session?.user.name || session?.user.email || "your Google account";
-    if (title) title.textContent = session ? "Your account" : "Sign in to OpenLearning";
-    if (unavailable) unavailable.hidden = accountConfigured;
-    if (button) button.hidden = !accountConfigured;
+    if (signedOut) signedOut.hidden = Boolean(session) && !tokenFlow;
+    if (signedIn) signedIn.hidden = !session || tokenFlow;
+    if (name) name.textContent = session?.user.name || session?.user.email || "your account";
+    if (title && !tokenFlow) title.textContent = session ? "Your account" : "Sign in to OpenLearning";
+    if (unavailable) unavailable.hidden = googleAvailable;
+    if (button) button.hidden = !googleAvailable;
     if (importWrap) importWrap.hidden = !session || !hasGuestProgress();
     if (reauth) reauth.hidden = !session || readSyncStatus() !== "expired";
   };
@@ -73,14 +75,22 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
   });
   window.addEventListener("openlearning:session-change", render, { signal });
   window.addEventListener("openlearning:sync-change", render, { signal });
+  root.addEventListener("openlearning:email-action", () => { tokenFlow = true; render(); }, { signal });
+  root.addEventListener("openlearning:email-action-clear", () => { tokenFlow = false; render(); }, { signal });
   render();
 
   let googleMounted = false;
   const mountGoogle = () => {
-    if (!accountConfigured || !button || googleMounted) return;
+    if (!googleConfigured || !button || googleMounted) return;
     googleMounted = true;
     if (message) message.textContent = "";
-    void loadGoogle().then(() => {
+    void accountCapabilities().then((capabilities) => {
+      if (!capabilities.google) throw new Error("Google sign-in unavailable");
+      if (signal.aborted) return;
+      googleAvailable = true;
+      render();
+      return loadGoogle();
+    }).then(() => {
       if (signal.aborted || !window.google?.accounts.id) return;
       window.google.accounts.id.initialize({
         client_id: googleClientId,
@@ -111,8 +121,10 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
       if (message) message.textContent = "";
     }).catch(() => {
       googleMounted = false;
+      googleAvailable = false;
+      render();
       button.replaceChildren();
-      if (!signal.aborted && message) message.textContent = "Google sign-in couldn’t load. Check your connection and try again.";
+      if (!signal.aborted && message) message.textContent = "Google sign-in is unavailable. Please try again later.";
     });
   };
 
