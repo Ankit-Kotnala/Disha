@@ -58,6 +58,10 @@ Google credentials are verified on the API, which issues an eight-hour account s
 
 For a step-by-step walkthrough of Atlas, Google, and local account configuration, see [docs/account-setup.md](docs/account-setup.md).
 
+## Learning library
+
+The [learning library registry](content-library/README.md) contains the broader subject curriculum, original starter drafts, source catalog, and downloadable study guides. Read [the research](docs/research/platform-analysis.md) and [the publishing plan](docs/research/content-program.md) for how this material is organized. Run `npm run library:check` to validate it. The [MongoDB importer](server/scripts/import-library.mjs) defaults to a dry run; its usage is documented with the registry.
+
 ## Licenses
 
 - Platform software and original code examples: [MIT](LICENSE).

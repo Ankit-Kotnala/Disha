@@ -8,7 +8,7 @@ const navItems = [
   { href: "/projects/", label: "Projects" },
   { href: "/contribute/", label: "Contribute" },
 ];
-const isActive = (href: string) => pathname.startsWith(siteUrl(href));
+const isActive = (href: string) => pathname.startsWith(siteUrl(href)) || (href === '/paths/' && pathname.startsWith(siteUrl('/courses/')));
 ---
 
 <header class="site-header">

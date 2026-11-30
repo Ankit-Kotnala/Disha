@@ -1,0 +1,27 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { starterChapters, curriculumCourses, courseChapters, type StarterChapter } from '../../../data/library';
+import { siteUrl } from '../../../utils/paths';
+import { repositoryUrl } from '../../../data/community';
+export function getStaticPaths() { return starterChapters.map(chapter => ({ params: { course: chapter.courseId, chapter: chapter.id }, props: { chapter } })); }
+const { chapter } = Astro.props as { chapter: StarterChapter };
+const course = curriculumCourses.find(course => course.id === chapter.courseId)!;
+const siblings = courseChapters(course.id);
+---
+<SiteLayout title={`${chapter.title} · OpenLearning`} description={chapter.summary}>
+  <div class="shell course-overview research-course">
+    <Breadcrumbs items={[{ label: 'Courses', href: '/paths/' }, { label: course.title, href: `/courses/${course.id}/` }, { label: chapter.title }]} />
+    <div class="research-layout">
+      <nav class="research-nav" aria-label="Reading navigation"><a href={siteUrl(`/courses/${course.id}/`)}>← {course.title}</a><strong>Starter chapters</strong>{siblings.map(item => <a href={siteUrl(`/courses/${course.id}/${item.id}/`)} aria-current={item.id === chapter.id ? 'page' : undefined}>{item.title}</a>)}<strong>On this page</strong>{chapter.sections.map((section,index) => <a href={`#section-${index + 1}`}>{section.heading}</a>)}</nav>
+      <article class="research-main research-article">
+        <header class="course-intro"><div class="course-intro-kicker"><span>Community draft</span></div><h1>{chapter.title}</h1><p class="course-description">{chapter.summary}</p></header>
+        <div class="research-objectives"><strong>What you’ll learn</strong><ul>{chapter.objectives.map(objective => <li>{objective}</li>)}</ul></div>
+        {chapter.sections.map((section,index) => <section id={`section-${index + 1}`}><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.code && <pre><code>{section.code.source}</code></pre>}</section>)}
+        <section><h2>Try it yourself</h2><p>{chapter.exercise.prompt}</p><details class="research-module"><summary>One possible answer</summary><p class="research-solution">{chapter.exercise.solution}</p></details></section>
+        <section><h2>Continue reading</h2><ul>{chapter.references.map(reference => <li><a href={reference.url} target="_blank" rel="noreferrer">{reference.label} ↗</a></li>)}</ul></section>
+        <footer class="research-credits"><p>This original chapter is open for review and improvement.</p><a href={`${repositoryUrl}/edit/main/content-library/lesson-drafts.json`} target="_blank" rel="noreferrer">Improve this chapter on GitHub ↗</a><a href={siteUrl(`/courses/${course.id}/`)}>Back to {course.title} →</a></footer>
+      </article>
+    </div>
+  </div>
+</SiteLayout>

@@ -1,0 +1,1123 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01",
+  "license": "CC-BY-SA-4.0",
+  "guides": [
+    {
+      "courseId": "python",
+      "subject": "Python",
+      "title": "Python foundations · study guide",
+      "description": "An original revision guide to values, control flow, functions, collections, files, and testing small Python programs.",
+      "references": [
+        {
+          "title": "Python tutorial: introductory concepts",
+          "url": "https://docs.python.org/3/tutorial/introduction.html"
+        },
+        {
+          "title": "Python tutorial: control flow",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html"
+        },
+        {
+          "title": "Python tutorial: data structures",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html"
+        },
+        {
+          "title": "Python tutorial: errors and exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Values, names, and instructions",
+          "intro": "Learn to predict a small program before trying to write a large one.",
+          "sections": [
+            {
+              "heading": "What runs a Python program?",
+              "paragraphs": [
+                "A Python interpreter reads and executes your program. A source file is a text file, commonly ending in .py; a terminal command starts the interpreter with that file. The interactive prompt is useful for trying one expression at a time. Terminal commands and Python statements belong in different places.",
+                "Read code from top to bottom, keeping a small table of the names and values you have seen. Control flow can change which statement runs next. An error message is evidence about what happened; start with its final line, then find the relevant line in your program."
+              ]
+            },
+            {
+              "heading": "Names refer to objects",
+              "paragraphs": [
+                "Assignment binds a name to an object. An integer, string, list, and dictionary are different kinds of objects with different operations. Reassigning one name does not rewrite every other object in the program. Two names can, however, refer to the same mutable list.",
+                "Distinguish an integer such as 12 from the string \"12\". Conversion is an explicit operation: int(\"12\") produces a number, while int(\"twelve\") raises ValueError. Choose names that explain meaning, such as visitor_count."
+              ],
+              "code": "visitor_count = 12\nmessage = f\"Visitors today: {visitor_count}\"\nprint(message)\n# Visitors today: 12"
+            },
+            {
+              "heading": "A useful first habit",
+              "bullets": [
+                "Predict the output before running the example.",
+                "Change one value and explain what changes.",
+                "Test a normal input and a boundary case.",
+                "Keep the smallest example that reproduces a problem."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "Control flow and reusable work",
+          "intro": "Choose a branch, repeat an operation, and return a result.",
+          "sections": [
+            {
+              "heading": "Decisions and loops",
+              "paragraphs": [
+                "An if statement selects a branch based on a condition. Use == to compare values and = to assign a value. Indentation defines a block, so inconsistent indentation changes the program or prevents it from running.",
+                "A for loop visits the items of an iterable. range(3) supplies 0, 1, and 2; its stop value is excluded. A while loop repeats while its condition is true. Ensure a while loop can make progress toward stopping."
+              ],
+              "code": "counts = [12, 18, 15]\ntotal = 0\nfor count in counts:\n    if count >= 0:\n        total += count\nprint(total)  # 45"
+            },
+            {
+              "heading": "Functions separate inputs from results",
+              "paragraphs": [
+                "Use def to give an operation a name. Parameters are names in the definition; arguments are the values supplied by the caller. return sends a result back and exits the function. print displays something and is not a substitute for returning a value.",
+                "Keep a function's responsibility small enough to describe in one sentence. Decide how it should behave for an empty collection or an invalid value. A function that reaches its end without return returns None."
+              ]
+            },
+            {
+              "heading": "Choose a collection deliberately",
+              "bullets": [
+                "List: an ordered, mutable sequence of items.",
+                "Tuple: an ordered group whose item bindings cannot be changed in place.",
+                "Dictionary: a mapping from unique keys to values; use get when a missing key has a meaningful default.",
+                "Set: distinct hashable values, useful for membership and removing duplicates; do not rely on a display order."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked example",
+          "title": "Summarize a small dataset",
+          "intro": "Combine a loop, records, and a function to answer a concrete question.",
+          "sections": [
+            {
+              "heading": "Question and assumptions",
+              "paragraphs": [
+                "Suppose each record describes a day at a park. We want the average daily visitor count. This example assumes that every record has a numeric visitors value. A production data pipeline would validate those assumptions before calculating.",
+                "An empty dataset has no average here, so the function returns None. This is different from an observed average of zero. The caller decides how to present that missing result."
+              ],
+              "code": "def average_visitors(records):\n    if not records:\n        return None\n    total = sum(row[\"visitors\"] for row in records)\n    return total / len(records)\n\ndays = [{\"visitors\": 12}, {\"visitors\": 18}]\nprint(average_visitors(days))  # 15.0\nprint(average_visitors([]))   # None"
+            },
+            {
+              "heading": "Practice",
+              "paragraphs": [
+                "Add a third day with 24 visitors. Predict the new average, then run the function. Next, try a single day and an empty list. Explain why the function checks for an empty list before dividing.",
+                "The three-day average is 18.0 because (12 + 18 + 24) / 3 is 18. A single-record average is that record's count. Do not infer a long-term trend from only three days."
+              ]
+            },
+            {
+              "heading": "Take the next step",
+              "paragraphs": [
+                "Read a small UTF-8 text file with a with block so it closes reliably. Catch an exception only when you can handle that particular failure. An expected missing file and a programming error should not silently become the same result."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Check your understanding",
+          "intro": "Use these prompts to decide what to practice next.",
+          "sections": [
+            {
+              "heading": "Retrieval check",
+              "bullets": [
+                "Why does input() need conversion before numeric arithmetic?",
+                "What is the difference between returning a value and printing it?",
+                "What does a shallow list copy preserve about nested objects?",
+                "Which inputs could make your function fail or produce a misleading answer?"
+              ]
+            },
+            {
+              "heading": "A short independent task",
+              "paragraphs": [
+                "Create three book records with title and page count. Write a function returning the total pages. Add a second function that returns the longest title, or None for an empty list. Test both functions without asking for input inside them.",
+                "Keep input and display at the edge of the program. This makes the calculation easier to reuse and test. A good explanation states the assumptions, the result, and a limitation."
+              ]
+            },
+            {
+              "heading": "Ready to move on?",
+              "bullets": [
+                "You can trace assignments and predict a loop's result.",
+                "You can write a function with a useful return value.",
+                "You can choose a list or dictionary for a small problem.",
+                "You can read an error and isolate a small failing example."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "java",
+      "subject": "Java",
+      "title": "Java foundations · study guide",
+      "description": "An original guide to Java values, methods, objects, collections, exceptions, and a small testable example.",
+      "references": [
+        {
+          "title": "Dev.java: learning paths",
+          "url": "https://dev.java/learn/"
+        },
+        {
+          "title": "Dev.java: language basics",
+          "url": "https://dev.java/learn/language/constructs/"
+        },
+        {
+          "title": "Dev.java: classes and objects",
+          "url": "https://dev.java/learn/language/oop/"
+        },
+        {
+          "title": "Dev.java: collections framework",
+          "url": "https://dev.java/learn/api/collections-and-streams/"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Source code to a running program",
+          "intro": "Begin with types, method calls, and the state you can observe.",
+          "sections": [
+            {
+              "heading": "The role of the JDK and JVM",
+              "paragraphs": [
+                "The JDK supplies development tools; the JVM executes Java bytecode. A compiler checks source code and produces class files. Some launch modes let you run source files directly, but the distinction between source, compilation, and execution is still useful.",
+                "Learn a simple command-line workflow before making the IDE responsible for everything. Keep source files and generated output separate, and use a project tool such as Maven or Gradle when dependencies or repeatable builds become necessary."
+              ]
+            },
+            {
+              "heading": "Types shape legal operations",
+              "paragraphs": [
+                "A variable has a declared type. Primitive types include int, long, double, boolean, and char. Reference types describe objects such as String and ArrayList. A reference variable can hold null, so calling an instance method through a null reference can fail.",
+                "A primitive assignment copies a value. Copying an object reference does not clone the object; two references may point to the same mutable object. Prefer clear ownership of mutable state."
+              ],
+              "code": "int books = 3;\nString name = \"Mira\";\nSystem.out.println(name + \" borrowed \" + books);"
+            },
+            {
+              "heading": "A first tracing exercise",
+              "paragraphs": [
+                "Write down the value and type of each variable after every assignment. Predict whether an expression is numeric addition or string concatenation. For object references, draw arrows to the objects rather than imagining that a whole object lives inside every variable."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "Methods, objects, and collections",
+          "intro": "Use a small vocabulary well before adding more abstractions.",
+          "sections": [
+            {
+              "heading": "Methods describe operations",
+              "paragraphs": [
+                "A method has parameters, a return type, and a body. A static method belongs to a class; an instance method operates with an object's state. Return a result when the caller needs to use it, and use void when no value is returned.",
+                "Keep validation close to the boundary where data enters. Avoid hiding failures behind a successful-looking default unless that default is part of the contract."
+              ]
+            },
+            {
+              "heading": "Objects protect useful rules",
+              "paragraphs": [
+                "A class can combine state with operations that keep that state valid. A constructor establishes an object's initial state. Private fields and meaningful methods help callers avoid invalid updates.",
+                "Inheritance can model a substitutable relationship, but it is not the default tool for sharing code. Composing an object from collaborators often makes changes easier to reason about."
+              ]
+            },
+            {
+              "heading": "Choose the collection for the job",
+              "bullets": [
+                "List preserves a sequence and allows duplicates; ArrayList is a common implementation.",
+                "Set expresses uniqueness; its implementation determines iteration behavior.",
+                "Map associates keys with values; a missing mapping and a mapped null value may require different checks.",
+                "Generics express the intended element types, such as List<String>, and help the compiler reject incompatible uses."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked example",
+          "title": "A small, testable calculation",
+          "intro": "Keep calculation independent from reading input and displaying results.",
+          "sections": [
+            {
+              "heading": "Sum valid counts",
+              "paragraphs": [
+                "The method below accepts a list of non-null integers. A negative count is rejected rather than silently omitted. The result uses long so the range is larger than int, although every numeric type still has limits.",
+                "This contract is deliberately small. If null values or extremely large totals are expected, decide their behavior explicitly before extending the implementation."
+              ],
+              "code": "import java.util.List;\n\nclass Counts {\n    static long total(List<Integer> values) {\n        long result = 0;\n        for (int value : values) {\n            if (value < 0) {\n                throw new IllegalArgumentException(\"negative count\");\n            }\n            result += value;\n        }\n        return result;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(total(List.of(12, 18, 15))); // 45\n    }\n}"
+            },
+            {
+              "heading": "Test cases to explain",
+              "bullets": [
+                "An empty list returns zero because the loop has no iterations.",
+                "A single value returns that value.",
+                "A negative value raises the documented exception.",
+                "A null list or null element is outside this example's contract; choose and test a policy before accepting it."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Build dependable Java habits",
+          "intro": "Correct behavior includes failure behavior and resource cleanup.",
+          "sections": [
+            {
+              "heading": "Check your understanding",
+              "bullets": [
+                "How is an object reference different from a primitive value?",
+                "When would you use an instance method rather than a static helper?",
+                "Why does a declared generic type help at compile time?",
+                "How could mutable shared state make a simple method harder to test?"
+              ]
+            },
+            {
+              "heading": "Resource and error habits",
+              "paragraphs": [
+                "Use try-with-resources for suitable AutoCloseable resources, such as files, so cleanup is associated with the scope of use. Catch an exception where you can recover or add useful context; do not discard its cause.",
+                "Keep methods short enough to name precisely. Use equals for an object's intended equality semantics rather than assuming == compares object contents. Read API contracts before relying on a collection's ordering or mutability."
+              ]
+            },
+            {
+              "heading": "Independent task",
+              "paragraphs": [
+                "Create a Book class with a title and page count, rejecting a negative page count. Store several books in a list and calculate total pages in a separate method. Add tests for zero books, one book, and invalid construction."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "cpp",
+      "subject": "C++",
+      "title": "Modern C++ foundations · study guide",
+      "description": "An original guide to C++ value semantics, references, standard containers, resource lifetime, and RAII.",
+      "references": [
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        },
+        {
+          "title": "Standard C++ FAQ: constructors",
+          "url": "https://isocpp.org/wiki/faq/ctors"
+        },
+        {
+          "title": "Standard C++ FAQ: exceptions and RAII",
+          "url": "https://isocpp.org/wiki/faq/exceptions"
+        },
+        {
+          "title": "Public C++ working draft",
+          "url": "https://eel.is/c++draft/"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Values and lifetimes",
+          "intro": "Modern C++ becomes easier when ownership and lifetime are explicit.",
+          "sections": [
+            {
+              "heading": "Compilation is part of the workflow",
+              "paragraphs": [
+                "A C++ implementation translates source code and links the resulting program with the needed definitions. A declaration tells the compiler that a name exists and describes its type; a definition provides the entity or implementation. Keep a small build command working before introducing a large build system.",
+                "Enable useful compiler warnings and read them. The exact flags depend on the compiler. Undefined behavior is not an ordinary error result you can test your way around; the program has violated a rule and its behavior is not constrained as you might expect."
+              ]
+            },
+            {
+              "heading": "Objects have lifetimes",
+              "paragraphs": [
+                "An object occupies storage and has a lifetime. A local automatic object is normally destroyed when its scope ends. A reference is an alias to an existing object, while a pointer holds an address-like value and can be null.",
+                "A reference or pointer must not outlive the object it refers to. Returning a reference to a local variable creates a dangling reference after the function returns."
+              ],
+              "code": "int count = 12;\nint& alias = count;\nalias += 3;   // count is now 15\nconst int limit = 20;"
+            },
+            {
+              "heading": "Own resources with objects",
+              "paragraphs": [
+                "Use standard types such as std::string, std::vector, and smart pointers to express ownership. They associate cleanup with object lifetime. Begin with values and ordinary containers; introduce dynamic allocation only when the problem requires it."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "Functions and standard containers",
+          "intro": "Make the interface explain what a caller may change.",
+          "sections": [
+            {
+              "heading": "Choose parameter passing deliberately",
+              "paragraphs": [
+                "Passing a small value such as an int by value is straightforward. A const reference can avoid copying a larger object while preventing modification through that reference. A non-const reference signals that the function may modify the caller's object.",
+                "const constrains operations through a particular name or access path; it is not a promise that every related object is globally immutable. Return values are often a clearer interface than output parameters."
+              ]
+            },
+            {
+              "heading": "Prefer containers over manual arrays",
+              "paragraphs": [
+                "std::vector stores a resizable sequence, and std::string manages text. A range-based for loop visits elements without manual index arithmetic. Bounds-checked at() can detect an invalid index; unchecked indexing requires the program to satisfy its preconditions.",
+                "Operations that grow a vector can invalidate references, pointers, or iterators into its storage. Do not keep using an old reference after an operation that may invalidate it."
+              ]
+            },
+            {
+              "heading": "RAII in one sentence",
+              "paragraphs": [
+                "Resource Acquisition Is Initialization connects a resource to an object's lifetime. A destructor releases the resource when the owning object is destroyed, including during exception unwinding. This applies to files, locks, and memory, not just heap allocation."
+              ],
+              "bullets": [
+                "Use unique ownership when there is one clear owner.",
+                "Use shared ownership only when the design genuinely needs it.",
+                "A non-owning pointer or reference does not keep an object alive.",
+                "Avoid mixing independent ownership schemes for the same resource."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked example",
+          "title": "Calculate with a vector",
+          "intro": "A readable loop is a good starting point for a small data task.",
+          "sections": [
+            {
+              "heading": "The example",
+              "paragraphs": [
+                "This C++17 example calculates a total and prints it. The function accepts a const reference to the vector, so it does not copy or modify the input. The result uses long long, with the assumption that the sum fits that type.",
+                "Compile using a compiler that supports C++17 or newer. The necessary standard library headers are included explicitly."
+              ],
+              "code": "#include <iostream>\n#include <vector>\n\nlong long total(const std::vector<int>& values) {\n    long long result = 0;\n    for (int value : values) {\n        result += value;\n    }\n    return result;\n}\n\nint main() {\n    std::vector<int> counts{12, 18, 15};\n    std::cout << total(counts) << '\\n'; // 45\n}"
+            },
+            {
+              "heading": "Practice and boundary cases",
+              "paragraphs": [
+                "Change the function to count values at least as large as a threshold. Test an empty vector, one item, duplicate items, and a value exactly at the threshold.",
+                "Then explain what changes if the loop variable becomes int& instead of int. A reference can modify the underlying elements when the input itself is mutable; a copied int cannot."
+              ]
+            },
+            {
+              "heading": "A debugging habit",
+              "paragraphs": [
+                "Use a debugger or available sanitizers to investigate invalid memory access. Fix the lifetime or bounds problem rather than relying on one compiler run that happened to look correct."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Reason about ownership",
+          "intro": "A short review before templates, concurrency, and larger projects.",
+          "sections": [
+            {
+              "heading": "Retrieval check",
+              "bullets": [
+                "Which object owns each resource, and when is it destroyed?",
+                "Can a reference escape the lifetime of its referent?",
+                "Could a container operation invalidate an iterator you are still using?",
+                "Does a function modify its input, and is that visible in the signature?"
+              ]
+            },
+            {
+              "heading": "Independent task",
+              "paragraphs": [
+                "Build a tiny ReadingLog class containing a vector of non-negative page counts. Add a method to record a count and a const method returning the total. Keep the vector private so callers cannot bypass your validation.",
+                "Do not introduce inheritance for this exercise. First make the value semantics, validation, and lifetime easy to explain. Add tests for an empty log and invalid input."
+              ]
+            },
+            {
+              "heading": "What to study next",
+              "paragraphs": [
+                "Continue with standard algorithms, iterators, move semantics, exceptions, and unit testing. Treat advanced language features as tools for a specific requirement rather than a checklist to use in every program."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "aws",
+      "subject": "AWS fundamentals",
+      "title": "AWS foundations · study guide",
+      "description": "An original concept-first guide to AWS infrastructure, security, service choices, reliability, and cost-aware learning.",
+      "references": [
+        {
+          "title": "Overview of Amazon Web Services",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html"
+        },
+        {
+          "title": "AWS fault isolation boundaries",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/"
+        },
+        {
+          "title": "IAM security best practices",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        },
+        {
+          "title": "AWS Well-Architected Framework",
+          "url": "https://aws.amazon.com/architecture/well-architected/"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Cloud services and responsibility",
+          "intro": "Understand the pieces before creating resources.",
+          "sections": [
+            {
+              "heading": "What the cloud changes",
+              "paragraphs": [
+                "A cloud provider offers infrastructure and managed services through APIs. You can provision resources programmatically instead of purchasing and configuring every physical component yourself. You still need to choose an architecture, manage access, and understand how the workload fails.",
+                "A service name is not an architecture. Start with a user need, a traffic estimate, a data model, and a recovery goal. Those constraints guide service selection."
+              ]
+            },
+            {
+              "heading": "Regions and Availability Zones",
+              "paragraphs": [
+                "An AWS Region is a geographic deployment boundary containing multiple Availability Zones. An Availability Zone is an isolation boundary built from one or more data centers. Deploying across zones can reduce the impact of a zonal failure, but the application must be designed to use that redundancy.",
+                "Check whether a service is regional, zonal, or global and where its data is stored. A multi-zone deployment is not automatically a multi-region disaster-recovery plan."
+              ]
+            },
+            {
+              "heading": "Shared responsibility",
+              "paragraphs": [
+                "AWS operates the underlying cloud infrastructure. Your responsibilities depend on the service: identity configuration, application code, data handling, and many security choices remain yours. A managed service can reduce operational work without removing accountability.",
+                "For an initial design, list who patches each layer, who can access the data, how backups are tested, and which logs help investigate an incident."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "Identity, networking, and storage",
+          "intro": "Choose permissions and data boundaries before scaling.",
+          "sections": [
+            {
+              "heading": "Identity and access",
+              "paragraphs": [
+                "Use least privilege: give an identity the actions and resources required for its job. Prefer temporary credentials through roles and federation where appropriate. Protect privileged identities, enable MFA where applicable, and avoid embedding credentials in source code.",
+                "Authentication answers who is acting; authorization answers what that identity may do. Review policies for unintended public or cross-account access."
+              ]
+            },
+            {
+              "heading": "Match storage to access patterns",
+              "bullets": [
+                "Object storage is suitable for durable blobs such as images, documents, and static assets.",
+                "A relational database is useful when relationships, constraints, and transactions shape the workload.",
+                "A key-value or document model can fit other access patterns; model the queries before choosing.",
+                "Backups and replication serve different purposes. Test restoration rather than assuming a backup is usable."
+              ]
+            },
+            {
+              "heading": "Understand the network boundary",
+              "paragraphs": [
+                "A VPC provides a logically isolated network for supported resources. Subnets, routes, security groups, and service endpoints determine connectivity. A public address alone does not explain every path by which a workload can be reached.",
+                "Draw the request path from a client to the application and then to the database. Mark which hops are public, which identities are used, and where encryption is terminated."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked design",
+          "title": "A small learning application",
+          "intro": "Design first on paper; no AWS account is required for this exercise.",
+          "sections": [
+            {
+              "heading": "Start with an explicit request path",
+              "paragraphs": [
+                "Imagine a static learning website plus a small API that stores signed-in users' progress. Static assets can be delivered from object storage through a CDN. The API verifies the identity token and applies authorization before reading or writing progress.",
+                "The browser must not contain database credentials. Give the API an appropriate identity or secret-management mechanism. Store only the information needed for the learning feature, and make failures visible without exposing private data."
+              ]
+            },
+            {
+              "heading": "Add reliability questions",
+              "bullets": [
+                "What happens if the API is unavailable while a learner finishes a lesson?",
+                "Can the client retry safely without duplicating a write?",
+                "How are database backups restored, and who has tested the process?",
+                "Which metrics show latency, error rate, and unexpected cost?"
+              ]
+            },
+            {
+              "heading": "Cost-aware practice",
+              "paragraphs": [
+                "Reading the linked documentation and completing this paper design are free. Creating cloud resources can incur charges, even when a product advertises an introductory free offer. Check current pricing, account eligibility, and cleanup requirements before any hands-on deployment.",
+                "A budget alert is a notification, not a universal hard spending cap. Inventory and remove resources you no longer need; include related storage, addresses, logs, and data transfer in the review."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Evaluate a cloud design",
+          "intro": "A good design explains tradeoffs, not just service names.",
+          "sections": [
+            {
+              "heading": "Design review checklist",
+              "bullets": [
+                "The deployment Region and data location are explicit.",
+                "Permissions are scoped and credentials stay out of the browser and repository.",
+                "Failure recovery and restore procedures are described.",
+                "Monitoring covers user-visible behavior as well as infrastructure.",
+                "The cost model and cleanup plan are understandable."
+              ]
+            },
+            {
+              "heading": "Independent task",
+              "paragraphs": [
+                "Draw two versions of a small application: one using a managed compute service and one using virtual machines. Compare the patching work, deployment steps, scaling behavior, and failure handling.",
+                "Choose one option for a specific workload and explain why. Revisit the decision when requirements change rather than assuming one compute model is always best."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "system-design",
+      "subject": "System design",
+      "title": "System design foundations · study guide",
+      "description": "An original design workflow covering requirements, estimates, data, failure handling, observability, and an example URL-shortening service.",
+      "references": [
+        {
+          "title": "Google SRE book: table of contents",
+          "url": "https://sre.google/sre-book/table-of-contents/"
+        },
+        {
+          "title": "Microsoft: cloud design patterns",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/"
+        },
+        {
+          "title": "AWS Well-Architected reliability pillar",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html"
+        },
+        {
+          "title": "RFC 9110: HTTP semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Start with constraints",
+          "intro": "System design is a sequence of justified decisions under uncertainty.",
+          "sections": [
+            {
+              "heading": "Describe the behavior first",
+              "paragraphs": [
+                "Separate functional requirements from quality goals. Functional requirements describe what users can do; quality goals describe acceptable latency, availability, durability, security, and cost. State which features are out of scope for the current design.",
+                "Make ambiguous words measurable. Fast for whom, under which load, and at which percentile? A high average can hide a poor tail; a good design considers the experience of slower requests too."
+              ]
+            },
+            {
+              "heading": "Estimate only what guides a decision",
+              "paragraphs": [
+                "Estimate request rate, read/write ratio, payload size, retained data, and burstiness. Use round numbers and write down assumptions. The purpose is to reveal a bottleneck or compare options, not to manufacture precision.",
+                "Check units carefully. Requests per second multiplied by bytes per request gives bytes per second. Storage growth also depends on retention, indexes, replication, and metadata."
+              ]
+            },
+            {
+              "heading": "Draw the simplest complete path",
+              "paragraphs": [
+                "Start with a client, one application service, and a database. Show how a request is authenticated, validated, processed, stored, and returned. Add components only when a requirement or measured bottleneck justifies their complexity."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "Data, scale, and failure",
+          "intro": "Every added component creates both capability and operational work.",
+          "sections": [
+            {
+              "heading": "Data access patterns",
+              "paragraphs": [
+                "Choose keys, indexes, and transaction boundaries around the operations the application needs. An index speeds selected reads at the cost of write work and storage. A cache can reduce read latency but requires a policy for freshness, invalidation, and failure.",
+                "Replication keeps additional copies; partitioning divides data across owners. They solve different problems. Neither removes the need to reason about concurrency, recovery, and data correctness."
+              ]
+            },
+            {
+              "heading": "Asynchronous work",
+              "paragraphs": [
+                "A queue can decouple a request from slower work. Define what a successful enqueue means, how failures are retried, and how a worker handles duplicate delivery. Exactly-once business behavior usually requires more than choosing a queue setting.",
+                "Use idempotency keys or a durable processing record when a repeated request must not apply the same business change twice."
+              ]
+            },
+            {
+              "heading": "Make failure behavior explicit",
+              "bullets": [
+                "Set timeouts and propagate a bounded request deadline.",
+                "Retry only suitable failures, with backoff and a limit.",
+                "Protect downstream services from overload.",
+                "Decide what stale data or reduced functionality is acceptable.",
+                "Test restore and failover procedures with realistic dependencies."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked design",
+          "title": "Design a URL-shortening service",
+          "intro": "An original example for practicing the design workflow.",
+          "sections": [
+            {
+              "heading": "Define a small contract",
+              "paragraphs": [
+                "Allow a user to create a short identifier for an allowed URL and later resolve that identifier. Decide whether links expire, whether updates are allowed, and how abuse reports are handled. Exclude analytics initially if it is not essential.",
+                "A minimal record might contain identifier, target URL, owner identifier, creation time, and expiration time. Put a uniqueness constraint on the short identifier. Validate URL schemes and apply an abuse policy; do not assume every supplied URL is safe."
+              ]
+            },
+            {
+              "heading": "Follow the two main paths",
+              "paragraphs": [
+                "Creation validates the request, generates an identifier, and attempts an insert. A collision should be handled by the uniqueness rule and a bounded retry, not by assuming a random generator can never collide.",
+                "Resolution looks up the identifier, checks expiration, and returns an appropriate redirect. The exact redirect status depends on whether the mapping can change and on caching behavior. Hot mappings may be cached if their expiry and invalidation rules are clear."
+              ]
+            },
+            {
+              "heading": "Practice",
+              "paragraphs": [
+                "Estimate storage for ten million records using your own explicit record-size assumption. Then decide whether one database instance is sufficient before adding partitioning.",
+                "Explain what happens when the cache is down, the database is slow, and a client retries a creation request. Identify the difference between a temporary availability problem and a permanent loss of data."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Communicate tradeoffs clearly",
+          "intro": "A diagram is useful only when its decisions are explained.",
+          "sections": [
+            {
+              "heading": "Design review checklist",
+              "bullets": [
+                "Requirements and scale assumptions are written down.",
+                "The data model supports the required operations.",
+                "Security, privacy, and abuse cases are part of the design.",
+                "Retries, duplicates, and partial failures have defined behavior.",
+                "Metrics and logs can answer whether users are succeeding.",
+                "The design includes a migration path when assumptions stop holding."
+              ]
+            },
+            {
+              "heading": "Independent task",
+              "paragraphs": [
+                "Design a progress-tracking API for a learning platform. Define how two devices update the same learner's progress, whether writes can be merged, and how the user recovers from a conflict.",
+                "Compare a simple versioned document with an append-only event model. Describe the complexity each option adds and choose the smaller design that satisfies your stated requirements."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "oop",
+      "subject": "Object-oriented programming",
+      "title": "Object-oriented programming · study guide",
+      "description": "An original guide to objects, invariants, encapsulation, interfaces, composition, substitutability, and a small domain model.",
+      "references": [
+        {
+          "title": "Dev.java: object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        },
+        {
+          "title": "Python tutorial: classes",
+          "url": "https://docs.python.org/3/tutorial/classes.html"
+        },
+        {
+          "title": "C++ Core Guidelines: class rules",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Objects organize responsibility",
+          "intro": "Use objects to make valid behavior easier to express.",
+          "sections": [
+            {
+              "heading": "State, behavior, and identity",
+              "paragraphs": [
+                "An object combines state with operations that act on that state. Some objects represent an identity that persists while details change; others are value objects whose meaning is their contents. Distinguishing those roles helps explain equality and mutation.",
+                "A class describes a category of objects in class-based languages. An instance is one object created from that class. The exact rules for fields, methods, access control, and construction depend on the language."
+              ]
+            },
+            {
+              "heading": "Protect an invariant",
+              "paragraphs": [
+                "An invariant is a rule that should remain true for every valid object state. For a reading log, recorded page counts might always be non-negative. A constructor establishes the initial valid state; methods preserve the rule during updates.",
+                "Encapsulation is more useful than merely adding getters and setters. Offer operations that reflect the domain, and avoid exposing mutable internals that allow callers to bypass the rule."
+              ]
+            },
+            {
+              "heading": "Ask what owns a decision",
+              "paragraphs": [
+                "If every caller repeats the same validation or state transition, that behavior may belong with the state it protects. If a calculation does not depend on an object's state, a plain function or separate service may be clearer. Object-oriented design does not require every operation to become a class."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "Interfaces and composition",
+          "intro": "A small contract makes collaboration between objects easier to change.",
+          "sections": [
+            {
+              "heading": "Depend on behavior",
+              "paragraphs": [
+                "An interface describes operations a collaborator must provide. A caller can use that contract without depending on one concrete implementation. This is useful when implementations vary or when you need a controlled test substitute.",
+                "A useful interface is shaped by a caller's needs. Avoid introducing a large generic interface before you have a clear variation or dependency to manage."
+              ]
+            },
+            {
+              "heading": "Composition before unnecessary inheritance",
+              "paragraphs": [
+                "Composition builds an object from collaborators. Inheritance creates a subtype relationship and may also reuse implementation. Reusing a few lines is not enough to justify inheritance if the subtype cannot preserve the parent's behavioral expectations.",
+                "Substitutability means a caller using the parent contract should still work with the subtype. Consider accepted inputs, returned results, side effects, and failure behavior, not just matching method names."
+              ]
+            },
+            {
+              "heading": "Polymorphism without guesswork",
+              "bullets": [
+                "Identify the behavior that varies.",
+                "Give that behavior a clear contract.",
+                "Keep the calling code unaware of the concrete choice when possible.",
+                "Test all implementations against the same important expectations.",
+                "Use a simple conditional when a new abstraction would add more confusion than value."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked example",
+          "title": "Model a reading log",
+          "intro": "This Python example illustrates an invariant without a hierarchy.",
+          "sections": [
+            {
+              "heading": "A small object with a clear job",
+              "paragraphs": [
+                "The class stores a private-by-convention list of page counts. Its public method rejects negative input. The total is derived rather than stored in another field that could get out of sync.",
+                "Python's leading underscore is a convention, not a security boundary. Other languages have different mechanisms for restricting access."
+              ],
+              "code": "class ReadingLog:\n    def __init__(self):\n        self._entries = []\n\n    def record(self, pages):\n        if pages < 0:\n            raise ValueError(\"pages must be non-negative\")\n        self._entries.append(pages)\n\n    def total(self):\n        return sum(self._entries)\n\nlog = ReadingLog()\nlog.record(12)\nlog.record(18)\nprint(log.total())  # 30"
+            },
+            {
+              "heading": "Practice",
+              "paragraphs": [
+                "Add a method returning the number of recorded sessions. Test a new log, a zero-page session, and a rejected negative value. After a rejected call, verify that the total and session count have not changed.",
+                "Now imagine exporting the log as text or JSON. Consider putting formatting in a collaborator rather than adding unrelated presentation responsibilities to ReadingLog."
+              ]
+            },
+            {
+              "heading": "An intentional limitation",
+              "paragraphs": [
+                "This example assumes numeric page counts. A production interface must define whether fractions, booleans, or values of the wrong type are accepted. A clear contract is more important than pretending one short class handles every input."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Evaluate your model",
+          "intro": "A design is successful when its behavior is understandable and testable.",
+          "sections": [
+            {
+              "heading": "Retrieval check",
+              "bullets": [
+                "Which invariant does the object protect?",
+                "Can callers change internal state without using a valid operation?",
+                "Is the object an identity or a value in this domain?",
+                "Would composition express a dependency more clearly than inheritance?",
+                "Can an implementation replace another without surprising callers?"
+              ]
+            },
+            {
+              "heading": "Independent task",
+              "paragraphs": [
+                "Model a library loan with a due date and a returned state. Describe valid transitions before writing code. Decide what should happen when return is called twice and how the caller learns the outcome.",
+                "Keep date handling behind a small dependency so a test does not rely on the current clock. Explain which rules belong in the loan and which belong in a broader library service."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "computer-networks",
+      "subject": "Computer networks",
+      "title": "Computer networks · study guide",
+      "description": "An original guide to network layers, addressing, DNS, transport, HTTP, TLS, latency, and practical troubleshooting.",
+      "references": [
+        {
+          "title": "RFC 1034: domain names, concepts and facilities",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        },
+        {
+          "title": "RFC 9293: Transmission Control Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "title": "RFC 9110: HTTP semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        },
+        {
+          "title": "RFC 8446: TLS 1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Follow a message across layers",
+          "intro": "Networking becomes clearer when each layer has a specific job.",
+          "sections": [
+            {
+              "heading": "A layered view",
+              "paragraphs": [
+                "An application exchanges meaningful messages, such as an HTTP request. Transport protocols provide communication between endpoints. IP handles addressing and forwarding across networks, while link-layer technologies move frames across a local link.",
+                "Layer models are tools for reasoning, not a guarantee that every implementation fits neat boxes. When diagnosing a problem, ask which layer's assumption has failed before changing unrelated application code."
+              ]
+            },
+            {
+              "heading": "Addresses and ports",
+              "paragraphs": [
+                "An IP address identifies an interface in a network context. A port helps identify a transport endpoint used by a process. A domain name is a human-usable name that can resolve to addresses; it is not the same thing as an IP address.",
+                "Routers forward packets toward destinations using routing information. A host often sends traffic for another network through a default gateway. Firewalls and network policies can permit or block traffic even when a route exists."
+              ]
+            },
+            {
+              "heading": "Useful vocabulary",
+              "bullets": [
+                "Latency: time taken by an operation or message; round-trip time measures a journey there and back.",
+                "Bandwidth: capacity to carry data over time, distinct from actual throughput.",
+                "Loss: packets may fail to arrive; protocols and applications decide how to respond.",
+                "Jitter: variation in delay, important for real-time media."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "DNS, transport, and encryption",
+          "intro": "Separate naming, delivery, and trust.",
+          "sections": [
+            {
+              "heading": "DNS resolves names",
+              "paragraphs": [
+                "A DNS resolver looks up information associated with a domain name, often using cached answers and the DNS hierarchy. Different record types answer different questions: address records are not the same as mail-routing records.",
+                "Caching reduces repeated work but means a changed record may not be observed immediately everywhere. Diagnose the record returned and its context rather than assuming a domain maps permanently to one address."
+              ]
+            },
+            {
+              "heading": "TCP and UDP",
+              "paragraphs": [
+                "TCP provides a reliable, ordered byte stream between endpoints. It does not preserve application message boundaries, so an application protocol must frame its own messages. Reliability can involve retransmission and additional delay.",
+                "UDP sends datagrams without providing TCP's delivery and ordering guarantees. Applications may build other behavior on top of it; QUIC, for example, uses UDP as its substrate. Do not equate UDP with an application being careless about reliability."
+              ]
+            },
+            {
+              "heading": "TLS protects a connection",
+              "paragraphs": [
+                "TLS can provide confidentiality, integrity, and authenticated server identity when certificate validation succeeds. It protects data in transit between its endpoints, not every possible use of that data after decryption.",
+                "A certificate error is not fixed by disabling verification. Check the intended hostname, certificate chain, validity, trust configuration, and system clock."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked path",
+          "title": "What happens when a page loads?",
+          "intro": "A simplified request path provides a practical troubleshooting map.",
+          "sections": [
+            {
+              "heading": "From URL to response",
+              "paragraphs": [
+                "The browser interprets the URL and may resolve a hostname using DNS. It establishes or reuses a suitable connection, negotiates security where required, and sends an HTTP request. A response contains a status, headers, and possibly a body.",
+                "The browser can discover additional resources and make more requests. Caching, connection reuse, proxies, and different HTTP versions can change the exact sequence. Treat the outline as a model, not a packet-by-packet guarantee."
+              ]
+            },
+            {
+              "heading": "HTTP is an application protocol",
+              "paragraphs": [
+                "Methods describe request intent; status codes communicate the outcome class. Headers carry metadata. A successful connection does not guarantee a successful application response, and a 200 response does not prove that its content is the data your application expected.",
+                "Read the method, URL, status, headers, body, and timing together. Avoid logging credentials or sensitive payloads while debugging."
+              ]
+            },
+            {
+              "heading": "Practice without special infrastructure",
+              "bullets": [
+                "Open browser developer tools and inspect one request to your own local site.",
+                "Identify the request method, status, content type, and transferred size.",
+                "Disable the network briefly and observe how the application reports failure.",
+                "Compare a cached reload with a fresh request and explain the visible differences."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Diagnose one layer at a time",
+          "intro": "Form a hypothesis and gather evidence before changing configuration.",
+          "sections": [
+            {
+              "heading": "Troubleshooting checklist",
+              "bullets": [
+                "Does the hostname resolve to the expected kind of destination?",
+                "Is there a route, and do network policies allow the connection?",
+                "Does the transport connection establish?",
+                "Does TLS verify the intended hostname?",
+                "Does the HTTP response explain an application error?",
+                "Does the client correctly interpret the returned data?"
+              ]
+            },
+            {
+              "heading": "Independent task",
+              "paragraphs": [
+                "Describe two failures: one where DNS resolution fails and another where the server returns an HTTP 404. Explain why they occur at different stages and which evidence distinguishes them.",
+                "Then explain why increasing bandwidth may not fix a page dominated by many sequential round trips. Use a timeline rather than a list of protocol names."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "operating-systems",
+      "subject": "Operating systems",
+      "title": "Operating systems · study guide",
+      "description": "An original guide to processes, threads, scheduling, virtual memory, concurrency, persistence, and debugging resource use.",
+      "references": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        },
+        {
+          "title": "Linux kernel: memory management concepts",
+          "url": "https://docs.kernel.org/admin-guide/mm/concepts.html"
+        },
+        {
+          "title": "Linux manual: fork()",
+          "url": "https://man7.org/linux/man-pages/man2/fork.2.html"
+        },
+        {
+          "title": "Linux manual: POSIX threads",
+          "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html"
+        }
+      ],
+      "pages": [
+        {
+          "label": "01 / Build a mental model",
+          "title": "Programs share a machine",
+          "intro": "An operating system coordinates resources and provides useful abstractions.",
+          "sections": [
+            {
+              "heading": "Programs, processes, and threads",
+              "paragraphs": [
+                "A program is code and associated data. A process is a running execution context with resources such as an address space and open handles. A thread is an execution flow within a process; threads in a process share many resources but have their own execution state.",
+                "Processes provide isolation boundaries, while controlled communication lets them cooperate. The details differ across operating systems, so distinguish a general concept from a particular system call or implementation."
+              ]
+            },
+            {
+              "heading": "User mode and kernel mode",
+              "paragraphs": [
+                "Applications normally run with restricted privileges. A system call requests an operating-system service, such as opening a file or creating a process. The kernel mediates access to protected resources.",
+                "A library function may use a system call, but the two are not interchangeable concepts. A context switch changes the running execution context and has costs beyond simply calling another function."
+              ]
+            },
+            {
+              "heading": "Three recurring questions",
+              "bullets": [
+                "Virtualization: how can each program behave as if it has useful resources of its own?",
+                "Concurrency: how do overlapping activities coordinate safely?",
+                "Persistence: how does information survive a process or machine stopping?"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "02 / Core techniques",
+          "title": "Scheduling and virtual memory",
+          "intro": "Resource management balances fairness, responsiveness, and efficiency.",
+          "sections": [
+            {
+              "heading": "CPU scheduling",
+              "paragraphs": [
+                "A scheduler selects runnable work for available CPUs. A task waiting for I/O may not be runnable even though its process still exists. A workload with many threads can spend substantial time switching or waiting rather than doing useful work.",
+                "Useful scheduling measures include response time, completion time, and throughput. Improving one measure can worsen another. A short interactive task and a long batch calculation may need different treatment."
+              ]
+            },
+            {
+              "heading": "Virtual memory",
+              "paragraphs": [
+                "Virtual memory gives processes an address-space abstraction. Page tables translate virtual addresses to physical memory locations, with permissions contributing to isolation. A translation lookaside buffer caches translations to reduce repeated lookup work.",
+                "A page fault means an access needs operating-system handling; it does not always mean the application has made an invalid access or that disk I/O must occur. Too little usable memory can cause severe performance problems."
+              ]
+            },
+            {
+              "heading": "Observe before optimizing",
+              "paragraphs": [
+                "Measure CPU use, memory pressure, I/O, and waiting. A program that feels slow may be CPU-bound, blocked on storage, waiting on a lock, or spending time on network requests. The useful remedy depends on the bottleneck."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "03 / Worked reasoning",
+          "title": "A shared counter is not one step",
+          "intro": "Concurrency bugs often come from assuming a compound operation is atomic.",
+          "sections": [
+            {
+              "heading": "An interleaving to trace",
+              "paragraphs": [
+                "Imagine two threads that both need to add one to a shared counter initially equal to zero. If each performs a separate read, calculation, and write without suitable synchronization, an interleaving can lose an update.",
+                "At the algorithm level, thread A reads zero, thread B reads zero, A writes one, and B writes one. The intended total was two. In languages with strict data-race rules, an unsynchronized implementation can be even less predictable than this simplified illustration."
+              ]
+            },
+            {
+              "heading": "Choose a synchronization policy",
+              "paragraphs": [
+                "A lock can protect the complete operation when all relevant accesses follow the same rule. An appropriate atomic operation may suit a simple counter. Protect the invariant, not just a convenient line of code.",
+                "Locks also introduce risks. A consistent acquisition order can help avoid cycles; do not hold a lock across slow work unless the design requires it. A deadlock, race condition, and starvation are different failure modes."
+              ]
+            },
+            {
+              "heading": "Practice",
+              "paragraphs": [
+                "Trace two bank-transfer operations that each need two account locks. Show how opposite lock-acquisition order can create a cycle. Propose a consistent ordering and explain which assumption makes it work.",
+                "Then identify a separate failure that ordering does not solve, such as a process crash during a persistent update."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "04 / Review and continue",
+          "title": "Persistence and evidence",
+          "intro": "A successful write call is only one part of a durability story.",
+          "sections": [
+            {
+              "heading": "Files and storage",
+              "paragraphs": [
+                "A file system maps names and metadata to stored data. Caching and buffering improve performance but make crash behavior important. Replication and backups address different risks; recovery should be tested rather than inferred.",
+                "When a workload needs durable transactions, use a storage system with a documented contract and understand its configuration. Do not assume a file that appears updated is safe against every power-loss scenario."
+              ]
+            },
+            {
+              "heading": "Retrieval check",
+              "bullets": [
+                "What state is shared by threads within a process?",
+                "Why can a page fault occur during normal execution?",
+                "Which evidence distinguishes CPU work from waiting?",
+                "What invariant must a lock protect?",
+                "How would you test that a backup can actually be restored?"
+              ]
+            },
+            {
+              "heading": "Independent task",
+              "paragraphs": [
+                "Observe a small program using your operating system's process monitor. Record its CPU, memory, and I/O while it computes, waits, and reads a file. Explain what each measurement can and cannot establish."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codeLicense": "MIT"
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01",
+  "guides": [
+    {
+      "id": "python-study-guide",
+      "courseId": "python",
+      "title": "Python foundations · study guide",
+      "description": "An original revision guide to values, control flow, functions, collections, files, and testing small Python programs.",
+      "href": "/study-guides/python-study-guide.pdf",
+      "sourcePath": "study-guides/python.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    },
+    {
+      "id": "java-study-guide",
+      "courseId": "java",
+      "title": "Java foundations · study guide",
+      "description": "An original guide to Java values, methods, objects, collections, exceptions, and a small testable example.",
+      "href": "/study-guides/java-study-guide.pdf",
+      "sourcePath": "study-guides/java.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    },
+    {
+      "id": "cpp-study-guide",
+      "courseId": "cpp",
+      "title": "Modern C++ foundations · study guide",
+      "description": "An original guide to C++ value semantics, references, standard containers, resource lifetime, and RAII.",
+      "href": "/study-guides/cpp-study-guide.pdf",
+      "sourcePath": "study-guides/cpp.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    },
+    {
+      "id": "aws-study-guide",
+      "courseId": "aws",
+      "title": "AWS foundations · study guide",
+      "description": "An original concept-first guide to AWS infrastructure, security, service choices, reliability, and cost-aware learning.",
+      "href": "/study-guides/aws-study-guide.pdf",
+      "sourcePath": "study-guides/aws.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    },
+    {
+      "id": "system-design-study-guide",
+      "courseId": "system-design",
+      "title": "System design foundations · study guide",
+      "description": "An original design workflow covering requirements, estimates, data, failure handling, observability, and an example URL-shortening service.",
+      "href": "/study-guides/system-design-study-guide.pdf",
+      "sourcePath": "study-guides/system-design.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    },
+    {
+      "id": "oop-study-guide",
+      "courseId": "oop",
+      "title": "Object-oriented programming · study guide",
+      "description": "An original guide to objects, invariants, encapsulation, interfaces, composition, substitutability, and a small domain model.",
+      "href": "/study-guides/oop-study-guide.pdf",
+      "sourcePath": "study-guides/oop.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    },
+    {
+      "id": "computer-networks-study-guide",
+      "courseId": "computer-networks",
+      "title": "Computer networks · study guide",
+      "description": "An original guide to network layers, addressing, DNS, transport, HTTP, TLS, latency, and practical troubleshooting.",
+      "href": "/study-guides/computer-networks-study-guide.pdf",
+      "sourcePath": "study-guides/computer-networks.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    },
+    {
+      "id": "operating-systems-study-guide",
+      "courseId": "operating-systems",
+      "title": "Operating systems · study guide",
+      "description": "An original guide to processes, threads, scheduling, virtual memory, concurrency, persistence, and debugging resource use.",
+      "href": "/study-guides/operating-systems-study-guide.pdf",
+      "sourcePath": "study-guides/operating-systems.html",
+      "license": "CC-BY-SA-4.0",
+      "codeLicense": "MIT",
+      "pages": 4
+    }
+  ]
+}

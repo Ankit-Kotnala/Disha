@@ -117,7 +117,7 @@ if (form && input && clear && results && list && noResults && completionTip && p
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
         option.dataset.searchTitle = entry.title;
-        if (!entry.external && /\/(?:paths|learn)\//.test(new URL(option.href).pathname)) {
+        if (!entry.external && /\/(?:paths|learn|courses)\//.test(new URL(option.href).pathname)) {
           option.dataset.learningTransition = entry.title;
         }
         if (entry.external) {

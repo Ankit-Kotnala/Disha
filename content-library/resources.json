@@ -1,0 +1,901 @@
+[
+  {
+    "id": "python-tutorial",
+    "title": "The Python Tutorial",
+    "provider": "Python Software Foundation",
+    "url": "https://docs.python.org/3/tutorial/",
+    "courseIds": [
+      "python"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "python-library",
+    "title": "Python Standard Library",
+    "provider": "Python Software Foundation",
+    "url": "https://docs.python.org/3/library/",
+    "courseIds": [
+      "python"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "python-packaging",
+    "title": "Installing Python packages",
+    "provider": "Python Packaging Authority",
+    "url": "https://packaging.python.org/en/latest/tutorials/installing-packages/",
+    "courseIds": [
+      "python"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "think-python",
+    "title": "Think Python, third edition",
+    "provider": "Allen B. Downey / Green Tea Press",
+    "url": "https://greenteapress.com/wp/think-python-3rd-edition/",
+    "courseIds": [
+      "python"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Author states CC BY-NC-SA 4.0. Read at the author; any copying must retain attribution, noncommercial and share-alike conditions.",
+    "redistribution": "link-only",
+    "licenseUrl": "https://greenteapress.com/wp/think-python-3rd-edition/"
+  },
+  {
+    "id": "java-learn",
+    "title": "Dev.java general tutorials",
+    "provider": "Oracle / Dev.java",
+    "url": "https://dev.java/learn/",
+    "courseIds": [
+      "java",
+      "oop"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "java-specifications",
+    "title": "Java Language and Virtual Machine Specifications",
+    "provider": "Oracle",
+    "url": "https://docs.oracle.com/javase/specs/",
+    "courseIds": [
+      "java"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "spring-guides",
+    "title": "Spring Guides",
+    "provider": "Spring team",
+    "url": "https://spring.io/guides/",
+    "courseIds": [
+      "java",
+      "web-development"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "think-java",
+    "title": "Think Java, second edition",
+    "provider": "Allen Downey and Chris Mayfield / Green Tea Press",
+    "url": "https://greenteapress.com/wp/think-java-2e/",
+    "courseIds": [
+      "java",
+      "oop"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Authors provide an official PDF and state CC BY-NC-SA 4.0. External link retained; no local book copy bundled.",
+    "redistribution": "link-only",
+    "licenseUrl": "https://greenteapress.com/wp/think-java-2e/"
+  },
+  {
+    "id": "cpp-microsoft",
+    "title": "C++ language and standard library documentation",
+    "provider": "Microsoft",
+    "url": "https://learn.microsoft.com/en-us/cpp/cpp/",
+    "courseIds": [
+      "cpp"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "cpp-core-guidelines",
+    "title": "C++ Core Guidelines",
+    "provider": "Bjarne Stroustrup, Herb Sutter and contributors",
+    "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+    "courseIds": [
+      "cpp",
+      "oop"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Guidelines page states an MIT-style license. Refer to the project license and preserve notices for any reused material.",
+    "redistribution": "MIT-style license",
+    "licenseUrl": "https://github.com/isocpp/CppCoreGuidelines/blob/master/LICENSE"
+  },
+  {
+    "id": "learncpp",
+    "title": "Learn C++",
+    "provider": "LearnCpp authors",
+    "url": "https://www.learncpp.com/",
+    "courseIds": [
+      "cpp"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "open-data-structures",
+    "title": "Open Data Structures",
+    "provider": "Pat Morin",
+    "url": "https://opendatastructures.org/",
+    "courseIds": [
+      "dsa",
+      "cpp",
+      "java"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Author page permits reuse under CC BY 2.5 Canada. Preserve author credit, license and notices if a local copy is later added.",
+    "redistribution": "CC-BY-2.5-CA",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ca/"
+  },
+  {
+    "id": "aws-documentation",
+    "title": "AWS Documentation",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/",
+    "courseIds": [
+      "aws"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-tutorials",
+    "title": "AWS Hands-On Tutorials",
+    "provider": "Amazon Web Services",
+    "url": "https://aws.amazon.com/getting-started/hands-on/",
+    "courseIds": [
+      "aws"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-well-architected",
+    "title": "AWS Well-Architected Framework",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+    "courseIds": [
+      "aws",
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-iam",
+    "title": "AWS Identity and Access Management User Guide",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+    "courseIds": [
+      "aws",
+      "security"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-vpc",
+    "title": "Amazon VPC User Guide",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+    "courseIds": [
+      "aws",
+      "computer-networks"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-s3",
+    "title": "Amazon S3 User Guide",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+    "courseIds": [
+      "aws"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-lambda",
+    "title": "AWS Lambda Developer Guide",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+    "courseIds": [
+      "aws"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-ec2",
+    "title": "Amazon EC2 User Guide",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+    "courseIds": [
+      "aws"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-dynamodb",
+    "title": "Amazon DynamoDB Developer Guide",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
+    "courseIds": [
+      "aws",
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "sre-book",
+    "title": "Site Reliability Engineering",
+    "provider": "Google SRE authors",
+    "url": "https://sre.google/sre-book/table-of-contents/",
+    "courseIds": [
+      "system-design"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "aws-architecture",
+    "title": "AWS Architecture Center",
+    "provider": "Amazon Web Services",
+    "url": "https://aws.amazon.com/architecture/",
+    "courseIds": [
+      "aws",
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "cloud-design-patterns",
+    "title": "Cloud Design Patterns",
+    "provider": "Microsoft Azure Architecture Center",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/",
+    "courseIds": [
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Microsoft documentation content was visible to the research tool, with an account/tenant banner also present. Check public access for each assigned page; no mirroring permission asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "distributed-systems-patterns",
+    "title": "Catalog of Patterns of Distributed Systems",
+    "provider": "Unmesh Joshi / MartinFowler.com",
+    "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/",
+    "courseIds": [
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free summaries are readable on the author site. Linked full-book chapters may require an O'Reilly subscription and are not included as free course requirements.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "raft",
+    "title": "Raft Consensus Algorithm resources",
+    "provider": "Raft authors and contributors",
+    "url": "https://raft.github.io/",
+    "courseIds": [
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "redis-develop",
+    "title": "Develop with Redis",
+    "provider": "Redis",
+    "url": "https://redis.io/docs/latest/develop/",
+    "courseIds": [
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "kafka-docs",
+    "title": "Apache Kafka Documentation",
+    "provider": "Apache Software Foundation",
+    "url": "https://kafka.apache.org/documentation/",
+    "courseIds": [
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "python-classes",
+    "title": "Python Classes",
+    "provider": "Python Software Foundation",
+    "url": "https://docs.python.org/3/tutorial/classes.html",
+    "courseIds": [
+      "python",
+      "oop"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "java-oop",
+    "title": "Object-Oriented Programming in Java",
+    "provider": "Oracle / Dev.java",
+    "url": "https://dev.java/learn/language/oop/",
+    "courseIds": [
+      "java",
+      "oop"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Official Dev.java OOP index covering classes, interfaces, records and inheritance. Link to the provider; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "composing-programs",
+    "title": "Composing Programs",
+    "provider": "John DeNero and contributors",
+    "url": "https://composingprograms.com/3ed/",
+    "courseIds": [
+      "python",
+      "oop",
+      "dsa"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Author site states CC BY-NC-SA 4.0. This catalog links to the author edition without copying its chapters.",
+    "redistribution": "link-only",
+    "licenseUrl": "https://composingprograms.com/3ed/"
+  },
+  {
+    "id": "design-patterns",
+    "title": "Design Patterns catalog",
+    "provider": "Refactoring.Guru",
+    "url": "https://refactoring.guru/design-patterns",
+    "courseIds": [
+      "oop",
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Selected tutorial pages are free to read; paid products are separate. Link only; no copying of articles, questions, illustrations or bulk course content.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "tcp-rfc9293",
+    "title": "RFC 9293: Transmission Control Protocol",
+    "provider": "IETF / RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+    "courseIds": [
+      "computer-networks"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "http-rfc9110",
+    "title": "RFC 9110: HTTP Semantics",
+    "provider": "IETF / RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+    "courseIds": [
+      "computer-networks",
+      "web-development"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "tls-rfc8446",
+    "title": "RFC 8446: TLS 1.3",
+    "provider": "IETF / RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+    "courseIds": [
+      "computer-networks",
+      "security"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "wireshark-guide",
+    "title": "Wireshark User Guide",
+    "provider": "Wireshark contributors",
+    "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+    "courseIds": [
+      "computer-networks"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "systems-approach",
+    "title": "Computer Networks: A Systems Approach",
+    "provider": "Larry Peterson, Bruce Davie and contributors",
+    "url": "https://book.systemsapproach.org/",
+    "courseIds": [
+      "computer-networks",
+      "system-design"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Book repository explicitly applies CC BY 4.0. Book website blocked automated access during research; license verified in the author repository.",
+    "redistribution": "CC-BY-4.0",
+    "licenseUrl": "https://raw.githubusercontent.com/SystemsApproach/book/master/LICENSE"
+  },
+  {
+    "id": "introduction-networks",
+    "title": "An Introduction to Computer Networks, second edition",
+    "provider": "Peter L. Dordal",
+    "url": "https://intronetworks.cs.luc.edu/",
+    "courseIds": [
+      "computer-networks"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Open Textbook Library identifies the author edition as CC BY-NC-ND. Keep it external and intact; confirm the specific edition before any redistribution.",
+    "redistribution": "link-only",
+    "licenseUrl": "https://open.umn.edu/opentextbooks/textbooks/353"
+  },
+  {
+    "id": "ostep",
+    "title": "Operating Systems: Three Easy Pieces",
+    "provider": "Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "courseIds": [
+      "operating-systems"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Free individual chapters are supplied by the authors. Authors explicitly request linking rather than making local copies; keep chapters external. The combined convenience PDF is sold separately.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "xv6",
+    "title": "xv6 teaching operating system and book",
+    "provider": "MIT PDOS",
+    "url": "https://pdos.csail.mit.edu/6.828/2025/xv6.html",
+    "courseIds": [
+      "operating-systems"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "linux-kernel",
+    "title": "Linux Kernel Documentation",
+    "provider": "Linux kernel contributors",
+    "url": "https://docs.kernel.org/",
+    "courseIds": [
+      "operating-systems",
+      "git-linux"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "linux-man-pages",
+    "title": "Linux man-pages",
+    "provider": "Michael Kerrisk and contributors",
+    "url": "https://man7.org/linux/man-pages/",
+    "courseIds": [
+      "operating-systems",
+      "git-linux"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "dive-into-systems",
+    "title": "Dive Into Systems",
+    "provider": "Suzanne J. Matthews, Tia Newhall and Kevin C. Webb",
+    "url": "https://diveintosystems.org/book/",
+    "courseIds": [
+      "operating-systems",
+      "cpp"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Author page states CC BY-NC-ND 4.0. Link to the intact author edition; do not adapt or relicense its text.",
+    "redistribution": "link-only",
+    "licenseUrl": "https://diveintosystems.org/book/"
+  },
+  {
+    "id": "mit-algorithms",
+    "title": "Introduction to Algorithms, 6.006",
+    "provider": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+    "courseIds": [
+      "dsa"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "MIT OCW terms state CC BY-NC-SA 4.0 with exclusions for separately credited material. Link to the course; check each asset before reuse.",
+    "redistribution": "link-only",
+    "licenseUrl": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/"
+  },
+  {
+    "id": "postgresql-tutorial",
+    "title": "PostgreSQL Tutorial",
+    "provider": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/tutorial.html",
+    "courseIds": [
+      "sql"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "sqlite-language",
+    "title": "SQL as Understood by SQLite",
+    "provider": "SQLite authors",
+    "url": "https://www.sqlite.org/lang.html",
+    "courseIds": [
+      "sql"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "sqlbolt",
+    "title": "SQLBolt interactive SQL lessons",
+    "provider": "SQLBolt authors",
+    "url": "https://sqlbolt.com/",
+    "courseIds": [
+      "sql"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "postgresql-indexes",
+    "title": "PostgreSQL Indexes",
+    "provider": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/indexes.html",
+    "courseIds": [
+      "sql",
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "postgresql-concurrency",
+    "title": "PostgreSQL Concurrency Control",
+    "provider": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/mvcc.html",
+    "courseIds": [
+      "sql",
+      "system-design"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "pro-git",
+    "title": "Pro Git, second edition",
+    "provider": "Scott Chacon and Ben Straub",
+    "url": "https://git-scm.com/book/en/v2",
+    "courseIds": [
+      "git-linux"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Book site states CC BY-NC-SA 3.0. Link to the official reading and download page; preserve its distinct terms if reusing.",
+    "redistribution": "link-only",
+    "licenseUrl": "https://git-scm.com/book/en/v2"
+  },
+  {
+    "id": "git-reference",
+    "title": "Git Reference",
+    "provider": "Git project",
+    "url": "https://git-scm.com/docs",
+    "courseIds": [
+      "git-linux"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "ubuntu-command-line",
+    "title": "The Linux command line for beginners",
+    "provider": "Canonical / Ubuntu",
+    "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+    "courseIds": [
+      "git-linux"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "docker-learn",
+    "title": "Docker Learn",
+    "provider": "Docker",
+    "url": "https://docs.docker.com/learn/",
+    "courseIds": [
+      "git-linux",
+      "system-design"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "kubernetes-tutorials",
+    "title": "Kubernetes Tutorials",
+    "provider": "Kubernetes contributors",
+    "url": "https://kubernetes.io/docs/tutorials/",
+    "courseIds": [
+      "git-linux",
+      "system-design"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted. Reading is free; running cloud resources or hosted services may incur charges and needs a separate cost check.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "mdn-learn",
+    "title": "Learn Web Development",
+    "provider": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+    "courseIds": [
+      "web-development"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "html-standard",
+    "title": "HTML Living Standard",
+    "provider": "WHATWG",
+    "url": "https://html.spec.whatwg.org/multipage/",
+    "courseIds": [
+      "web-development"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "web-dev-learn",
+    "title": "Learn Web Development",
+    "provider": "Google web.dev authors",
+    "url": "https://web.dev/learn",
+    "courseIds": [
+      "web-development"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "wai-tutorials",
+    "title": "Web Accessibility Tutorials",
+    "provider": "W3C Web Accessibility Initiative",
+    "url": "https://www.w3.org/WAI/tutorials/",
+    "courseIds": [
+      "web-development"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "owasp-cheatsheets",
+    "title": "OWASP Cheat Sheet Series",
+    "provider": "OWASP Foundation contributors",
+    "url": "https://cheatsheetseries.owasp.org/",
+    "courseIds": [
+      "security",
+      "web-development"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "owasp-top-ten",
+    "title": "OWASP Top 10",
+    "provider": "OWASP Foundation contributors",
+    "url": "https://owasp.org/projects/top-ten",
+    "courseIds": [
+      "security",
+      "web-development"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "portswigger-academy",
+    "title": "Web Security Academy",
+    "provider": "PortSwigger",
+    "url": "https://portswigger.net/web-security",
+    "courseIds": [
+      "security"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Provider offers free reading and practice labs; an account may be required to save lab progress. Link only; training is for authorized practice environments.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "nist-csf",
+    "title": "Cybersecurity Framework",
+    "provider": "US National Institute of Standards and Technology",
+    "url": "https://www.nist.gov/cyberframework",
+    "courseIds": [
+      "security"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "freecodecamp",
+    "title": "freeCodeCamp curriculum",
+    "provider": "freeCodeCamp",
+    "url": "https://www.freecodecamp.org/learn",
+    "courseIds": [
+      "web-development",
+      "python",
+      "sql"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free learning site. Curriculum structure verified through its public contributor guide because the learning app is client-rendered. Link to the original; code and curriculum licenses must be checked separately before reuse.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "odin-project",
+    "title": "The Odin Project learning paths",
+    "provider": "The Odin Project contributors",
+    "url": "https://www.theodinproject.com/paths",
+    "courseIds": [
+      "web-development",
+      "git-linux"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Freely readable at the provider. This catalog supplies a reference link; no permission to mirror the content is asserted.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "gfg-python",
+    "title": "Python Tutorial",
+    "provider": "GeeksforGeeks",
+    "url": "https://www.geeksforgeeks.org/python/python-programming-language-tutorial/",
+    "courseIds": [
+      "python"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Selected tutorial pages are free to read; paid products are separate. Link only; no copying of articles, questions, illustrations or bulk course content.",
+    "redistribution": "link-only"
+  },
+  {
+    "id": "w3schools-python",
+    "title": "Python Tutorial",
+    "provider": "W3Schools",
+    "url": "https://www.w3schools.com/python/",
+    "courseIds": [
+      "python"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Selected tutorial pages are free to read; paid products are separate. Link only; no copying of articles, questions, illustrations or bulk course content.",
+    "redistribution": "link-only"
+  }
+]

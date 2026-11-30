@@ -342,3 +342,53 @@ body {
   .course-intro .course-description { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .course-lesson-link { transition: none; } }
+
+/* Source-backed course libraries and original starter chapters. */
+.research-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); margin-top: 42px; align-items: start; }
+.research-nav { position: sticky; top: 94px; display: flex; flex-direction: column; gap: 3px; max-height: calc(100svh - 115px); overflow-y: auto; padding-right: 18px; border-right: 1px solid #d9e3db; }
+.research-nav strong { margin: 14px 0 7px; color: #35574b; font-size: .8125rem; }
+.research-nav a { padding: 7px 6px; color: #4c685b; border-radius: 4px; font-size: .875rem; line-height: 1.45; }
+.research-nav a:hover, .research-nav a[aria-current] { color: #214f40; background: #e8f1e9; }
+.research-main { min-width: 0; }
+.research-main > section { margin: 0 0 42px; scroll-margin-top: 96px; }
+.research-main h2 { margin: 0 0 13px; color: #29483f; font-size: 1.35rem; letter-spacing: -.02em; }
+.research-main h3 { margin: 0 0 8px; color: #315345; font-size: 1rem; }
+.research-note, .research-main p { color: #4f675c; line-height: 1.75; }
+.research-status, .research-planned { color: #557164; font-size: .75rem; }
+.research-reading-list { margin: 15px 0 0; padding: 0; list-style: none; border-top: 1px solid #d5e1d7; }
+.research-reading-list > li { padding-block: 16px; border-bottom: 1px solid #d5e1d7; }
+.research-reading-list a { display: grid; gap: 5px; }
+.research-reading-list strong { color: #2e5546; font-size: 1rem; }
+.research-reading-list span, .research-reading-list small { color: #597366; font-size: .875rem; }
+.research-reading-list a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.research-module { margin-block: 10px; border: 1px solid #d4e0d5; border-radius: 7px; }
+.research-module > summary { display: flex; justify-content: space-between; gap: 14px; padding: 15px; color: #345448; font-weight: 600; cursor: pointer; }
+.research-module > summary small { color: #5d7769; font-weight: 400; white-space: nowrap; }
+.research-module > ol { margin: 0; padding: 0 24px 8px 40px; }
+.research-module > ol > li { padding: 18px 0; border-top: 1px solid #e0e8df; }
+.research-module li li { color: #536b5f; font-size: .875rem; line-height: 1.6; }
+.research-module li p { font-size: .875rem; }
+.research-module li > a { color: #285d49; font-size: .875rem; font-weight: 600; }
+.research-planned { margin-left: 12px; }
+.resource-rights { margin-top: 9px; font-size: .8125rem; }
+.resource-rights summary { color: #5b7568; cursor: pointer; }
+.resource-rights p { margin: 8px 0; }
+.research-article { max-width: 72ch; }
+.research-article .course-intro h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); }
+.research-article .course-intro { margin-bottom: 24px; }
+.research-article .research-objectives { margin-bottom: 34px; padding: 16px 20px; color: #466455; background: #edf3eb; border-radius: 5px; }
+.research-objectives ul { margin-bottom: 0; padding-left: 20px; }
+.research-article p { font-size: 1rem; line-height: 1.85; }
+.research-article pre { max-width: 100%; overflow-x: auto; padding: 18px; color: #edf4f1; background: #19302e; border-radius: 6px; }
+.research-solution { padding: 0 16px 10px; white-space: pre-wrap; }
+.research-credits { display: flex; flex-wrap: wrap; gap: 12px 20px; border-top: 1px solid #d5e1d7; padding-top: 20px; font-size: .875rem; }
+.research-credits p { width: 100%; margin: 0; }
+.research-credits a { color: #2c614a; font-weight: 600; }
+.research-course-card .course-main p { margin: 7px 0; color: #587064; font-size: .875rem; }
+@media (max-width: 760px) {
+  .research-layout { grid-template-columns: 1fr; gap: 28px; }
+  .research-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 10px; max-height: 230px; padding: 0 0 15px; border-right: 0; border-bottom: 1px solid #d9e3db; }
+  .research-nav strong { width: 100%; }
+  .research-module > summary { font-size: .875rem; }
+  .research-module > ol { padding-left: 32px; padding-right: 15px; }
+}

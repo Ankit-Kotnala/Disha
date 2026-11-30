@@ -1,0 +1,940 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01",
+  "editorialNote": "Original educational drafts, separate from published lessons. Require technical review, accessibility review, exercise validation, and explicit publication approval before being marked published. External sources are references, not copied teaching text.",
+  "lessons": [
+    {
+      "id": "python-names-values-and-types",
+      "courseId": "python",
+      "title": "Names, values, and types",
+      "summary": "Understand assignment by following which value each name refers to.",
+      "objectives": [
+        "Trace assignment and reassignment",
+        "Distinguish numbers from numeric text",
+        "Choose descriptive variable names"
+      ],
+      "sections": [
+        {
+          "heading": "A name refers to a value",
+          "paragraphs": [
+            "Imagine a program recording visits to a park. The statement visitors = 12 gives a name to an integer value. You can later print visitors, compare it with another count, or pass it into a function. Assignment is not an equation to solve: Python evaluates the expression on the right and makes the name on the left refer to its result. Reading a program this way helps you predict what each statement will do."
+          ]
+        },
+        {
+          "heading": "Reassignment changes the reference",
+          "paragraphs": [
+            "If the next statement is visitors = visitors + 3, Python first reads the current value through visitors, adds three, and then assigns the resulting value to visitors. The old integer has not turned into a different integer. This distinction becomes especially useful with collections: assigning one list name to another does not copy its contents. Two names can refer to the same list, so a change made through one name can be visible through the other."
+          ],
+          "code": {
+            "language": "python",
+            "source": "visitors = 12\nvisitors = visitors + 3\nlabel = str(visitors)\nprint(visitors, type(visitors).__name__)  # 15 int\nprint(label, type(label).__name__)        # 15 str"
+          }
+        },
+        {
+          "heading": "Types describe available operations",
+          "paragraphs": [
+            "The value 12 is an integer, while the value \"12\" is text. Their printed appearance may be similar, but addition means different things for them. Adding two integers performs arithmetic; adding two strings joins text. Python does not automatically decide that numeric-looking text should become a number for arithmetic. Use type() while exploring unfamiliar values, and make conversions explicit at the point where text enters your program. True and False are boolean values used in decisions."
+          ]
+        },
+        {
+          "heading": "Convert where the meaning changes",
+          "paragraphs": [
+            "A response read with input() is a string. If it represents a whole-number count, int() can convert valid numeric text into an integer. Conversion can fail, so a usable program needs a plan for invalid input rather than assuming every response is correct. Keep the original text when you need it for a helpful message. Do not use floating-point values for every numeric problem: an integer is a clearer representation for a count, and exact financial calculations may need a decimal representation."
+          ]
+        },
+        {
+          "heading": "Make the program explain itself",
+          "paragraphs": [
+            "Choose names that describe the meaning of a value, such as visitor_count or park_name. A name like data1 gives the next reader little help. Avoid replacing built-in names such as str or list with your own variables. Then check your understanding with a small trace: write the value and type associated with each name after every assignment. Include zero, empty text, and a failed conversion in your experiments. These cases reveal assumptions that an ordinary positive number can hide."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Trace count = 4, count = count + 2, and label = str(count). State each final value and type.",
+        "solution": "count refers to the integer 6. label refers to the string \"6\". str() creates a text representation and does not change the integer referred to by count."
+      },
+      "references": [
+        {
+          "label": "Python tutorial: introduction",
+          "url": "https://docs.python.org/3/tutorial/introduction.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "python-functions-and-return-values",
+      "courseId": "python",
+      "title": "Functions and return values",
+      "summary": "Separate reusable calculation from displaying a result.",
+      "objectives": [
+        "Define a function with parameters",
+        "Distinguish print from return",
+        "Test ordinary and boundary cases"
+      ],
+      "sections": [
+        {
+          "heading": "Give a repeated operation a name",
+          "paragraphs": [
+            "Suppose several parts of a program calculate the area of a rectangle. Repeating width multiplied by height everywhere makes it harder to change validation or understand what the expression represents. A function named rectangle_area gives that operation a clear entry point. Its parameters describe the information it needs, and its returned value describes what it produces. A useful function usually has one understandable responsibility. Start with a direct calculation before introducing abstractions for situations you have not encountered."
+          ]
+        },
+        {
+          "heading": "Parameters receive arguments",
+          "paragraphs": [
+            "In a function definition, width and height are parameter names. In a call such as rectangle_area(4, 3), the values four and three are arguments supplied for those parameters. The function body has its own local names. Reassigning a local parameter does not reassign a caller's variable, although mutating a shared mutable object can affect what the caller sees. For beginner numeric functions, keep the inputs explicit and avoid reaching into unrelated global state to obtain necessary values."
+          ]
+        },
+        {
+          "heading": "Return a value to the caller",
+          "paragraphs": [
+            "Returning and printing serve different purposes. print() communicates through an output stream, usually the terminal. return provides a value to the code that called the function and ends that function call. A caller can store the returned area, compare it, include it in another calculation, or display it later. If execution reaches the end of a function without an explicit return, its result is None. A function that only prints a number therefore cannot be used as if it returned that number."
+          ]
+        },
+        {
+          "heading": "Choose a clear input contract",
+          "paragraphs": [
+            "Decide which values your function accepts. For a rectangle, do zero-sized dimensions make sense? Should a negative dimension be rejected? You do not need elaborate validation for every tiny exercise, but the assumptions must be understandable. A default parameter can make an optional choice convenient, such as a greeting prefix. Mutable defaults require care because the same default object is reused across calls. Prefer a simple interface whose behavior can be described in a sentence."
+          ]
+        },
+        {
+          "heading": "Test behavior independently",
+          "paragraphs": [
+            "Try the function with a normal rectangle, a square, a zero dimension, and an invalid negative value if your contract rejects it. Predict each answer before running the code. Keeping calculation separate from input() and print() makes these checks easier because the function can be called with values directly. If a result is wrong, reduce the example until you can explain every step. Only then connect the function to a terminal prompt, file reader, or web interface."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Describe a total_price(quantity, price) function that another function can reuse. Explain why it should return a value.",
+        "solution": "Return quantity multiplied by price, with a documented rule for invalid quantities or prices. The caller can then add shipping, compare totals, or print the answer without parsing terminal output."
+      },
+      "references": [
+        {
+          "label": "Python tutorial: functions",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "java-jdk-compilation-and-execution",
+      "courseId": "java",
+      "title": "From Java source to a running program",
+      "summary": "Follow source code, compilation, bytecode, and the Java runtime.",
+      "objectives": [
+        "Distinguish the JDK and JVM",
+        "Explain compilation and execution errors",
+        "Run a small program with the documented toolchain"
+      ],
+      "sections": [
+        {
+          "heading": "Understand the tools",
+          "paragraphs": [
+            "A Java program begins as source text, but the source file and the running program are different things. The Java Development Kit provides tools for developing and running Java applications. One of those tools is a compiler, and the Java Virtual Machine is the execution environment for compiled Java bytecode. Keeping these roles separate helps you diagnose failures. A missing tool command is an environment problem; a malformed statement is a source-code problem; an exception during execution is a runtime problem."
+          ]
+        },
+        {
+          "heading": "Write the smallest useful program",
+          "paragraphs": [
+            "Begin with one source file and a simple action such as displaying a greeting. Use the official getting-started instructions for the JDK version you installed because Java supports several launch styles and newer source forms. A traditional class-based example is still useful for understanding explicit structure. Save the file with the expected name and extension. A text editor can silently add an extra extension, so verify the actual filename when the compiler cannot locate it."
+          ],
+          "code": {
+            "language": "java",
+            "source": "public class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, OpenLearning!\");\n    }\n}\n// Save as Hello.java, then run: javac Hello.java\n// Start the compiled class with: java Hello"
+          }
+        },
+        {
+          "heading": "Compile and inspect feedback",
+          "paragraphs": [
+            "In the traditional workflow, javac compiles source into class files containing bytecode. The compiler checks syntax and many type rules before the program runs. Read the first relevant diagnostic and its location rather than changing several lines at random. One missing delimiter can lead to additional messages farther down the file. Compilation succeeding means those checks passed; it does not prove that the program computes the intended result or handles every input correctly."
+          ]
+        },
+        {
+          "heading": "Launch the program",
+          "paragraphs": [
+            "The java launcher starts the runtime and executes the selected entry point. The launcher may also support running a source file directly, depending on the program form and installed JDK. Do not confuse a source filename with a class name in commands that expect different inputs. Work from a known directory and keep the first exercise free of external libraries. This makes class-path and project-tool issues easier to distinguish from basic language mistakes."
+          ]
+        },
+        {
+          "heading": "Build a diagnostic habit",
+          "paragraphs": [
+            "Check the installed tool versions and keep the official documentation for that version nearby. If the compiler command is unavailable, inspect installation and command-search configuration before rewriting the program. If execution starts but reports an exception, read the exception type and the frames involving your code. Once the greeting works, deliberately introduce one syntax mistake, correct it, and then introduce one runtime failure. Observing each category safely builds a reusable debugging model."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Classify these failures: javac is not found; a semicolon is missing in a traditional example; the running application accesses an invalid array index.",
+        "solution": "The first is an installation or command-search problem, the second is a compilation diagnostic, and the third is a runtime exception. Investigate the layer that produced the failure."
+      },
+      "references": [
+        {
+          "label": "Dev.java: first steps",
+          "url": "https://dev.java/learn/first-steps/"
+        },
+        {
+          "label": "Dev.java tutorials",
+          "url": "https://dev.java/learn/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "java-classes-and-constructors",
+      "courseId": "java",
+      "title": "Classes that start in a valid state",
+      "summary": "Model a small Java object around responsibilities and invariants.",
+      "objectives": [
+        "Distinguish a class and an object",
+        "Initialize state through a constructor",
+        "Keep validation close to the state it protects"
+      ],
+      "sections": [
+        {
+          "heading": "Start with a responsibility",
+          "paragraphs": [
+            "A class is useful when some state and the operations that govern it belong together. Consider a library copy with an identifier and a loan status. The important design question is not simply which nouns appear in the description. Ask which component should decide whether lending is allowed and how a return changes the state. A class that merely exposes every field may move the validation burden to every caller, producing inconsistent rules across the application."
+          ]
+        },
+        {
+          "heading": "Separate the class from its objects",
+          "paragraphs": [
+            "The class describes fields, constructors, and methods; an object is a particular runtime instance. Two objects can share a class while holding different identifiers or states. Reference variables can refer to an object, and copying a reference does not create an independent object. This distinction matters when one part of the application changes a shared instance. Decide whether you need one shared entity or an independent value before choosing how to pass it around."
+          ]
+        },
+        {
+          "heading": "Use construction to establish rules",
+          "paragraphs": [
+            "A constructor initializes a new object. It should establish the conditions required for public operations to work sensibly, such as a nonempty identifier or a nonnegative capacity. If a required value is invalid, reject it through an intentional error contract rather than creating an object that will fail unpredictably later. Avoid doing unrelated network work during simple object construction. Dependencies and failures become easier to understand when creation has a focused responsibility."
+          ]
+        },
+        {
+          "heading": "Expose operations that preserve invariants",
+          "paragraphs": [
+            "An invariant is a condition that should remain true after each public operation completes. If availableCopies must never be negative, a borrowing method should check availability before decreasing the count. Merely making a field private is not enough when a public setter can assign any value without validation. Offer operations that express domain actions, and return or throw a meaningful result when the action cannot be performed. Keep the rule in one place."
+          ]
+        },
+        {
+          "heading": "Test the lifecycle",
+          "paragraphs": [
+            "Create an object with valid initial data, perform a permitted action, and verify the resulting behavior. Then attempt the same action at a boundary where it should fail. Include construction with invalid values and repeated transitions, such as returning an item that is already available. Tests should describe public behavior rather than depend on the exact names of private fields. This allows internal representation to improve while callers continue to rely on the same contract."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A seat counter has capacity three. Propose constructor rules and an operation for reserving one seat.",
+        "solution": "Require a nonnegative capacity, initialize reservations to zero, and provide reserve() that succeeds only when reservations are below capacity. The operation must preserve zero <= reservations <= capacity and communicate a full result clearly."
+      },
+      "references": [
+        {
+          "label": "Dev.java: object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cpp-object-lifetime-and-raii",
+      "courseId": "cpp",
+      "title": "Object lifetime and resource ownership",
+      "summary": "Use lifetime to make cleanup predictable in C++.",
+      "objectives": [
+        "Distinguish ownership from access",
+        "Explain scope-based cleanup",
+        "Prefer standard owning types"
+      ],
+      "sections": [
+        {
+          "heading": "Resources need an owner",
+          "paragraphs": [
+            "A resource is something that must eventually be released: dynamically allocated memory, a file handle, a lock, or another limited facility. Ownership answers who is responsible for that release. Merely storing an address does not explain ownership, and several raw pointers to one object can make the responsibility ambiguous. Start a design by identifying the owner, the allowed lifetime, and the operations that temporarily borrow access. Clear ownership simplifies both the normal path and the error path."
+          ]
+        },
+        {
+          "heading": "Connect cleanup to lifetime",
+          "paragraphs": [
+            "Resource Acquisition Is Initialization is a C++ design technique that connects resource ownership to an object's lifetime. Construction acquires or accepts responsibility for a resource, and destruction releases it. An automatic object is destroyed when its scope ends, including normal stack unwinding during an exception. This does not mean every termination mechanism runs every destructor; abrupt process termination is a different situation. The value is that ordinary control flow does not require duplicated cleanup statements after each possible return."
+          ]
+        },
+        {
+          "heading": "Choose standard owners first",
+          "paragraphs": [
+            "A std::string owns its character storage and a std::vector owns its element storage. A file-stream object manages a file resource, while a lock guard manages a lock within a scope. These types let your program express ownership without writing a custom destructor for every class. When a class can be composed entirely from appropriate owning members, the compiler-generated special member functions are often sufficient. This is the motivation behind preferring the rule of zero for straightforward resource-owning classes."
+          ],
+          "code": {
+            "language": "cpp",
+            "source": "#include <fstream>\n#include <string>\n\nint main() {\n    std::ifstream input(\"notes.txt\");\n    if (!input) return 1;\n    std::string line;\n    std::getline(input, line);\n} // input closes its file as its lifetime ends"
+          }
+        },
+        {
+          "heading": "Distinguish borrowing and sharing",
+          "paragraphs": [
+            "A reference or non-owning pointer can provide access without transferring ownership, but the referenced object must outlive that access. A unique_ptr expresses exclusive ownership of a dynamically allocated object. A shared_ptr represents shared ownership through a control block, which introduces its own costs and the possibility of ownership cycles. Do not choose shared ownership merely to avoid deciding who owns an object. Often the clearer design is one owner and several bounded borrowers."
+          ]
+        },
+        {
+          "heading": "Review all exit paths",
+          "paragraphs": [
+            "Consider a function that opens a file, reads input, and returns early when validation fails. If the file is owned by a scoped standard object, leaving the scope performs cleanup. With manual ownership, every early return and exception can become a leak risk. Test both success and failure paths, and inspect whether borrowed references escape their owner's lifetime. Tools such as sanitizers can help discover invalid accesses, but they support an ownership design rather than replace it."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Explain why a local standard file-stream object is preferable to manually closing a raw file resource at the bottom of a function.",
+        "solution": "The owning object releases the resource when its lifetime ends, so early returns and ordinary exception unwinding do not need duplicated close calls. Manual cleanup at only the final line misses other exit paths."
+      },
+      "references": [
+        {
+          "label": "C++ Core Guidelines: resource management",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cpp-references-const-and-parameters",
+      "courseId": "cpp",
+      "title": "References, const, and function boundaries",
+      "summary": "Choose parameter forms that communicate copying, borrowing, and mutation.",
+      "objectives": [
+        "Distinguish value and reference parameters",
+        "Explain a const access contract",
+        "Recognize lifetime requirements for borrowed access"
+      ],
+      "sections": [
+        {
+          "heading": "A function boundary communicates intent",
+          "paragraphs": [
+            "The way a function accepts a value tells readers something about its relationship with the caller. A value parameter creates a local object initialized from the argument. A reference parameter refers to another object rather than providing a separate independent object. This is not only a performance choice: it also influences whether changes can affect the caller. Choose the form that matches the operation's responsibility instead of applying one rule to every possible type."
+          ]
+        },
+        {
+          "heading": "Use values for small independent inputs",
+          "paragraphs": [
+            "For a small count or flag, passing by value is usually straightforward. The function receives its own parameter value and can manipulate that local value without changing the caller's variable. A value can also be an appropriate way to express that a function needs an owned copy of a larger object. The cost depends on the type and on copying or moving behavior, so avoid claiming that every value parameter is expensive or that every reference is free."
+          ]
+        },
+        {
+          "heading": "Borrow for inspection or modification",
+          "paragraphs": [
+            "A non-const reference can expose an object for modification, so callers should be able to understand that possibility from the contract. A const reference provides read-only access through that reference and can avoid an unnecessary copy for a larger input. Const does not automatically make every related object globally immutable, and other references may still modify shared state. Describe what the function is allowed to do and do not promise thread safety merely because one parameter is const."
+          ]
+        },
+        {
+          "heading": "Keep the referenced object alive",
+          "paragraphs": [
+            "A borrowed reference is useful only while the referred object exists. Returning a reference to a local automatic object is invalid because the local object is destroyed when the function returns. Similarly, keeping a reference into a container can become unsafe when an operation invalidates it. Review the lifetime and invalidation rules of the specific type. A short function call that only inspects an existing object has different requirements from storing a reference for later use."
+          ]
+        },
+        {
+          "heading": "Review an example contract",
+          "paragraphs": [
+            "Suppose describe_book produces a formatted description but should not change the book. A const reference may be suitable for an existing larger book object, while a returned string provides an owned result to the caller. In contrast, rename_book intentionally changes a book and should expose that effect clearly. Test that inspection leaves observable state unchanged and that mutation preserves the book's invariants. Let the interface communicate these differences before trying to optimize implementation details."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Choose a parameter approach for a function that checks a small integer and one that reads a large existing record without changing it.",
+        "solution": "A small integer can normally be passed by value. A const reference may be suitable for the existing larger record when the function only borrows it during the call. State the lifetime and mutation contract rather than treating this as an absolute performance rule."
+      },
+      "references": [
+        {
+          "label": "C++ Core Guidelines: functions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-functions"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "aws-shared-responsibility",
+      "courseId": "aws",
+      "title": "Shared responsibility in cloud systems",
+      "summary": "Assign responsibilities by service and configuration, not by the word cloud.",
+      "objectives": [
+        "Distinguish provider and customer responsibilities",
+        "Compare managed and self-managed choices",
+        "Review identity and data responsibilities"
+      ],
+      "sections": [
+        {
+          "heading": "A service changes responsibilities",
+          "paragraphs": [
+            "Using a cloud provider changes who operates parts of a system, but it does not transfer every responsibility to that provider. The useful question is which layer a particular service manages and which choices remain with the customer. A virtual machine, an object store, and a managed database expose different operational boundaries. Begin by drawing those boundaries for the specific workload. A generic statement that the cloud handles security cannot explain whether an application role should be allowed to read private learner data."
+          ]
+        },
+        {
+          "heading": "Compare two concrete services",
+          "paragraphs": [
+            "With a virtual machine service such as EC2, the provider operates the underlying physical infrastructure while the customer remains responsible for the guest operating system and the software they install, among other duties. With a managed object-storage service such as S3, the provider operates more of the service stack. The customer still decides what data to store, who should access it, and how the workload uses it. More managed infrastructure means different work, not an absence of customer decisions."
+          ],
+          "code": {
+            "language": "text",
+            "source": "Example responsibility review\n\nEC2 guest operating system patches: customer\nS3 underlying service infrastructure: AWS\nS3 bucket access policy: customer\nApplication authorization rules: customer\n\nConfirm service-specific responsibilities in AWS documentation."
+          }
+        },
+        {
+          "heading": "Identity remains a design decision",
+          "paragraphs": [
+            "An application needs identities and permissions that match its required operations. A role that reads one content location should not automatically receive permission to modify every resource in an account. Prefer temporary role-based credentials when appropriate rather than placing long-lived access keys in application source. Distinguish a user's access to the application from the application's access to cloud resources. Each boundary needs its own authorization checks, and a successful login is not permission to read every learner's progress."
+          ]
+        },
+        {
+          "heading": "Data protection has several layers",
+          "paragraphs": [
+            "Encryption is one control, but it does not replace access policy, backup planning, retention decisions, or a recovery test. Think about data in transit, data at rest, and the parties that can request decryption or access. A storage service's durability properties also do not automatically protect against every accidental deletion or incorrect authorized update. Decide which events the application must recover from and verify the relevant versioning, backup, or restore mechanism rather than relying on a single marketing metric."
+          ]
+        },
+        {
+          "heading": "Make ownership reviewable",
+          "paragraphs": [
+            "For a learning application, list the owner of the browser code, the account API, the database access policy, application dependency updates, logs, and backup restoration. Then write a small scenario such as an exposed application credential. Explain who revokes it, what access it allowed, which logs support investigation, and how the service returns to a safe state. This exercise turns an abstract shared-responsibility diagram into decisions that an engineering team can actually verify."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Compare the customer's work for a self-managed database on a virtual machine and a managed database service.",
+        "solution": "For the virtual machine, the customer manages more operating-system and database administration work. A managed service operates additional layers, but customers still choose permissions, application queries, data handling, backup settings appropriate to the service, and recovery objectives. Confirm the exact boundary in each service documentation."
+      },
+      "references": [
+        {
+          "label": "AWS Well-Architected: shared responsibility",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/shared-responsibility.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "aws-cost-visibility-and-cleanup",
+      "courseId": "aws",
+      "title": "Cost-aware cloud learning",
+      "summary": "Plan cloud exercises with visible assumptions and an explicit cleanup path.",
+      "objectives": [
+        "Recognize cloud actions that may incur charges",
+        "Separate cost monitoring from spending limits",
+        "Prepare a resource cleanup plan"
+      ],
+      "sections": [
+        {
+          "heading": "Start with the learning objective",
+          "paragraphs": [
+            "A cloud exercise should teach a specific idea, such as separating a public endpoint from a private database. You can often understand the first version using a diagram, a configuration review, or a local simulation. Creating cloud resources is useful when the behavior being studied requires it, but it should not be the default for every lesson. State what the learner will observe and why a resource is needed before asking them to create an account or enable a service."
+          ]
+        },
+        {
+          "heading": "Know what can be billed",
+          "paragraphs": [
+            "Cloud pricing depends on the service, Region, configuration, usage, and current account eligibility. Compute time is only one possible source of cost; storage, requests, data transfer, logs, public addresses, and retained resources may also matter. Do not assume an exercise is free merely because it is small or appears in a tutorial. Read the current pricing and free-offer conditions for the selected service. A learning platform should date those assumptions and avoid guaranteeing a zero-cost outcome it cannot control."
+          ]
+        },
+        {
+          "heading": "Use monitoring honestly",
+          "paragraphs": [
+            "Budget notifications and cost alerts improve visibility, but they are not a general-purpose guarantee that all spending stops at an exact amount. Usage information and notifications can arrive after activity has occurred. A safe learning plan combines visibility with narrow permissions, modest resource choices, limited duration, and an explicit cleanup procedure. If a service supports a useful service-specific guardrail, describe its limits precisely. Learners should know whether a control warns them, restricts an action, or actually enforces a resource constraint."
+          ]
+        },
+        {
+          "heading": "Record what you create",
+          "paragraphs": [
+            "Before running a lab, prepare an inventory of expected resources and their Region. Include resources created indirectly, such as storage volumes or log groups, when the service workflow may create them. Give the lab a consistent identifying tag where supported. At the end, inspect the inventory and confirm each resource's state rather than treating a successful terminal command as proof that everything is gone. Some data may be intentionally retained, so record that choice and its consequences."
+          ]
+        },
+        {
+          "heading": "Treat cleanup as part of the lesson",
+          "paragraphs": [
+            "A good exercise ends with verification: terminate or delete the intended resources, inspect related retained components, and confirm that the application no longer depends on them. Explain which operations are destructive and what data should be preserved before cleanup. For a team or classroom account, coordinate ownership instead of deleting unfamiliar resources. The submitted learning artifact can be the diagram, observations, and configuration notes, allowing the cloud resources themselves to remain temporary."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Design a lab plan for viewing a static object through an application without promising that the activity is free.",
+        "solution": "State the objective, pricing assumptions, account and Region prerequisites, allowed operations, created-resource inventory, observation steps, destructive cleanup steps, and verification. Offer a diagram-only alternative for learners who do not want to create cloud resources."
+      },
+      "references": [
+        {
+          "label": "AWS pricing documentation",
+          "url": "https://aws.amazon.com/pricing/"
+        },
+        {
+          "label": "AWS Budgets",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "system-design-functional-and-quality-requirements",
+      "courseId": "system-design",
+      "title": "Start a design with requirements",
+      "summary": "Turn an ambiguous product request into decisions that can be evaluated.",
+      "objectives": [
+        "Separate behavior from quality constraints",
+        "State assumptions explicitly",
+        "Choose measurements that influence the design"
+      ],
+      "sections": [
+        {
+          "heading": "Describe the user action",
+          "paragraphs": [
+            "System design starts with an action someone needs to complete, not with a list of infrastructure products. For a learning platform, examples include opening a public lesson, saving personal progress, and finding material through search. Write down the input, the expected result, and who is allowed to perform the action. These descriptions become functional requirements. They help prevent a discussion about caches or message queues from drifting away from the behavior the system actually needs to provide."
+          ]
+        },
+        {
+          "heading": "Define quality in context",
+          "paragraphs": [
+            "A requirement such as fast is too ambiguous to evaluate. Decide which operation matters, which users or locations are relevant, and which response-time measure represents their experience. A percentile can reveal slow requests that an average hides. Availability, privacy, durability, accessibility, and cost can matter just as much as raw latency. Avoid inventing precise targets without a reason; record them as proposed assumptions until the product context or measurements provide evidence."
+          ]
+        },
+        {
+          "heading": "Estimate before choosing scale",
+          "paragraphs": [
+            "Estimate the number of learners, the frequency of key actions, and the amount of data each action reads or writes. Show the arithmetic and the unit for every step. An estimate is a way to uncover what matters, not a prediction that will remain exact. Public lesson reads and private progress writes have different patterns: one may be cacheable at the edge, while the other requires identity and authorization. Separating these paths can simplify a design more than adding a distributed database."
+          ],
+          "code": {
+            "language": "text",
+            "source": "Reading-list service: initial assumptions\n\nUser action: save a book to a personal list\nIdentity: every list belongs to an authenticated account\nDurability: a successful save must survive a process restart\nRead path: client -> API -> database\nFailure question: what if the save succeeds but its response is lost?\n\nMeasure traffic and latency before adding caches or queues."
+          }
+        },
+        {
+          "heading": "List failure and change scenarios",
+          "paragraphs": [
+            "Ask what should happen when a dependency times out, a learner retries a request, or a deployment introduces an incompatible field. Consider how long stale content is acceptable and whether a missed progress update can be retried safely. These scenarios turn quality requirements into concrete design questions. They also reveal recovery work that a happy-path diagram omits, such as restoring a database or identifying which version of an application produced a faulty update."
+          ]
+        },
+        {
+          "heading": "Keep a decision record",
+          "paragraphs": [
+            "A useful first design can be a short document containing requirements, assumptions, a request-flow diagram, a data model, and the most important tradeoffs. Explain why a component exists and what would justify replacing it later. Include uncertainties rather than hiding them behind confident technology names. During review, test the design against one ordinary request, one traffic increase, and one failure. A design that can explain those cases clearly is easier to improve than a complicated diagram without stated goals."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Write three requirements for saving a learner’s course progress and one quality constraint that could affect storage design.",
+        "solution": "Examples: only the learner can update their progress; repeated completion of the same lesson does not create duplicate completions; progress can be read after signing in on another device. A quality constraint could state an agreed acceptable delay before another device sees an update, with the value treated as a product decision."
+      },
+      "references": [
+        {
+          "label": "Google SRE: service-level objectives",
+          "url": "https://sre.google/sre-book/service-level-objectives/"
+        },
+        {
+          "label": "Google SRE: simplicity",
+          "url": "https://sre.google/sre-book/simplicity/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "system-design-timeouts-retries-and-idempotency",
+      "courseId": "system-design",
+      "title": "Timeouts, retries, and idempotency",
+      "summary": "Recover from uncertain network outcomes without multiplying side effects.",
+      "objectives": [
+        "Explain why a timeout does not prove an operation failed",
+        "Bound retries",
+        "Design a duplicate-safe operation"
+      ],
+      "sections": [
+        {
+          "heading": "A missing response is ambiguous",
+          "paragraphs": [
+            "Imagine a client asking an account service to mark a lesson complete. The server may save the change and then lose the connection before the response reaches the client. From the client's perspective, the request timed out. That observation does not prove the server did nothing. Distributed systems regularly face this kind of uncertainty because a request, a response, or an intermediate component can fail independently. The retry design must account for an operation that may already have succeeded."
+          ]
+        },
+        {
+          "heading": "Use timeouts as a resource decision",
+          "paragraphs": [
+            "A timeout limits how long a caller waits for a particular operation. Choose it in the context of the user's action and the behavior of downstream dependencies. An unlimited wait can consume threads, connections, or memory long after the result is useful. A timeout that is too short can produce unnecessary failures and retries during ordinary variation. Measure latency distributions, include connection setup where relevant, and budget time across the complete request rather than giving every dependency the entire user-visible deadline."
+          ]
+        },
+        {
+          "heading": "Bound and space retries",
+          "paragraphs": [
+            "Retrying immediately and indefinitely can turn a small outage into a much larger load spike. Use a limited attempt count or deadline, increase delays when appropriate, and introduce jitter so many clients do not retry at the same instant. Retry only failures that may be transient and only when the operation's semantics permit it. A validation error is usually not fixed by repeating the same input. Communicate when the system has stopped trying and provide an understandable next step."
+          ]
+        },
+        {
+          "heading": "Design the state change to tolerate repetition",
+          "paragraphs": [
+            "An idempotent operation has the same intended effect when repeated as when performed once. Setting a lesson's completed state to true can be naturally duplicate-safe if the stored model prevents repeated rows for the same learner and lesson. In contrast, incrementing a completion counter every time a request arrives can overcount retries. For operations that are not naturally idempotent, a scoped idempotency key and a durable record of its result can help, provided concurrent requests are coordinated correctly."
+          ]
+        },
+        {
+          "heading": "Test the uncertain case",
+          "paragraphs": [
+            "Test more than an ordinary success and an obvious server failure. Simulate a successful write whose response is lost, then repeat the request. Send the same operation concurrently and verify the final state. Decide how long an idempotency record remains valid and what happens if the same key is reused with a different request body. Logging a request identifier helps investigation, but a log entry alone does not enforce duplicate safety. The guarantee must come from the state model and update mechanism."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A client retries an enrollment request after a timeout. How can the service avoid creating two enrollments?",
+        "solution": "Define enrollment uniqueness for a learner-course pair and enforce it atomically in storage. Return the existing enrollment for a repeated create intent, or use an appropriately scoped idempotency key whose result is stored durably. Handle concurrent requests through the storage constraint rather than a separate unprotected read-then-write check."
+      },
+      "references": [
+        {
+          "label": "AWS Builders’ Library: retries",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Google SRE: overload",
+          "url": "https://sre.google/sre-book/handling-overload/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "oop-encapsulation-and-invariants",
+      "courseId": "oop",
+      "title": "Encapsulation protects a rule",
+      "summary": "Design objects around valid state and meaningful operations.",
+      "objectives": [
+        "Define a useful invariant",
+        "Place validation with the state owner",
+        "Distinguish encapsulation from automatic getter generation"
+      ],
+      "sections": [
+        {
+          "heading": "Begin with a rule worth preserving",
+          "paragraphs": [
+            "Consider a workshop with a fixed number of seats. Its reservation count must never be negative and must never exceed capacity. That condition is an invariant: it should hold after construction and after each public operation finishes. The object design should make this rule easy to preserve. Starting with the rule gives the class a purpose. Starting only with a list of fields often produces a data container that lets every caller change the count in a different way."
+          ]
+        },
+        {
+          "heading": "Hide representation for a reason",
+          "paragraphs": [
+            "Making a field private prevents direct access through the public interface, but access control alone does not establish a useful contract. If an unrestricted public setter accepts any reservation count, the invariant can still be broken through an officially supported operation. Encapsulation combines a hidden representation with operations that preserve the intended behavior. The representation may later change from a stored count to a set of reservation records without forcing callers to duplicate its internal logic."
+          ]
+        },
+        {
+          "heading": "Offer domain actions",
+          "paragraphs": [
+            "An operation named reserveSeat describes an intention more clearly than setCount. It can check whether a seat is available, apply the update, and report a full result without exposing the update sequence to every caller. Decide how failure is communicated: a result value, an exception, or another explicit mechanism may fit the language and application. The important point is that callers can understand the outcome and that an unsuccessful action does not leave the object half-updated.",
+            "In the Python example, a leading underscore marks _entries as an implementation detail by convention; it does not enforce private access. The record() method is the intended public operation and keeps validation in one place."
+          ],
+          "code": {
+            "language": "python",
+            "source": "class ReadingLog:\n    def __init__(self):\n        self._entries = []\n\n    def record(self, pages):\n        if pages < 0:\n            raise ValueError(\"pages must be non-negative\")\n        self._entries.append(pages)\n\n    def total(self):\n        return sum(self._entries)\n\nlog = ReadingLog()\nlog.record(12)\nprint(log.total())  # 12"
+          }
+        },
+        {
+          "heading": "Keep boundaries and concurrency visible",
+          "paragraphs": [
+            "A well-designed object does not automatically make a concurrent system safe. Two callers may both observe one remaining seat before either commits its update. In a single-process program you may need synchronization; across application instances you may need a transactional storage operation or another coordination mechanism. The invariant still guides the design, but its enforcement must cover the actual state-sharing boundary. Do not claim a private field solves a race between independent processes."
+          ]
+        },
+        {
+          "heading": "Test observable transitions",
+          "paragraphs": [
+            "Test construction with ordinary and invalid capacity values, then reserve seats until the boundary is reached. Check that another reservation is rejected and that a cancellation follows the documented rule. Tests should focus on outcomes visible through the public contract rather than the arrangement of private fields. Include repeated requests if they are possible in the application. This produces a model that can be reviewed in terms of rules and behavior, which is more useful than counting classes or getters."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A public setter accepts negative inventory. Explain why a private inventory field has not solved the design problem.",
+        "solution": "The public operation still permits an invalid state. Replace the unrestricted update with operations that express inventory changes, validate their inputs, and preserve the documented invariant. If updates are concurrent, enforce the rule at the actual shared-state boundary."
+      },
+      "references": [
+        {
+          "label": "Dev.java: classes and objects",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "oop-composition-and-delegation",
+      "courseId": "oop",
+      "title": "Composition and delegation",
+      "summary": "Build a clear object relationship without inheriting implementation unnecessarily.",
+      "objectives": [
+        "Describe a has-a relationship",
+        "Delegate behavior through a contract",
+        "Compare composition with inheritance"
+      ],
+      "sections": [
+        {
+          "heading": "Separate the responsibilities",
+          "paragraphs": [
+            "Suppose a report service obtains records and formats them for a reader. Reading records and producing a presentation are related but distinct responsibilities. If one large class owns every source format and every output format, changes can become tangled. A compositional design gives the service collaborators with narrower roles. The report service has a data source and has a formatter. It coordinates their work without pretending that the service is itself a specialized database or a specialized text renderer."
+          ]
+        },
+        {
+          "heading": "Delegate through an understandable contract",
+          "paragraphs": [
+            "Delegation means asking another object to perform part of the work. A formatter might accept a collection of records and return a representation. Its contract should specify relevant behavior such as how empty input is represented and how errors are communicated. The service can use that contract without reaching into the formatter's internal fields. Avoid introducing an interface for every trivial object by habit; use a boundary when it makes responsibilities or variability clearer."
+          ]
+        },
+        {
+          "heading": "Compare the inheritance alternative",
+          "paragraphs": [
+            "Inheritance can express a subtype relationship, but reusing a few methods is not enough to justify it. A subtype should preserve the expectations of code written for its base type. If a report service inherits from a database adapter merely to gain a query helper, it may expose operations that do not make sense for a report service. Composition can reuse the adapter's behavior without creating that misleading public relationship. This keeps the dependency visible and easier to replace."
+          ]
+        },
+        {
+          "heading": "Make testing more focused",
+          "paragraphs": [
+            "When a service receives its collaborators explicitly, a test can supply a deterministic data source and a simple formatter. The test can then check coordination without requiring a real network or filesystem for every case. Separate integration tests still verify that real adapters follow their contracts. Passing dependencies does not mean every implementation detail must be injectable. Choose seams around effects, changing policies, and expensive boundaries where substitution helps explain or verify behavior."
+          ]
+        },
+        {
+          "heading": "Keep the design proportional",
+          "paragraphs": [
+            "A small program may begin with direct functions and grow into collaborating objects as responsibilities become clearer. Composition is useful because it allows local changes, not because more objects are automatically better. After introducing a collaborator, ask whether its name and contract explain a real responsibility, whether callers know too much about its internals, and whether the extra indirection helps a reader. The aim is a design that can be followed and changed safely at the size the program actually has."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A notification service sends either an email or a terminal message. Describe a compositional design and a useful test.",
+        "solution": "Give the notification service a sender collaborator with an explicit send contract. Use an email sender in one environment and a terminal or recording sender in another. A unit test can use a recording sender to verify the intended destination and message; integration tests verify real delivery adapters."
+      },
+      "references": [
+        {
+          "label": "Dev.java: interfaces",
+          "url": "https://dev.java/learn/language/oop/"
+        },
+        {
+          "label": "C++ Core Guidelines: class hierarchies",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-class"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "computer-networks-http-requests-and-responses",
+      "courseId": "computer-networks",
+      "title": "Read an HTTP exchange",
+      "summary": "Identify the parts of a request and response and their different responsibilities.",
+      "objectives": [
+        "Read a request method and target",
+        "Explain status and metadata",
+        "Distinguish HTTP semantics from transport"
+      ],
+      "sections": [
+        {
+          "heading": "Start with the application exchange",
+          "paragraphs": [
+            "HTTP describes how clients and servers exchange requests and responses. When a learner opens a course page, the browser may make several HTTP requests for the document, stylesheets, scripts, and other resources. Each request has a target and a method that expresses an intended operation. The terms client and server describe roles in an exchange; the same software can act as a server for one request and a client when it calls another service."
+          ]
+        },
+        {
+          "heading": "Read the request deliberately",
+          "paragraphs": [
+            "A request carries control information such as a method and target, metadata in fields, and sometimes content. GET commonly requests a representation of a resource. Other methods have their own defined semantics, so do not decide behavior solely from a URL's spelling. Fields can describe accepted formats, conditional requests, or authentication information. Avoid putting private credentials into a URL because URLs can appear in logs, browser history, and other places that are not appropriate secret stores."
+          ],
+          "code": {
+            "language": "text",
+            "source": "Request (simplified):\nGET /lessons HTTP/1.1\nHost: example.com\nAccept: text/html\n\nResponse (simplified):\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<h1>Lessons</h1>"
+          }
+        },
+        {
+          "heading": "Interpret the response",
+          "paragraphs": [
+            "A response includes a status code, metadata, and possibly content. The status code describes the outcome category, but a useful client also needs the API's documented error representation. A successful transport connection does not mean the application operation succeeded, and a non-success status does not automatically mean retrying is appropriate. For example, a malformed request generally needs correction. When reading an unfamiliar exchange, inspect status, content type, and the actual response rather than assuming every response body is HTML or JSON."
+          ]
+        },
+        {
+          "heading": "Separate semantics and the connection",
+          "paragraphs": [
+            "HTTP semantics are shared across protocol versions, while message framing and transport behavior differ. HTTP/1.1 and HTTP/2 are commonly carried over TCP, while HTTP/3 uses QUIC over UDP. Therefore, a statement that every HTTP request necessarily creates a fresh TCP connection is incorrect. Connections can be reused, and multiplexing behavior depends on the version. At the application level, still describe each operation's contract without relying on an assumption that the same connection always means the same authenticated user."
+          ]
+        },
+        {
+          "heading": "Use a request trace as evidence",
+          "paragraphs": [
+            "Open browser developer tools on an application you are allowed to inspect and choose one public document request. Identify its URL, method, response status, and content type. Then compare it with a separate request for private progress data. Notice which responses can be cached publicly and which must respect identity and privacy. Redact cookies, tokens, and personal information before sharing a trace. This exercise links protocol vocabulary to the actual behavior of an application."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Why should a client inspect an HTTP response status instead of treating any received response as success?",
+        "solution": "A network exchange can complete while the application reports a validation failure, missing resource, authorization problem, or server error. The client needs the status and documented response body to choose a sensible next step."
+      },
+      "references": [
+        {
+          "label": "RFC 9110: HTTP semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        },
+        {
+          "label": "MDN: HTTP overview",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "computer-networks-dns-resolution",
+      "courseId": "computer-networks",
+      "title": "How DNS finds a service",
+      "summary": "Follow a name lookup without confusing DNS, routing, and application behavior.",
+      "objectives": [
+        "Distinguish recursive and authoritative roles",
+        "Explain caching and TTL at a high level",
+        "Diagnose a naming failure separately from an application failure"
+      ],
+      "sections": [
+        {
+          "heading": "A name is not a network address",
+          "paragraphs": [
+            "A learner types a human-readable hostname into a browser, but network delivery needs addressing information. DNS provides a distributed naming system that can supply records associated with a name, including address records. DNS does not send the HTTP request or decide how the application handles it. Separating naming, connection setup, and application response is essential when troubleshooting: an application cannot return its normal page if the client cannot obtain the information needed to reach it."
+          ]
+        },
+        {
+          "heading": "Distinguish the lookup roles",
+          "paragraphs": [
+            "A client typically asks a recursive resolver to find an answer. The resolver may already have an appropriate cached result, or it may query other DNS servers to follow the naming hierarchy. Authoritative servers supply answers for zones they serve. These roles can be implemented in different systems and should not be reduced to the idea of one global DNS database. A simplified diagram can show the client, resolver, hierarchy, authoritative service, and the answer returning to the client."
+          ]
+        },
+        {
+          "heading": "Understand the effect of caching",
+          "paragraphs": [
+            "DNS responses can be cached according to their applicable rules and time-to-live information. Caching reduces repeated work and lookup delay, but it also affects how quickly changes are observed. When a service address changes, different clients may temporarily receive different answers because of cache state. Do not promise that editing a record moves every user at one exact instant. Plan migrations with the relevant TTLs, deployment overlap, and verification from more than one network perspective."
+          ]
+        },
+        {
+          "heading": "A successful lookup is one step",
+          "paragraphs": [
+            "Obtaining an address does not prove that the service is healthy. The address may be unreachable from the client, a firewall may reject the connection, TLS validation may fail, or the application may return an error. Conversely, a name-resolution failure should not immediately be treated as an application bug. Keep the diagnostic sequence layered: identify the name being queried, inspect the answer, check connectivity and transport, then inspect the application exchange. Changing unrelated settings makes the evidence harder to interpret."
+          ]
+        },
+        {
+          "heading": "Investigate carefully",
+          "paragraphs": [
+            "For a domain you own or an authorized exercise, inspect the configured record and query it using an appropriate read-only DNS tool. Record which resolver answered and whether the result matches the expected service. If a migration appears inconsistent, consider caching before deleting or repeatedly replacing records. Keep private internal names and network details out of public screenshots when they are sensitive. The goal is a reproducible explanation of the lookup, not a collection of commands run without a hypothesis."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A DNS query returns the expected address, but the browser receives a connection refusal. Which conclusion is justified?",
+        "solution": "The name lookup succeeded for that query. A connection refusal points to a later connectivity or service-listening issue; it does not by itself establish that DNS is broken or that the application logic ran."
+      },
+      "references": [
+        {
+          "label": "RFC 1034: domain concepts",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034"
+        },
+        {
+          "label": "RFC 1035: DNS implementation and specification",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "operating-systems-processes-and-context-switching",
+      "courseId": "operating-systems",
+      "title": "Processes and context switching",
+      "summary": "Understand what the operating system schedules and which state must be preserved.",
+      "objectives": [
+        "Distinguish a program and a process",
+        "Explain a context switch conceptually",
+        "Separate concurrency from parallel execution"
+      ],
+      "sections": [
+        {
+          "heading": "A program becomes an execution",
+          "paragraphs": [
+            "A program is code and associated data stored in a form that can be executed. A process is a running instance with execution state and operating-system-managed resources. Starting the same executable twice can create two separate processes, each with its own view of memory and its own progress through the code. This distinction explains why a source file is not itself a schedulable running activity and why two launches can behave independently even when they began from identical instructions."
+          ]
+        },
+        {
+          "heading": "The CPU needs a current context",
+          "paragraphs": [
+            "To continue an execution, the system needs information such as the instruction position, register values, and other architecture-dependent state. The operating system also maintains information about the process, its memory mappings, and its resources. The exact layout depends on the platform, so treat a simple process-control diagram as a conceptual aid rather than a universal binary structure. What matters first is that pausing and resuming work requires preserving enough state to continue correctly."
+          ]
+        },
+        {
+          "heading": "Switch between runnable work",
+          "paragraphs": [
+            "A context switch changes which execution context is running on a processor. The kernel saves relevant state for the outgoing work and restores state for the incoming work. A scheduler chooses among work that is ready to run according to its policy. Work waiting for an event such as I/O completion is not necessarily eligible to use the CPU. This is why a process can exist without currently executing an instruction and why waiting and running should be represented as different states."
+          ]
+        },
+        {
+          "heading": "Concurrency is not always parallelism",
+          "paragraphs": [
+            "Several tasks can make progress over time on one CPU through interleaving. Actual simultaneous execution requires suitable hardware resources and runnable work. From a program's perspective, the order of interleavings can still matter even on a single processor. Threads within a process share some resources while keeping their own execution state; processes usually provide a stronger isolation boundary. The comparison should account for shared state, communication needs, and overhead rather than declaring one mechanism universally faster."
+          ]
+        },
+        {
+          "heading": "Observe before concluding",
+          "paragraphs": [
+            "Use an operating-system process viewer or a read-only command to observe a program that alternates computation and waiting. CPU utilization, elapsed time, and process state answer different questions. A low CPU percentage does not necessarily mean the program is efficient; it may be blocked on a slow dependency. Likewise, a high context-switch count needs workload context before it can be called a defect. Begin with a hypothesis and compare observations with what the program is expected to do."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Explain why two processes created from the same executable can have different variable values while running.",
+        "solution": "Each process has its own execution state and virtual address-space view. They can execute different paths or receive different inputs, and ordinary private memory updates in one do not directly overwrite the other process’s private state."
+      },
+      "references": [
+        {
+          "label": "OSTEP: processes and virtualization",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        },
+        {
+          "label": "Linux man-pages: thread model",
+          "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "operating-systems-race-conditions",
+      "courseId": "operating-systems",
+      "title": "Race conditions and critical sections",
+      "summary": "Reason about shared updates by tracing operations, not by assuming source lines are atomic.",
+      "objectives": [
+        "Construct a lost-update interleaving",
+        "Identify the shared invariant",
+        "Choose a synchronization boundary"
+      ],
+      "sections": [
+        {
+          "heading": "Shared state creates an ordering question",
+          "paragraphs": [
+            "Suppose two workers update one shared counter. The intended result after two increments is an increase of two. A source expression that looks like one update may involve reading a value, computing a new value, and writing it back. Unless the language and execution model guarantee the required atomic behavior, those steps can interleave with another worker's steps. The important question is which ordering of operations is permitted and whether every permitted ordering preserves the intended result."
+          ]
+        },
+        {
+          "heading": "Trace a lost update",
+          "paragraphs": [
+            "Start with the counter at zero. Worker A reads zero, and worker B reads zero before either writes. A computes and writes one; B also computes and writes one. Two increments have occurred from the workers' perspective, but the shared value is only one. This small trace demonstrates a race affecting correctness. Timing changes may make the symptom disappear during a demonstration, but an intermittent success does not establish that the program has become safe."
+          ],
+          "code": {
+            "language": "text",
+            "source": "Initial shared count: 0\n\nWorker A reads count: 0\nWorker B reads count: 0\nWorker A computes and writes: 1\nWorker B computes and writes: 1\n\nTwo increments were attempted, but the final count is 1.\nProtect the entire read-modify-write operation."
+          }
+        },
+        {
+          "heading": "Protect the complete operation",
+          "paragraphs": [
+            "A critical section is the part of the program that accesses shared state under a synchronization rule. A mutex can make the read-modify-write sequence exclusive when all relevant access follows the same locking discipline. Protecting only the final write is insufficient if the decision was based on an earlier unprotected read. State the invariant and the set of operations that must be coordinated. A lock's existence is not enough when some callers bypass it or different callers protect the same state with unrelated locks."
+          ]
+        },
+        {
+          "heading": "Choose an appropriate mechanism",
+          "paragraphs": [
+            "An atomic operation may be suitable for a simple counter, while a lock or another coordination mechanism may be needed for a rule involving several related fields. The available guarantees depend on the language and platform. Locks can introduce contention and deadlocks, so keep ownership and acquisition order understandable. Avoid replacing a real synchronization protocol with sleeps: waiting for an arbitrary duration does not establish that another worker has completed the necessary action."
+          ]
+        },
+        {
+          "heading": "Test the model and the behavior",
+          "paragraphs": [
+            "Write down the unsafe interleaving before trying to fix it. Then explain why the chosen synchronization removes that interleaving or makes it harmless. Stress tests and race-detection tools can provide useful evidence, but they do not prove that every possible schedule was exercised. Include shutdown and error paths because a worker that exits while holding a resource can block others. The strongest explanation combines a clear state model, a synchronization contract, and targeted observations from tests."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Why is it insufficient to lock only the assignment in a read-compute-write update?",
+        "solution": "Another worker can change the shared value after the unprotected read but before the protected write. The update can still overwrite a newer result. Coordinate the full operation that depends on the shared state, or use an atomic operation with the required semantics."
+      },
+      "references": [
+        {
+          "label": "OSTEP: concurrency",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        },
+        {
+          "label": "POSIX mutex operations",
+          "url": "https://pubs.opengroup.org/onlinepubs/9799919799/functions/pthread_mutex_lock.html"
+        }
+      ],
+      "status": "draft"
+    }
+  ]
+}

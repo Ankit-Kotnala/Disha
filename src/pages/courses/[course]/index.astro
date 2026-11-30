@@ -1,0 +1,33 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { curriculumCourses, courseChapters, courseResources, courseGuides, plannedLessonCount, type CurriculumCourse } from '../../../data/library';
+import { siteUrl } from '../../../utils/paths';
+export function getStaticPaths() { return curriculumCourses.map(course => ({ params: { course: course.id }, props: { course } })); }
+const { course } = Astro.props as { course: CurriculumCourse };
+const chapters = courseChapters(course.id), resources = courseResources(course.id), guides = courseGuides(course.id);
+---
+<SiteLayout title={`${course.title} · OpenLearning`} description={course.description}>
+  <div class="shell course-overview research-course">
+    <Breadcrumbs items={[{ label: 'Courses', href: '/paths/' }, { label: course.title }]} />
+    <header class="course-intro">
+      <div class="course-intro-kicker"><span>{course.category}</span><span class="research-status">Learning library</span></div>
+      <h1>{course.title}</h1><p class="course-description">{course.description}</p>
+      <div class="course-details"><span>{course.level}</span><span>{chapters.length} starter chapters</span><span>{resources.length} references</span></div>
+      {course.id === 'python' && <div class="path-action-row"><a class="button button-lime" href={siteUrl('/paths/python-and-data-foundations/')}>Open the Python lessons</a></div>}
+    </header>
+    <div class="research-layout">
+      <nav class="research-nav" aria-label="Course sections"><strong>In this library</strong><a href="#read">Start reading</a><a href="#guides">Download study guides</a><a href="#curriculum">Learning sequence</a><a href="#references">Books & references</a></nav>
+      <div class="research-main">
+        <section id="read"><h2>Start reading</h2><p class="research-note">These original starter chapters are community drafts. The learning sequence below shows topics still planned for the course.</p>
+          {chapters.length ? <ul class="research-reading-list">{chapters.map(chapter => <li><a href={siteUrl(`/courses/${course.id}/${chapter.id}/`)} data-learning-transition={chapter.title}><strong>{chapter.title}</strong><span>{chapter.summary}</span><small>Community draft →</small></a></li>)}</ul> : <p>Original chapters are being planned. Start with the free references below.</p>}
+        </section>
+        <section id="guides"><h2>Download study guides</h2>{guides.length ? <ul class="research-reading-list">{guides.map(guide => <li><a href={siteUrl(guide.href)} download><strong>{guide.title}</strong><span>{guide.description}</span><small>PDF · {guide.pages} pages · Download ↓</small></a></li>)}</ul> : <p>A downloadable guide is planned for this subject.</p>}</section>
+        <section id="curriculum"><h2>Learning sequence</h2><p class="research-note">{plannedLessonCount(course)} planned topics. Each outline includes a practice task and an official reference; it is not a published lesson.</p>
+          {course.modules.map((module, index) => <details class="research-module" open={index === 0}><summary><span>{String(index + 1).padStart(2, '0')} · {module.title}</span><small>{module.lessons.length} topics</small></summary><ol>{module.lessons.map(lesson => <li><h3>{chapters.some(chapter => chapter.id === lesson.id) ? <a href={siteUrl(`/courses/${course.id}/${lesson.id}/`)}>{lesson.title}</a> : lesson.title}</h3><ul>{lesson.objectives.map(objective => <li>{objective}</li>)}</ul><p><strong>Practice:</strong> {lesson.practice}</p>{lesson.referenceUrls[0] && <a href={lesson.referenceUrls[0]} target="_blank" rel="noreferrer">Read the reference ↗</a>}<span class="research-planned">{chapters.some(chapter => chapter.id === lesson.id) ? 'Draft chapter available' : 'Planned'}</span></li>)}</ol></details>)}
+        </section>
+        <section id="references"><h2>Books & references</h2><p class="research-note">Free reading at the publisher or author’s site. External materials keep their own licenses.</p><ul class="research-reading-list">{resources.map(resource => <li><a href={resource.url} target="_blank" rel="noreferrer"><strong>{resource.title} ↗</strong><span>{resource.provider} · {resource.kind}</span></a><details class="resource-rights"><summary>Source & reuse terms</summary><p>{resource.rightsNote}</p>{resource.licenseUrl && <a href={resource.licenseUrl} target="_blank" rel="noreferrer">Publisher’s terms ↗</a>}</details></li>)}</ul></section>
+      </div>
+    </div>
+  </div>
+</SiteLayout>

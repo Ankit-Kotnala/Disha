@@ -21,7 +21,7 @@ import { searchEntries as results } from "../../data/search";
     <noscript><p class="library-note">Enable JavaScript to filter the library. You can still browse every entry below.</p></noscript>
     <div class="library-results">
       {results.map((result) => <article class="library-result" data-filter-card data-search={result.search} data-title={result.title}>
-        <a class="library-result-link" href={siteUrl(result.href)} data-learning-transition={!result.external && /^\/(paths|learn)\//.test(result.href) ? result.title : undefined} target={result.external ? "_blank" : undefined} rel={result.external ? "noreferrer" : undefined}>
+        <a class="library-result-link" href={siteUrl(result.href)} data-learning-transition={!result.external && /^\/(paths|learn|courses)\//.test(result.href) ? result.title : undefined} target={result.external ? "_blank" : undefined} rel={result.external ? "noreferrer" : undefined}>
           <div><p class="library-result-meta">{result.type}<span aria-hidden="true"> / </span>{result.context}</p><h2>{result.title}</h2><p class="library-result-description">{result.description}</p></div>
           <span class="library-result-arrow" aria-hidden="true">{result.external ? "↗" : "→"}</span>
           {result.external && <span class="sr-only">(opens in a new tab)</span>}
