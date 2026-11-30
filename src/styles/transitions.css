@@ -8,18 +8,25 @@
   justify-content: center;
   padding: 24px;
   color: #29475e;
-  background: rgba(235, 245, 252, .94);
+  background: linear-gradient(110deg, #f2f8fd, #deedf9);
   text-align: center;
 }
 
 .learning-loader-title { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; letter-spacing: -.025em; }
-.learning-loader-detail { margin: 9px 0 24px; color: #456579; font-size: .95rem; }
-.learning-loader-progress { display: block; width: 132px; height: 2px; overflow: hidden; background: rgba(49, 95, 128, .2); }
-.learning-loader-progress::after { display: block; width: 40%; height: 100%; background: #315f80; content: ""; animation: learning-loader-move 1s ease-in-out infinite; }
+.learning-loader-detail { margin: 9px 0 0; color: #456579; font-size: .95rem; }
+.learning-loader-progress {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 26px;
+  border: 2px solid rgba(49, 95, 128, .2);
+  border-top-color: #315f80;
+  border-radius: 50%;
+  animation: learning-loader-spin .9s linear infinite;
+}
 
-@keyframes learning-loader-move {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(350%); }
+@keyframes learning-loader-spin {
+  to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -27,36 +34,12 @@
     background: linear-gradient(135deg, #e9ebe4, #cfd8d1);
   }
 
-  ::view-transition-group(learning-surface) {
-    animation-duration: .9s;
-    animation-timing-function: cubic-bezier(.33, 0, .22, 1);
-  }
-
-  ::view-transition-old(learning-surface) {
-    animation: surface-origin-out .3s ease both;
-  }
-
-  ::view-transition-new(learning-surface) {
-    animation: surface-arrive .62s ease .08s both;
-  }
-
-  ::view-transition-group(library-search),
-  ::view-transition-group(learning-destination) {
-    animation-duration: .58s;
-    animation-timing-function: cubic-bezier(.22, .8, .25, 1);
-  }
-
   ::view-transition-old(root) {
     animation: surface-origin-out .28s ease both;
   }
 
   ::view-transition-new(root) {
-    animation: surface-arrive .48s ease .25s both;
-  }
-
-  :root[data-workspace-opening]::view-transition-new(root),
-  :root[data-workspace-opening]::view-transition-new(learning-destination) {
-    animation: surface-arrive .28s ease .9s both;
+    animation: surface-arrive .38s ease-out both;
   }
 }
 
@@ -70,7 +53,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .learning-loader-progress::after { animation: none; }
+  .learning-loader-progress { animation: none; }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

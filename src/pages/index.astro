@@ -71,7 +71,6 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       </div>
       <h1 class="visually-hidden">Search the learning library</h1>
       <form class="landing-search" action={siteUrl("/search/")} method="get" role="search">
-        <span class="landing-surface-origin" transition:name="learning-surface" aria-hidden="true"></span>
         <div class="landing-search-line">
           <label class="visually-hidden" for="landing-query">{searchPrompt}</label>
           <div class="landing-input-wrap">
@@ -232,13 +231,6 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     position: relative;
     z-index: 1;
     width: min(760px, calc(100% - 48px));
-  }
-
-  .landing-surface-origin {
-    position: absolute;
-    inset: 0;
-    border-bottom: 1px solid var(--landing-rule);
-    pointer-events: none;
   }
 
   .landing[data-account-open] .landing-search {

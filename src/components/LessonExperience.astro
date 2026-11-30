@@ -35,7 +35,7 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((item) => item.s
 
     <article class="lesson-reading" data-lesson data-lesson-slug={lesson.slug} data-lesson-path-slug={path.slug} data-answer-index={lesson.check?.answer} data-answer-feedback={lesson.check?.feedback}>
       <div class="lesson-heading-row">
-        <div><p class="eyebrow">{path.category} <span>·</span> Lesson {String(index + 1).padStart(2, "0")}</p><h1 transition:name="learning-destination">{lesson.title}</h1></div>
+        <div><p class="eyebrow">{path.category} <span>·</span> Lesson {String(index + 1).padStart(2, "0")}</p><h1>{lesson.title}</h1></div>
         <div class="lesson-heading-actions"><a class="lesson-edit-link" href={lessonEditUrl(lesson.slug)} target="_blank" rel="noreferrer">Edit lesson</a><button class="save-button" type="button" data-save-lesson={lesson.slug} aria-pressed="false">Save lesson</button></div>
       </div>
       <p class="lesson-summary">{lesson.summary}</p>

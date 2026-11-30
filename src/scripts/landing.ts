@@ -120,13 +120,6 @@ if (form && input && clear && results && list && noResults && completionTip && p
         if (!entry.external && /\/(?:paths|learn)\//.test(new URL(option.href).pathname)) {
           option.dataset.learningTransition = entry.title;
         }
-        if (!entry.external) {
-          option.addEventListener("click", (event) => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-            options.forEach((item) => { item.style.viewTransitionName = ""; });
-            option.style.viewTransitionName = "learning-destination";
-          });
-        }
         if (entry.external) {
           option.target = "_blank";
           option.rel = "noopener noreferrer";

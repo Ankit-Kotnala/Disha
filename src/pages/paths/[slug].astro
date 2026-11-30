@@ -21,7 +21,7 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((lesson) => less
     <Breadcrumbs items={[{ label: "Courses", href: "/paths/" }, { label: path.title }]} />
     <StatusBadge status={path.status} />
     <span class="eyebrow path-eyebrow">{path.eyebrow}</span>
-    <h1 transition:name="learning-destination">{path.title}</h1><p>{path.description}</p>
+    <h1>{path.title}</h1><p>{path.description}</p>
     <div class="path-detail-meta"><span>{path.level}</span><span>{path.duration}</span><span>Project: {project?.title}</span></div>
     <PathActions path={path} />
   </div></section>
