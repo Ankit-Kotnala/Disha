@@ -9,15 +9,15 @@ const categories = [...new Set(topics.map((topic) => topic.category))];
 <SiteLayout title="Topics · OpenLearning" description="Browse the technology library and explore courses, lessons, and references.">
   <section class="library-page shell" data-filter-page data-filter-match="words" data-filter-sort="relevance">
     <div class="library-heading">
-      <p class="library-kicker">The library / Explore</p>
-      <h1>Explore topics.</h1>
-      <p>Choose a subject and start wherever you like.</p>
+      <p class="library-kicker">The library <span aria-hidden="true">/</span> Topics</p>
+      <h1>Explore topics</h1>
+      <p>Find a subject, follow your curiosity, and start wherever you like.</p>
     </div>
-    <form class="library-search-line" role="search" action={siteUrl("/topics/")} method="get" transition:name="library-search">
+    <form class="library-search-line" role="search" action={siteUrl("/topics/")} method="get">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5"/><path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <label class="sr-only" for="topics-query">Search topics</label>
       <input id="topics-query" name="q" type="search" data-filter-search placeholder="Search a technology or skill" autocomplete="off" />
-      <button type="submit" aria-label="Search topics"><span aria-hidden="true">↵</span></button>
+      <button type="submit" aria-label="Search topics">Search</button>
     </form>
     <div class="library-filters">
       <label><span>Area</span><select data-filter-category aria-label="Filter by area"><option value="all">All areas</option>{categories.map((category) => <option value={category}>{category}</option>)}</select></label>

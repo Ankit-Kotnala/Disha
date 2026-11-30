@@ -12,8 +12,9 @@ const searchText = [topic.name, topic.category, topic.description].join(" ").toL
 ---
 <article class="library-result topic-result" data-filter-card data-search={searchText} data-title={topic.name} data-category={topic.category} data-status={topic.status} data-level={topic.level}>
   <a class="library-result-link" href={siteUrl(href)} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
-    <div><p class="library-result-meta">{topic.category} <span aria-hidden="true">/</span> {topic.level}</p><h2>{topic.name}</h2><p class="library-result-description">{topic.description}</p></div>
-    <div class="topic-result-end"><span>{external ? "External resource" : statusLabels[topic.status]}</span><span aria-hidden="true">{external ? "↗" : "→"}</span></div>
+    <div class="topic-result-area"><span>{topic.category}</span><span>{topic.level}</span></div>
+    <div class="topic-result-copy"><h2>{topic.name}</h2><p class="library-result-description">{topic.description}</p></div>
+    <div class="topic-result-end"><span>{external ? "External resource" : statusLabels[topic.status]}</span></div>
     {external && <span class="sr-only">(opens in a new tab)</span>}
   </a>
 </article>

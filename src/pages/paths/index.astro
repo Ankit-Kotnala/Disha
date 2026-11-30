@@ -2,21 +2,31 @@
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import PathCard from "../../components/PathCard.astro";
 import { paths } from "../../data/learning";
+import { siteUrl } from "../../utils/paths";
 const initialQuery = Astro.url.searchParams.get("q") ?? "";
 ---
 
 <SiteLayout title="Courses · OpenLearning" description="Choose a guided technology course and build a project as you learn.">
-  <section class="page-hero"><div class="shell"><p class="eyebrow">Course catalogue</p><h1>Learn one thing at a time.</h1><p>Choose a structured course, see what’s included, and work through lessons at your own pace. Availability is labeled clearly.</p></div></section>
-  <section class="section"><div class="shell" data-filter-page>
-    <div class="topic-toolbar">
-      <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-filter-search value={initialQuery} placeholder="Search courses, tools, or skills" aria-label="Search courses" /></label>
-      <select class="filter-select" data-filter-level aria-label="Filter by level"><option value="all">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
-      <select class="filter-select" data-filter-status aria-label="Filter by content status"><option value="all">All content</option><option value="complete">Starter courses</option><option value="preview">Previews</option></select>
-      <span class="result-count" data-filter-count>{paths.length} results</span>
+  <section class="library-page shell" data-filter-page>
+    <div class="library-heading">
+      <p class="library-kicker">The library <span aria-hidden="true">/</span> Courses</p>
+      <h1>Explore courses</h1>
+      <p>Follow a learning path, one lesson at a time.</p>
+    </div>
+    <form class="library-search-line" role="search" action={siteUrl("/paths/")} method="get">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5"/><path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="courses-query">Search courses</label>
+      <input id="courses-query" name="q" type="search" data-filter-search value={initialQuery} placeholder="Search courses, tools, or skills" autocomplete="off" />
+      <button type="submit" aria-label="Search courses">Search</button>
+    </form>
+    <div class="library-filters">
+      <label><span>Level</span><select data-filter-level aria-label="Filter by level"><option value="all">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+      <label><span>Availability</span><select data-filter-status aria-label="Filter by content status"><option value="all">All content</option><option value="complete">Starter courses</option><option value="preview">Previews</option></select></label>
+      <span data-filter-count role="status" aria-live="polite">{paths.length} results</span>
     </div>
     <div class="course-list path-grid">{paths.map((path) => <PathCard path={path} />)}</div>
-    <div class="empty-results" data-filter-empty hidden><h3>No paths found</h3><p>Try a broader search or clear the filters.</p><button type="button" class="button button-outline button-small" data-filter-clear>Clear filters</button></div>
-    <div class="detail-note" style="margin-top:30px"><strong>Content grows carefully.</strong> A preview has sample material; it is not presented as a complete course.</div>
-  </div></section>
+    <div class="library-empty" data-filter-empty hidden><h2>No courses found.</h2><p>Try a broader search or clear the filters.</p><button type="button" data-filter-clear>Clear filters</button></div>
+    <p class="library-note course-preview-note">Preview courses contain sample material while their full lessons are being written.</p>
+  </section>
   <script>import "../../scripts/filters.ts";</script>
 </SiteLayout>
