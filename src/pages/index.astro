@@ -11,6 +11,10 @@ const suggestionIndex = searchEntries.map(({ title, type, context, href, externa
 const introTopics = ["Python", "JavaScript", "Databases & SQL"].filter((title) =>
   searchEntries.some((entry) => entry.type === "Topic" && entry.title === title)
 );
+const promptPhrases = [
+  "Search what you want to learn",
+  ...(introTopics.length === 3 ? introTopics.map((title) => `Search ${title}`) : []),
+];
 // Do not let content containing "</script>" escape the JSON script element.
 const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 ---
@@ -20,7 +24,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#dfe2dc" />
+    <meta name="theme-color" content="#f8dfca" />
     <meta name="description" content="Search free, community-built lessons, courses, and topics." />
     <link rel="icon" href={siteUrl("/openlearning-icon-32.png?v=ol2")} type="image/png" sizes="32x32" />
     <link rel="icon" href={siteUrl("/favicon.svg?v=ol2")} type="image/svg+xml" />
@@ -85,8 +89,16 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
               spellcheck="false"
             />
             <span class="landing-prompt" aria-hidden="true" data-rotating={introTopics.length === 3 || undefined}>
-              <span class="landing-prompt-text">Search what you want to learn</span>
-              {introTopics.length === 3 && introTopics.map((title) => <span class="landing-prompt-text">Search {title}</span>)}
+              {promptPhrases.map((phrase) => {
+                const words = phrase.split(" ");
+                return (
+                  <span class="landing-prompt-text">
+                    {words.map((word, index) => (
+                      <span class="landing-prompt-word" style={`--word-index: ${index}`}>{word}{index < words.length - 1 ? "\u00a0" : ""}</span>
+                    ))}
+                  </span>
+                );
+              })}
             </span>
           </div>
           <button class="landing-search-clear" type="button" aria-label="Clear search" hidden>
@@ -128,36 +140,42 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   :global(html) {
     min-height: 100%;
-    background: #dfe2dc;
+    background: #f8dfca;
   }
 
   :global(body) {
     min-width: 0;
     min-height: 100vh;
     margin: 0;
-    color: #364750;
+    color: #50372d;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   .landing {
+    --landing-ink: #50372d;
+    --landing-muted: #684638;
+    --landing-rule: rgba(117, 75, 54, .38);
+    --landing-accent: #a5532d;
     position: relative;
     display: grid;
     min-height: 100vh;
     min-height: 100svh;
     overflow: hidden;
     place-items: center;
+    color: var(--landing-ink);
     background:
-      radial-gradient(ellipse at 30% 12%, rgba(249, 248, 240, .68), transparent 58%),
-      linear-gradient(130deg, #e8e8e1, #cbd3ce);
+      radial-gradient(ellipse at 25% 10%, rgba(255, 250, 237, .76), transparent 57%),
+      radial-gradient(ellipse at 88% 90%, rgba(211, 119, 67, .17), transparent 48%),
+      linear-gradient(130deg, #fff0df, #f8d9c0 55%, #efc19f);
   }
 
   .landing::before {
     position: absolute;
     inset: -30%;
     background:
-      radial-gradient(ellipse at 34% 38%, rgba(255, 255, 248, .3), transparent 44%),
-      radial-gradient(ellipse at 78% 72%, rgba(119, 147, 137, .12), transparent 44%);
+      radial-gradient(ellipse at 34% 38%, rgba(255, 252, 241, .32), transparent 44%),
+      radial-gradient(ellipse at 78% 72%, rgba(202, 114, 65, .1), transparent 44%);
     content: "";
     pointer-events: none;
   }
@@ -165,11 +183,13 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing::after {
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    background-image: radial-gradient(circle, rgba(131, 72, 42, .28) 1px, transparent 1.25px);
+    background-size: 22px 22px;
     content: "";
-    opacity: .045;
+    opacity: .55;
     pointer-events: none;
-    mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(ellipse 72% 60% at 50% 46%, rgba(0, 0, 0, .3), #000);
+    mask-image: radial-gradient(ellipse 72% 60% at 50% 46%, rgba(0, 0, 0, .3), #000);
   }
 
   .visually-hidden {
@@ -195,7 +215,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   .intro-label {
-    color: #5d6c69;
+    color: var(--landing-muted);
     font-size: .72rem;
     font-weight: 600;
     letter-spacing: .1em;
@@ -207,7 +227,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     align-items: center;
     justify-content: center;
     gap: clamp(16px, 3vw, 36px);
-    color: #354b4b;
+    color: var(--landing-ink);
     font-size: clamp(.85rem, 1.4vw, 1.05rem);
     white-space: nowrap;
   }
@@ -225,7 +245,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing-surface-origin {
     position: absolute;
     inset: 0;
-    border-bottom: 1px solid #8e9ba3;
+    border-bottom: 1px solid var(--landing-rule);
     pointer-events: none;
   }
 
@@ -247,7 +267,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     flex-direction: column;
     max-height: max(120px, min(300px, calc(50svh - 2rem)));
     overflow-y: auto;
-    color: #354750;
+    color: var(--landing-ink);
     overscroll-behavior: contain;
   }
 
@@ -257,7 +277,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     min-height: 46px;
     padding: 10px 12px;
     color: inherit;
-    border-bottom: 1px solid rgba(83, 102, 111, .13);
+    border-bottom: 1px solid rgba(117, 75, 54, .16);
     border-radius: 4px;
     font-size: clamp(.95rem, 1.2vw, 1.05rem);
     line-height: 1.35;
@@ -274,7 +294,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   .landing-nav a:focus-visible {
-    outline: 2px solid #607783;
+    outline: 2px solid var(--landing-accent);
     outline-offset: 4px;
   }
 
@@ -289,7 +309,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     align-items: center;
     gap: clamp(12px, 1.5vw, 22px);
     padding: 8px 0 15px;
-    border-bottom: 1px solid #8e9ba3;
+    border-bottom: 1px solid var(--landing-rule);
   }
 
   .landing-search-line::after {
@@ -298,7 +318,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     bottom: -1px;
     left: 0;
     height: 2px;
-    background: #405761;
+    background: var(--landing-accent);
     content: "";
     transform: scaleX(0);
     transform-origin: left;
@@ -325,7 +345,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     position: relative;
     display: block;
     padding: 0;
-    color: #354750;
+    color: var(--landing-ink);
     background: transparent;
     border: 0;
     border-radius: 0;
@@ -335,7 +355,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   .landing-search-input::placeholder {
-    color: #44545e;
+    color: #5c3f33;
     opacity: 1;
   }
 
@@ -356,7 +376,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     width: 44px;
     height: 44px;
     padding: 0;
-    color: #40535e;
+    color: var(--landing-ink);
     background: transparent;
     border: 0;
     cursor: pointer;
@@ -372,7 +392,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   .landing-search-submit:focus-visible,
   .landing-search-clear:focus-visible {
-    outline: 2px solid #607783;
+    outline: 2px solid var(--landing-accent);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -428,8 +448,8 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     gap: 16px;
     min-height: 46px;
     padding: 10px 12px;
-    color: #354750;
-    border-bottom: 1px solid rgba(83, 102, 111, .13);
+    color: var(--landing-ink);
+    border-bottom: 1px solid rgba(117, 75, 54, .16);
     border-radius: 4px;
     text-decoration: none;
     transition: background-color .18s ease;
@@ -447,7 +467,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   .landing-suggestions :global(.suggestion-meta) {
     flex: 0 0 auto;
-    color: #4d5d61;
+    color: var(--landing-muted);
     font-size: .78rem;
     white-space: nowrap;
   }
@@ -455,7 +475,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing-no-results {
     margin: 0;
     padding: 14px 12px;
-    color: #4d5d61;
+    color: var(--landing-muted);
     font-size: .9rem;
     line-height: 1.5;
   }
@@ -463,12 +483,12 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing-completion-tip {
     margin: 0;
     padding: 10px 12px;
-    color: #4d5d61;
+    color: var(--landing-muted);
     font-size: .76rem;
   }
 
   .landing-completion-tip [data-prediction] {
-    color: #354750;
+    color: var(--landing-ink);
     font-weight: 600;
   }
 
@@ -489,7 +509,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       display: grid;
       align-items: center;
       overflow: hidden;
-      color: #44545e;
+      color: #5c3f33;
       font: 400 clamp(1.2rem, 2.7vw, 2.45rem)/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       letter-spacing: -.025em;
       pointer-events: none;
@@ -503,6 +523,12 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       grid-area: 1 / 1;
       overflow: hidden;
       white-space: nowrap;
+    }
+
+    .landing-prompt-word {
+      display: inline-block;
+      animation: prompt-dance 6s cubic-bezier(.4, 0, .2, 1) infinite;
+      animation-delay: calc(var(--word-index) * 70ms);
     }
 
     .landing-prompt[data-rotating] .landing-prompt-text {
@@ -561,6 +587,13 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     24%, 96% { opacity: 0; transform: translateY(-6px); }
     97% { opacity: 0; transform: translateY(6px); }
     100% { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes prompt-dance {
+    0%, 18%, 100% { transform: translateY(0) rotate(0); }
+    5% { transform: translateY(-4px) rotate(-1deg); }
+    10% { transform: translateY(1px) rotate(.4deg); }
+    14% { transform: translateY(-1px) rotate(0); }
   }
 
   @keyframes intro-appear {
