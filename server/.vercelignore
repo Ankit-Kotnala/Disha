@@ -1,0 +1,7 @@
+# The CLI must never upload local runtime secrets.
+.env
+.env.*
+node_modules
+test
+scripts
+dev.mjs
