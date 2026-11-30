@@ -27,7 +27,7 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((lesson) => less
       <PathActions path={path} />
     </header>
 
-    {path.status === "preview" && <div class="course-preview-message"><strong>Course preview</strong><span>The available lesson is ready to explore. More content is being developed.</span><a href={siteUrl("/contribute/")}>Help grow this course <span aria-hidden="true">→</span></a></div>}
+    {path.status === "preview" && <div class="course-preview-message"><strong>Course preview</strong><span>{pathLessons.length === 1 ? "One lesson is" : `${pathLessons.length} lessons are`} ready to explore. More content is being developed.</span><a href={siteUrl("/contribute/")}>Help grow this course <span aria-hidden="true">→</span></a></div>}
 
     <div class="course-content-layout">
       <section class="course-lessons" aria-labelledby="course-lessons-heading">

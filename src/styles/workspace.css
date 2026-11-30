@@ -11,7 +11,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(228, 233, 226, .84);
+  background: #e4e9e2;
   border: 0;
   backdrop-filter: blur(18px);
 }
@@ -286,7 +286,8 @@ body {
 .workspace-surface .lesson-shell { padding-block: 34px 72px; color: #263f3b; }
 .lesson-shell .lesson-topline { margin-bottom: 26px; }
 .lesson-shell .lesson-workspace { grid-template-columns: 230px minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); }
-.lesson-shell .lesson-rail { background: rgba(245, 249, 244, .7); border-color: #d6e1d8; border-radius: 10px; }
+.workspace-surface .lesson-shell .lesson-rail { display: flex; flex-direction: column; max-height: calc(100svh - 110px); overflow: hidden; background: rgba(245, 249, 244, .7); border-color: #d6e1d8; border-radius: 10px; }
+.lesson-shell .lesson-rail > .lesson-rail-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .lesson-shell .lesson-rail-course, .lesson-shell .lesson-rail-progress, .lesson-shell .lesson-rail-item { border-color: #dce7de; }
 .lesson-shell .lesson-rail-progress, .lesson-shell .lesson-rail-project { color: #587065; background: transparent; }
 .lesson-shell .lesson-rail-item.is-current { background: #e8f1e9; box-shadow: inset 3px 0 #578673; }
@@ -295,6 +296,11 @@ body {
 .lesson-mobile-navigation { display: none; }
 .lesson-shell .rail-step-copy strong, .lesson-shell .lesson-rail-course strong { color: #29483f; line-height: 1.45; }
 .lesson-shell .rail-step-copy small, .lesson-shell .lesson-rail-course small, .lesson-shell .lesson-rail-project small { color: #5a7569; }
+.lesson-section-links { display: grid; gap: 1px; margin: 0; padding: 0 10px 10px 47px; list-style: none; }
+.lesson-section-links a { display: block; padding: 6px 5px; color: #4d6a5e; font-size: .8125rem; line-height: 1.4; }
+.lesson-section-links a:hover { color: #1d5145; text-decoration: underline; text-underline-offset: 3px; }
+.lesson-section-links a:focus-visible { outline: 2px solid #346b60; outline-offset: 1px; }
+.lesson-shell .lesson-section { scroll-margin-top: 100px; }
 .lesson-shell .lesson-reading { max-width: 780px; padding-top: 0; }
 .lesson-shell .lesson-heading-row h1 { color: #213d37; font-size: clamp(2rem, 3.5vw, 2.8rem); letter-spacing: -.04em; line-height: 1.15; }
 .lesson-shell .lesson-summary { max-width: 66ch; color: #4b6259; font-size: 1.0625rem; line-height: 1.7; }
@@ -305,6 +311,7 @@ body {
 .lesson-shell .objectives-card, .lesson-shell .check-card, .lesson-shell .exercise-card, .lesson-shell .lesson-community { background: #f0f5ef; border-color: #dce7dc; }
 .lesson-shell .code-card { border-radius: 8px; }
 .lesson-shell .code-card pre { font-size: .9rem; line-height: 1.8; }
+.lesson-shell .lesson-solution-text { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lesson-shell .button-dark { color: #fff; background: #315e52; border-color: #315e52; }
 .lesson-shell .button-dark:hover { background: #234c42; }
 
@@ -314,7 +321,7 @@ body {
   .course-content-layout { grid-template-columns: 1fr; gap: 40px; margin-top: 38px; }
   .course-aside { padding: 24px 0 0; border-top: 1px solid #d9e3db; border-left: 0; }
   .lesson-shell .lesson-workspace { grid-template-columns: 1fr; gap: 28px; }
-  .lesson-shell .lesson-rail { display: none; }
+  .workspace-surface .lesson-shell .lesson-rail { display: none; }
   .lesson-mobile-navigation { display: block; color: #315247; background: #f3f7f1; border: 1px solid #d6e1d8; border-radius: 8px; }
   .lesson-mobile-navigation summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 15px; cursor: pointer; font-size: .875rem; font-weight: 650; list-style: none; }
   .lesson-mobile-navigation summary::-webkit-details-marker { display: none; }
@@ -325,6 +332,8 @@ body {
   .lesson-mobile-overview { display: block; padding: 12px 15px; color: #315f50; font-size: .8125rem; font-weight: 600; }
   .lesson-mobile-navigation .lesson-rail-list { display: block; max-height: 240px; overflow-y: auto; }
   .lesson-mobile-navigation .lesson-rail-item { border-right: 0; }
+  .lesson-mobile-navigation .lesson-section-links { padding-left: 47px; }
+  .lesson-shell .lesson-section { scroll-margin-top: 80px; }
 }
 @media (max-width: 480px) {
   .workspace-surface .course-overview { width: calc(100% - 28px); }
