@@ -1,6 +1,7 @@
 import { onPageLoad } from "../utils/page-lifecycle";
 import { readSession } from "./auth-state";
 import { readSyncStatus } from "./cloud-sync";
+import { consumeEmailLink } from "./email-account";
 
 onPageLoad((signal) => {
   const dialog = document.querySelector<HTMLDialogElement>("[data-account-dialog]");
@@ -108,6 +109,13 @@ onPageLoad((signal) => {
     if (!signal.aborted) reset(true);
   };
 
+  const open = () => {
+    dialog.showModal();
+    landing?.setAttribute("data-account-open", "");
+    account?.dispatchEvent(new Event("openlearning:account-open"));
+    openAnimation();
+  };
+
   document.addEventListener("click", (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-account-link], a[data-open-account], a[data-open-learning]") : null;
@@ -116,10 +124,7 @@ onPageLoad((signal) => {
     event.preventDefault();
     event.stopPropagation();
     trigger = link;
-    dialog.showModal();
-    landing?.setAttribute("data-account-open", "");
-    account?.dispatchEvent(new Event("openlearning:account-open"));
-    openAnimation();
+    open();
   }, { capture: true, signal });
 
   dialog.querySelectorAll<HTMLButtonElement>("[data-dialog-close]").forEach((button) => {
@@ -141,5 +146,13 @@ onPageLoad((signal) => {
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) void close();
   }, { signal });
+  const openEmailLink = () => {
+    const emailLink = consumeEmailLink();
+    if (!emailLink) return;
+    account?.dispatchEvent(new CustomEvent("openlearning:email-action", { detail: emailLink }));
+    if (!dialog.open) open();
+  };
+  window.addEventListener("hashchange", openEmailLink, { signal });
+  openEmailLink();
   signal.addEventListener("abort", () => reset(false), { once: true });
 });

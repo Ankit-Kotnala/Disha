@@ -37,7 +37,7 @@ async function readJson(request) {
   }
 }
 
-export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySession, store }) {
+export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySession, store, emailAuth, googleEnabled = true }) {
   return async function handle(request) {
     const origin = request.headers.get("origin");
     if (origin && !allowedOrigins.includes(origin)) return response({ error: "Origin not allowed." }, 403, { Vary: "Origin" });
@@ -51,8 +51,17 @@ export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySe
 
     try {
       const path = new URL(request.url).pathname.replace(/\/+$/, "");
+      if (path === "/api/auth" && request.method === "GET") {
+        return response({ google: googleEnabled, email: Boolean(emailAuth) }, 200, cors);
+      }
       if (path === "/api/auth" && request.method === "POST") {
         const body = await readJson(request);
+        if (typeof body?.action === "string" && body.action.startsWith("email-")) {
+          if (!emailAuth) return response({ error: "Email sign-in is not configured." }, 503, cors);
+          const result = await emailAuth(body.action, body, request);
+          return response(result.body, result.status, cors);
+        }
+        if (!googleEnabled) return response({ error: "Google sign-in is not configured." }, 503, cors);
         if (!body || typeof body.credential !== "string" || body.credential.length > 8192) {
           return response({ error: "A Google credential is required." }, 400, cors);
         }
@@ -66,7 +75,7 @@ export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySe
       if (path === "/api/progress" && ["GET", "PUT"].includes(request.method)) {
         const header = request.headers.get("authorization") ?? "";
         const session = header.startsWith("Bearer ") ? await verifySession(header.slice(7)) : null;
-        if (!session) return response({ error: "Sign in to access your progress." }, 401, cors);
+        if (!session || (store.sessionValid && !await store.sessionValid(session))) return response({ error: "Sign in to access your progress." }, 401, cors);
         if (request.method === "GET") {
           return response(await store.getProgress(session.id), 200, cors);
         }

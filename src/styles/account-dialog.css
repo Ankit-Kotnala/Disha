@@ -15,7 +15,8 @@
   font: 400 1rem/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.account-dialog:not([open]) { display: none; }
+.account-dialog:not([open]):not(.account-dialog-embedded) { display: none; }
+.account-dialog-embedded { position: relative; inset: auto; max-height: none; overflow: visible; margin: 48px auto; }
 .account-dialog::backdrop {
   background: rgba(27, 43, 37, .26);
   opacity: 1;
@@ -58,15 +59,24 @@
 .account-dialog h2 { margin: 0; color: #203d35; font-size: clamp(1.45rem, 5vw, 1.65rem); font-weight: 680; letter-spacing: -.035em; line-height: 1.2; }
 .account-dialog-intro { max-width: 34ch; margin: 7px auto 17px; color: #60756b; font-size: 1rem; line-height: 1.5; text-align: center; }
 .account-dialog-email { min-width: 0; margin: 0; padding: 0; border: 0; }
+.account-dialog-mode { display: flex; gap: 22px; margin: 0 0 14px; border-bottom: 1px solid #dce5dc; }
+.account-dialog-mode button { margin-bottom: -1px; padding: 0 0 9px; color: #667b70; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; font-size: .875rem !important; font-weight: 650 !important; }
+.account-dialog-mode button[aria-pressed="true"] { color: #254c40; border-bottom-color: #345e56; }
+.account-dialog-mode button:disabled { cursor: not-allowed; }
+.account-dialog-email:disabled .account-dialog-forgot, .account-dialog-email:disabled .account-dialog-password-toggle { color: #8c9c93; cursor: not-allowed; }
+.account-dialog-hint { margin: 0 0 12px; color: #60766b; font-size: .875rem; line-height: 1.5; }
 .account-dialog-field + .account-dialog-field { margin-top: 9px; }
 .account-dialog-field label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .account-dialog-input { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px; color: #81958a; background: #f1f5f0; border: 1px solid #dce5dc; border-radius: 8px; }
 .account-dialog-input > svg, .account-dialog-password-toggle svg { flex: 0 0 18px; width: 18px; height: 18px; }
 .account-dialog-input input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 0; color: #526a5d; background: transparent; border: 0; font: inherit; font-size: 1rem; -webkit-text-fill-color: #526a5d; opacity: 1; }
 .account-dialog-input input::placeholder { color: #7f9186; -webkit-text-fill-color: #7f9186; opacity: 1; }
-.account-dialog-password-toggle { display: grid; flex: 0 0 26px; place-items: center; padding: 4px; color: #8c9c93; background: transparent; border: 0; }
-.account-dialog-forgot { display: block; margin: 7px 0 10px auto; padding: 0; color: #7a8f83; background: none; border: 0; font-size: .875rem !important; }
-.account-dialog-email-submit { width: 100%; min-height: 44px; padding: 0 16px; color: #e5ece6; background: #7f9488; border: 1px solid #7f9488; border-radius: 8px; font-weight: 650 !important; }
+.account-dialog-password-toggle { display: grid; flex: 0 0 26px; place-items: center; padding: 4px; color: #647c70; background: transparent; border: 0; cursor: pointer; }
+.account-dialog-forgot { display: block; margin: 7px 0 10px auto; padding: 0; color: #345e51; background: none; border: 0; cursor: pointer; font-size: .875rem !important; }
+.account-dialog-email-submit { width: 100%; min-height: 44px; padding: 0 16px; color: #fff; background: #345e51; border: 1px solid #345e51; border-radius: 8px; cursor: pointer; font-weight: 650 !important; }
+.account-dialog-email-submit:disabled, .account-dialog-email:disabled .account-dialog-email-submit { color: #e5ece6; background: #7f9488; border-color: #7f9488; cursor: not-allowed; }
+.account-dialog-email-submit:hover:enabled { background: #254c40; }
+.account-dialog-forgot[hidden] + .account-dialog-email-submit { margin-top: 10px; }
 .account-dialog-availability { margin: 8px 0 0; color: #60766b; font-size: .875rem; line-height: 1.4; }
 .account-dialog-divider { display: flex; align-items: center; gap: 12px; margin: 15px 0 12px; color: #60766b; font-size: .875rem; white-space: nowrap; }
 .account-dialog-divider::before, .account-dialog-divider::after { flex: 1; height: 1px; background: #dfe7df; content: ""; }
@@ -92,10 +102,6 @@
 .account-dialog-message:empty { display: none; }
 .account-dialog-social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .account-dialog-social button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 8px; color: #74877b; background: #f6f8f4; border: 1px solid #dce5dc; border-radius: 7px; font-size: .875rem !important; }
-.account-dialog-local { margin-top: 15px; padding-top: 12px; border-top: 1px solid #e2eae2; text-align: center; }
-.account-dialog-local-note { margin: 4px 0 0; color: #60766b; font-size: .875rem; line-height: 1.5; }
-.account-dialog-guest { display: inline-block; padding: 0; color: #315e51; background: none; border: 0; cursor: pointer; font-size: .9rem !important; font-weight: 650 !important; }
-.account-dialog-guest:hover { text-decoration: underline; text-underline-offset: 4px; }
 .account-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .account-dialog-button {
   display: inline-flex;

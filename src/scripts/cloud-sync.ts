@@ -21,7 +21,8 @@ function apiOrigin(): string | null {
   }
 }
 
-export const accountConfigured = Boolean(apiOrigin() && /^[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(googleClientId) && !googleClientId.startsWith("your-"));
+export const accountConfigured = Boolean(apiOrigin());
+export const googleConfigured = Boolean(accountConfigured && /^[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(googleClientId) && !googleClientId.startsWith("your-"));
 let status: SyncStatus = readSession() ? "checking" : "signed-out";
 let timer: number | undefined;
 let saving = false;
@@ -35,7 +36,7 @@ export function readSyncStatus(): SyncStatus {
   return status;
 }
 
-class RequestError extends Error {
+export class RequestError extends Error {
   constructor(public status: number) { super("Account request failed"); }
 }
 
@@ -81,10 +82,10 @@ function applyRemote(id: string, remote: CloudProgress): boolean {
   return writeAccountProgress(id, remote.progress ?? freshProgress(), { version: remote.version, dirty: false });
 }
 
-export async function signInWithGoogle(credential: string): Promise<void> {
+async function establishSession(sessionRequest: Promise<AccountSession>): Promise<void> {
   setStatus("checking");
   try {
-    const session = await request<AccountSession>("/api/auth", { method: "POST", body: { credential } });
+    const session = await sessionRequest;
     if (!session?.token || !session.user?.id) throw new Error("Invalid account response");
     const remote = await request<CloudProgress>("/api/progress", { token: session.token });
     const keptLocal = applyRemote(session.user.id, remote);
@@ -99,6 +100,30 @@ export async function signInWithGoogle(credential: string): Promise<void> {
     if (!readSession()) setStatus("signed-out");
     throw error;
   }
+}
+
+export async function accountCapabilities(): Promise<{ google: boolean; email: boolean }> {
+  return request("/api/auth");
+}
+
+export function signInWithGoogle(credential: string): Promise<void> {
+  return establishSession(request<AccountSession>("/api/auth", { method: "POST", body: { credential } }));
+}
+
+export function signInWithEmail(email: string, password: string): Promise<void> {
+  return establishSession(request<AccountSession>("/api/auth", { method: "POST", body: { action: "email-login", email, password } }));
+}
+
+export async function requestEmailLink(action: "email-register" | "email-reset-request", email: string): Promise<void> {
+  await request("/api/auth", { method: "POST", body: { action, email } });
+}
+
+export function completeEmailRegistration(token: string, password: string): Promise<void> {
+  return establishSession(request<AccountSession>("/api/auth", { method: "POST", body: { action: "email-complete", token, password } }));
+}
+
+export async function resetEmailPassword(token: string, password: string): Promise<void> {
+  await request("/api/auth", { method: "POST", body: { action: "email-reset", token, password } });
 }
 
 export async function refreshCloudProgress(): Promise<void> {
