@@ -20,7 +20,8 @@ export function setupPromptMotion(root: HTMLElement, input: HTMLInputElement, si
     { transform: "translateY(-1px) scaleY(1.01)", offset: .72 },
     { transform: "translateY(0) scaleY(1)", offset: 1 },
   ];
-  const interval = 55, pressDuration = 300, turnPause = 120, fadeDuration = 180;
+  const interval = 85, pressDuration = 450, turnPause = 180, fadeDuration = 270;
+  const postWavePause = 900, minimumDisplayTime = 6600;
   let current = 0, running = false, composing = false;
   let timer: number | undefined;
   let animations: Animation[] = [];
@@ -72,7 +73,7 @@ export function setupPromptMotion(root: HTMLElement, input: HTMLInputElement, si
         animations = [text.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fadeDuration, easing: "ease-in" })];
         timer = window.setTimeout(() => { animations = []; cycle(); }, fadeDuration);
       }, fadeDuration);
-    }, Math.max(endOfReturn + 600, 4400));
+    }, Math.max(endOfReturn + postWavePause, minimumDisplayTime));
   };
   const refresh = () => {
     if (!allowed()) { if (running) stop(); return; }
