@@ -22,7 +22,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#58a1f6" />
+    <meta name="theme-color" content="#e5f1fa" />
     <meta name="description" content="Search free, community-built lessons, courses, and topics." />
     <link rel="icon" href={siteUrl("/openlearning-icon-32.png?v=ol2")} type="image/png" sizes="32x32" />
     <link rel="icon" href={siteUrl("/favicon.svg?v=ol2")} type="image/svg+xml" />
@@ -135,23 +135,23 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   :global(html) {
     min-height: 100%;
-    background: #58a1f6;
+    background: #e5f1fa;
   }
 
   :global(body) {
     min-width: 0;
     min-height: 100vh;
     margin: 0;
-    color: #030e19;
+    color: #29475e;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   .landing {
-    --landing-ink: #030e19;
-    --landing-muted: #030e19;
-    --landing-rule: rgba(3, 14, 25, .48);
-    --landing-accent: #030e19;
+    --landing-ink: #29475e;
+    --landing-muted: #38566c;
+    --landing-rule: rgba(58, 92, 116, .38);
+    --landing-accent: #315f80;
     position: relative;
     display: grid;
     min-height: 100vh;
@@ -159,7 +159,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     overflow: hidden;
     place-items: center;
     color: var(--landing-ink);
-    background: linear-gradient(90deg, #9fccfa, #0974f1);
+    background: linear-gradient(90deg, #f2f8fd, #e5f1fa 55%, #d7eafa);
   }
 
   .landing::before {
@@ -175,7 +175,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing::after {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(circle, rgba(3, 30, 62, .24) 1px, transparent 1.25px);
+    background-image: radial-gradient(circle, rgba(62, 102, 135, .2) 1px, transparent 1.25px);
     background-size: 22px 22px;
     content: "";
     opacity: .55;
@@ -269,7 +269,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     min-height: 46px;
     padding: 10px 12px;
     color: inherit;
-    border-bottom: 1px solid rgba(3, 14, 25, .2);
+    border-bottom: 1px solid rgba(58, 92, 116, .16);
     border-radius: 4px;
     font-size: clamp(.95rem, 1.2vw, 1.05rem);
     line-height: 1.35;
@@ -441,7 +441,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     min-height: 46px;
     padding: 10px 12px;
     color: var(--landing-ink);
-    border-bottom: 1px solid rgba(3, 14, 25, .2);
+    border-bottom: 1px solid rgba(58, 92, 116, .16);
     border-radius: 4px;
     text-decoration: none;
     transition: background-color .18s ease;
