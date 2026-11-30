@@ -4,30 +4,30 @@
   }
 
   ::view-transition-group(learning-surface) {
-    animation-duration: .62s;
-    animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+    animation-duration: .9s;
+    animation-timing-function: cubic-bezier(.33, 0, .22, 1);
   }
 
   ::view-transition-old(learning-surface) {
-    animation: surface-origin-out .24s ease both;
+    animation: surface-origin-out .3s ease both;
   }
 
   ::view-transition-new(learning-surface) {
-    animation: surface-arrive .42s ease .05s both;
+    animation: surface-arrive .62s ease .08s both;
   }
 
   ::view-transition-group(library-search),
   ::view-transition-group(learning-destination) {
-    animation-duration: .42s;
+    animation-duration: .58s;
     animation-timing-function: cubic-bezier(.22, .8, .25, 1);
   }
 
   ::view-transition-old(root) {
-    animation: surface-origin-out .2s ease both;
+    animation: surface-origin-out .28s ease both;
   }
 
   ::view-transition-new(root) {
-    animation: surface-arrive .34s ease .2s both;
+    animation: surface-arrive .48s ease .25s both;
   }
 }
 

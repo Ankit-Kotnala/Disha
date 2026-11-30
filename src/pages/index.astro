@@ -230,6 +230,10 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     pointer-events: none;
   }
 
+  .landing[data-account-open][data-account-returning] .landing-search {
+    visibility: visible;
+  }
+
   .landing-nav {
     position: absolute;
     top: calc(100% + 8px);

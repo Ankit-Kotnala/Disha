@@ -50,8 +50,9 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     if (signedOut) signedOut.hidden = Boolean(session);
     if (signedIn) signedIn.hidden = !session;
     if (name) name.textContent = session?.user.name || session?.user.email || "your Google account";
-    if (title) title.textContent = session ? "Your account." : "Keep your place.";
+    if (title) title.textContent = session ? "Your account" : "Sign in to OpenLearning";
     if (unavailable) unavailable.hidden = accountConfigured;
+    if (button) button.hidden = !accountConfigured;
     if (importWrap) importWrap.hidden = !session || !hasGuestProgress();
     if (reauth) reauth.hidden = !session || readSyncStatus() !== "expired";
   };
@@ -95,7 +96,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
       });
       let renderedWidth = 0;
       const renderButton = () => {
-        const width = Math.min(280, button.clientWidth);
+        const width = Math.min(400, button.clientWidth);
         if (!width || width === renderedWidth || signal.aborted || !window.google?.accounts.id) return;
         renderedWidth = width;
         button.replaceChildren();
