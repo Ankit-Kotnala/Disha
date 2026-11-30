@@ -20,22 +20,37 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((item) => item.s
   </div>
   <div class="lesson-workspace">
     <aside class="lesson-rail" aria-label="Course lessons">
-      <a class="lesson-rail-course" href={siteUrl(`/paths/${path.slug}/`)}><span class="rail-back" aria-hidden="true">&#123;&#125;</span><span><small>COURSE</small><strong>{path.title}</strong></span></a>
-      <div class="lesson-rail-progress"><span>{pathLessons.length} {pathLessons.length === 1 ? "lesson" : "lessons"}</span><span>{path.duration}</span></div>
+      <a class="lesson-rail-course" href={siteUrl(`/paths/${path.slug}/`)}><span class="rail-back" aria-hidden="true">←</span><span><small>COURSE</small><strong>{path.title}</strong></span></a>
+      <div class="lesson-rail-progress"><span>{path.duration}</span></div>
       <ol class="lesson-rail-list">
         {pathLessons.map((item, itemIndex) => <li class:list={["lesson-rail-item", { "is-current": item.slug === lesson.slug }]}>
           <a href={siteUrl(`/learn/${item.slug}/`)} aria-current={item.slug === lesson.slug ? "step" : undefined}>
           <span class="rail-step-number" data-lesson-status={item.slug} data-step={String(itemIndex + 1).padStart(2, "0")}>{String(itemIndex + 1).padStart(2, "0")}</span>
             <span class="rail-step-copy"><strong>{item.title}</strong><small>{item.duration}</small></span>
           </a>
+          {item.slug === lesson.slug && <ul class="lesson-section-links" aria-label="Sections in this lesson">{lesson.sections.map((section, sectionIndex) => <li><a href={`#lesson-section-${sectionIndex + 1}`}>{section.heading}</a></li>)}</ul>}
         </li>)}
       </ol>
       <a class="lesson-rail-project" href={siteUrl(`/projects/${path.projectSlug}/`)}><small>{path.status === "preview" ? "PROJECT PREVIEW" : "AFTER THE COURSE"}</small><strong>{path.status === "preview" ? "Explore the idea" : "Build the project"}</strong></a>
     </aside>
 
+    <details class="lesson-mobile-navigation">
+      <summary><span>Course contents</span><span>Lesson {index + 1} of {pathLessons.length}</span></summary>
+      <a class="lesson-mobile-overview" href={siteUrl(`/paths/${path.slug}/`)}>← Course overview</a>
+      <ol class="lesson-rail-list">
+        {pathLessons.map((item, itemIndex) => <li class:list={["lesson-rail-item", { "is-current": item.slug === lesson.slug }]}>
+          <a href={siteUrl(`/learn/${item.slug}/`)} aria-current={item.slug === lesson.slug ? "step" : undefined}>
+            <span class="rail-step-number" data-lesson-status={item.slug} data-step={String(itemIndex + 1).padStart(2, "0")}>{String(itemIndex + 1).padStart(2, "0")}</span>
+            <span class="rail-step-copy"><strong>{item.title}</strong><small>{item.duration}</small></span>
+          </a>
+          {item.slug === lesson.slug && <ul class="lesson-section-links" aria-label="Sections in this lesson">{lesson.sections.map((section, sectionIndex) => <li><a href={`#lesson-section-${sectionIndex + 1}`}>{section.heading}</a></li>)}</ul>}
+        </li>)}
+      </ol>
+    </details>
+
     <article class="lesson-reading" data-lesson data-lesson-slug={lesson.slug} data-lesson-path-slug={path.slug} data-answer-index={lesson.check?.answer} data-answer-feedback={lesson.check?.feedback}>
       <div class="lesson-heading-row">
-        <div><p class="eyebrow">{path.category} <span>·</span> Lesson {String(index + 1).padStart(2, "0")}</p><h1 transition:name="learning-destination">{lesson.title}</h1></div>
+        <div><p class="eyebrow">{path.category} <span>·</span> Lesson {String(index + 1).padStart(2, "0")}</p><h1>{lesson.title}</h1></div>
         <div class="lesson-heading-actions"><a class="lesson-edit-link" href={lessonEditUrl(lesson.slug)} target="_blank" rel="noreferrer">Edit lesson</a><button class="save-button" type="button" data-save-lesson={lesson.slug} aria-pressed="false">Save lesson</button></div>
       </div>
       <p class="lesson-summary">{lesson.summary}</p>
@@ -45,7 +60,7 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((item) => item.s
       {lesson.prerequisite && <p class="detail-note lesson-prerequisite"><strong>Helpful background:</strong> {lesson.prerequisite}</p>}
 
       <div class="lesson-body">
-        {lesson.sections.map((section) => <section class="lesson-section"><h2>{section.heading}</h2>{(Array.isArray(section.body) ? section.body : [section.body]).map((paragraph) => <p>{paragraph}</p>)}{section.code && <CodeExample example={section.code} />}</section>)}
+        {lesson.sections.map((section, sectionIndex) => <section id={`lesson-section-${sectionIndex + 1}`} class="lesson-section"><h2>{section.heading}</h2>{(Array.isArray(section.body) ? section.body : [section.body]).map((paragraph) => <p>{paragraph}</p>)}{section.code && <CodeExample example={section.code} />}</section>)}
         {lesson.code && <CodeExample example={lesson.code} />}
         {lesson.check && <section class="check-card" aria-labelledby="quick-check-heading">
           <div class="check-title">Knowledge check</div>
@@ -60,7 +75,7 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((item) => item.s
           <div class="hint-actions">{lesson.exercise.hints.map((hint, hintIndex) => <button type="button" class="hint-button" data-show-hint={hintIndex} data-hint-text={hint}>Show hint {hintIndex + 1}</button>)}</div>
           <div class="hint-response" data-hint-result role="status" hidden></div>
           <button type="button" class="solution-toggle" data-toggle-solution>Reveal an example answer</button>
-          <div class="hint-response" data-solution hidden><strong>One possible answer:</strong> {lesson.exercise.solution}</div>
+          <div class="hint-response" data-solution hidden><strong>One possible answer</strong><p class="lesson-solution-text">{lesson.exercise.solution}</p></div>
         </section>}
         {lesson.sources && lesson.sources.length > 0 && <div class="source-list"><strong>Continue reading</strong>{lesson.sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>)}{lesson.lastReviewed && <span>Reviewed {lesson.lastReviewed}</span>}</div>}
         <section class="lesson-community" aria-labelledby="lesson-community-heading">

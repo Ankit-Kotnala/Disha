@@ -1,7 +1,23 @@
 import { addProgressItem, readProgress, setLastLesson, toggleSavedLesson } from "./progress";
 import { onPageLoad } from "../utils/page-lifecycle";
 
-onPageLoad(() => {
+onPageLoad((signal) => {
+const rail = document.querySelector<HTMLElement>(".lesson-rail");
+const mobileNavigation = document.querySelector<HTMLDetailsElement>(".lesson-mobile-navigation");
+const revealCurrentLesson = (container: HTMLElement | null | undefined) => {
+  const list = container?.querySelector<HTMLElement>(".lesson-rail-list");
+  const current = list?.querySelector<HTMLElement>(".lesson-rail-item.is-current");
+  if (!list || !current) return;
+  requestAnimationFrame(() => {
+    if (!list.isConnected || list.clientHeight === 0) return;
+    const distance = current.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom + 24;
+    if (distance > 0) list.scrollTop += distance;
+  });
+};
+revealCurrentLesson(rail);
+mobileNavigation?.addEventListener("toggle", () => {
+  if (mobileNavigation.open) revealCurrentLesson(mobileNavigation);
+}, { signal });
 document.querySelectorAll<HTMLElement>("[data-lesson]").forEach((lesson) => {
   const slug = lesson.dataset.lessonSlug ?? "";
   const pathSlug = lesson.dataset.lessonPathSlug ?? "";

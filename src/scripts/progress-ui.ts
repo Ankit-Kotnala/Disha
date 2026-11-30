@@ -29,7 +29,7 @@ function renderProgress(): void {
       const done = lessons.length > 0 && completed === lessons.length;
       const previewComplete = done && container.dataset.pathStatus === "preview";
       action.href = siteUrl(previewComplete ? `/learn/${lessons[0]}/` : done ? `/projects/${container.dataset.projectSlug}/` : `/learn/${next ?? lessons[0]}/`);
-      action.textContent = previewComplete ? "Review preview lesson" : done ? "Go to project" : started ? "Continue learning" : container.dataset.pathStatus === "preview" ? "Try the preview lesson" : "Start this course";
+      action.textContent = previewComplete ? "Review lessons" : done ? "Go to project" : started ? "Continue learning" : container.dataset.pathStatus === "preview" ? "Start learning" : "Start this course";
       action.dataset.pathComplete = String(done);
     }
     if (progressView) {

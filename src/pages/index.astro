@@ -11,6 +11,8 @@ const suggestionIndex = searchEntries.map(({ title, type, context, href, externa
 const introTopics = ["Python", "JavaScript", "Databases & SQL"].filter((title) =>
   searchEntries.some((entry) => entry.type === "Topic" && entry.title === title)
 );
+const searchPrompt = "Search what you want to learn";
+const searchPrompts = [searchPrompt, ...introTopics.map((title) => `Search ${title}`)];
 // Do not let content containing "</script>" escape the JSON script element.
 const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 ---
@@ -20,7 +22,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#dfe2dc" />
+    <meta name="theme-color" content="#e5f1fa" />
     <meta name="description" content="Search free, community-built lessons, courses, and topics." />
     <link rel="icon" href={siteUrl("/openlearning-icon-32.png?v=ol2")} type="image/png" sizes="32x32" />
     <link rel="icon" href={siteUrl("/favicon.svg?v=ol2")} type="image/svg+xml" />
@@ -69,24 +71,28 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       </div>
       <h1 class="visually-hidden">Search the learning library</h1>
       <form class="landing-search" action={siteUrl("/search/")} method="get" role="search">
-        <span class="landing-surface-origin" transition:name="learning-surface" aria-hidden="true"></span>
         <div class="landing-search-line">
-          <label class="visually-hidden" for="landing-query">Search what you want to learn</label>
+          <label class="visually-hidden" for="landing-query">{searchPrompt}</label>
           <div class="landing-input-wrap">
             <input
               id="landing-query"
               class="landing-search-input"
               type="search"
               name="q"
-              placeholder="Search what you want to learn"
+              placeholder={searchPrompt}
               enterkeyhint="search"
               autocapitalize="off"
               autocomplete="off"
               spellcheck="false"
             />
-            <span class="landing-prompt" aria-hidden="true" data-rotating={introTopics.length === 3 || undefined}>
-              <span class="landing-prompt-text">Search what you want to learn</span>
-              {introTopics.length === 3 && introTopics.map((title) => <span class="landing-prompt-text">Search {title}</span>)}
+            <span class="landing-prompt" aria-hidden="true" data-prompts={JSON.stringify(searchPrompts)}>
+              <span class="landing-prompt-text">
+                {Array.from(searchPrompt).map((character) => character === " "
+                  ? "\u00a0"
+                  : <span class="landing-prompt-key">{character}</span>
+                )}
+              </span>
+              <span class="landing-prompt-text" hidden></span>
             </span>
           </div>
           <button class="landing-search-clear" type="button" aria-label="Clear search" hidden>
@@ -128,36 +134,39 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   :global(html) {
     min-height: 100%;
-    background: #dfe2dc;
+    background: #e5f1fa;
   }
 
   :global(body) {
     min-width: 0;
     min-height: 100vh;
     margin: 0;
-    color: #364750;
+    color: #29475e;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   .landing {
+    --landing-ink: #29475e;
+    --landing-muted: #38566c;
+    --landing-rule: rgba(58, 92, 116, .38);
+    --landing-accent: #315f80;
     position: relative;
     display: grid;
     min-height: 100vh;
     min-height: 100svh;
     overflow: hidden;
     place-items: center;
-    background:
-      radial-gradient(ellipse at 30% 12%, rgba(249, 248, 240, .68), transparent 58%),
-      linear-gradient(130deg, #e8e8e1, #cbd3ce);
+    color: var(--landing-ink);
+    background: linear-gradient(90deg, #f2f8fd, #e5f1fa 55%, #d7eafa);
   }
 
   .landing::before {
     position: absolute;
     inset: -30%;
     background:
-      radial-gradient(ellipse at 34% 38%, rgba(255, 255, 248, .3), transparent 44%),
-      radial-gradient(ellipse at 78% 72%, rgba(119, 147, 137, .12), transparent 44%);
+      radial-gradient(ellipse at 34% 38%, rgba(255, 255, 255, .05), transparent 44%),
+      radial-gradient(ellipse at 78% 72%, rgba(255, 255, 255, .04), transparent 44%);
     content: "";
     pointer-events: none;
   }
@@ -165,11 +174,13 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing::after {
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    background-image: radial-gradient(circle, rgba(62, 102, 135, .2) 1px, transparent 1.25px);
+    background-size: 22px 22px;
     content: "";
-    opacity: .045;
+    opacity: .55;
     pointer-events: none;
-    mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(ellipse 72% 60% at 50% 46%, rgba(0, 0, 0, .3), #000);
+    mask-image: radial-gradient(ellipse 72% 60% at 50% 46%, rgba(0, 0, 0, .3), #000);
   }
 
   .visually-hidden {
@@ -195,7 +206,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   .intro-label {
-    color: #5d6c69;
+    color: var(--landing-muted);
     font-size: .72rem;
     font-weight: 600;
     letter-spacing: .1em;
@@ -207,7 +218,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     align-items: center;
     justify-content: center;
     gap: clamp(16px, 3vw, 36px);
-    color: #354b4b;
+    color: var(--landing-ink);
     font-size: clamp(.85rem, 1.4vw, 1.05rem);
     white-space: nowrap;
   }
@@ -220,13 +231,6 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     position: relative;
     z-index: 1;
     width: min(760px, calc(100% - 48px));
-  }
-
-  .landing-surface-origin {
-    position: absolute;
-    inset: 0;
-    border-bottom: 1px solid #8e9ba3;
-    pointer-events: none;
   }
 
   .landing[data-account-open] .landing-search {
@@ -247,7 +251,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     flex-direction: column;
     max-height: max(120px, min(300px, calc(50svh - 2rem)));
     overflow-y: auto;
-    color: #354750;
+    color: var(--landing-ink);
     overscroll-behavior: contain;
   }
 
@@ -257,7 +261,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     min-height: 46px;
     padding: 10px 12px;
     color: inherit;
-    border-bottom: 1px solid rgba(83, 102, 111, .13);
+    border-bottom: 1px solid rgba(58, 92, 116, .16);
     border-radius: 4px;
     font-size: clamp(.95rem, 1.2vw, 1.05rem);
     line-height: 1.35;
@@ -274,7 +278,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   .landing-nav a:focus-visible {
-    outline: 2px solid #607783;
+    outline: 2px solid var(--landing-accent);
     outline-offset: 4px;
   }
 
@@ -289,7 +293,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     align-items: center;
     gap: clamp(12px, 1.5vw, 22px);
     padding: 8px 0 15px;
-    border-bottom: 1px solid #8e9ba3;
+    border-bottom: 1px solid var(--landing-rule);
   }
 
   .landing-search-line::after {
@@ -298,7 +302,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     bottom: -1px;
     left: 0;
     height: 2px;
-    background: #405761;
+    background: var(--landing-accent);
     content: "";
     transform: scaleX(0);
     transform-origin: left;
@@ -325,7 +329,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     position: relative;
     display: block;
     padding: 0;
-    color: #354750;
+    color: var(--landing-ink);
     background: transparent;
     border: 0;
     border-radius: 0;
@@ -335,7 +339,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   }
 
   .landing-search-input::placeholder {
-    color: #44545e;
+    color: var(--landing-ink);
     opacity: 1;
   }
 
@@ -356,7 +360,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     width: 44px;
     height: 44px;
     padding: 0;
-    color: #40535e;
+    color: var(--landing-ink);
     background: transparent;
     border: 0;
     cursor: pointer;
@@ -372,7 +376,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   .landing-search-submit:focus-visible,
   .landing-search-clear:focus-visible {
-    outline: 2px solid #607783;
+    outline: 2px solid var(--landing-accent);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -428,8 +432,8 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     gap: 16px;
     min-height: 46px;
     padding: 10px 12px;
-    color: #354750;
-    border-bottom: 1px solid rgba(83, 102, 111, .13);
+    color: var(--landing-ink);
+    border-bottom: 1px solid rgba(58, 92, 116, .16);
     border-radius: 4px;
     text-decoration: none;
     transition: background-color .18s ease;
@@ -447,7 +451,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 
   .landing-suggestions :global(.suggestion-meta) {
     flex: 0 0 auto;
-    color: #4d5d61;
+    color: var(--landing-muted);
     font-size: .78rem;
     white-space: nowrap;
   }
@@ -455,7 +459,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing-no-results {
     margin: 0;
     padding: 14px 12px;
-    color: #4d5d61;
+    color: var(--landing-muted);
     font-size: .9rem;
     line-height: 1.5;
   }
@@ -463,12 +467,12 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   .landing-completion-tip {
     margin: 0;
     padding: 10px 12px;
-    color: #4d5d61;
+    color: var(--landing-muted);
     font-size: .76rem;
   }
 
   .landing-completion-tip [data-prediction] {
-    color: #354750;
+    color: var(--landing-ink);
     font-weight: 600;
   }
 
@@ -489,7 +493,7 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       display: grid;
       align-items: center;
       overflow: hidden;
-      color: #44545e;
+      color: var(--landing-ink);
       font: 400 clamp(1.2rem, 2.7vw, 2.45rem)/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       letter-spacing: -.025em;
       pointer-events: none;
@@ -505,13 +509,14 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       white-space: nowrap;
     }
 
-    .landing-prompt[data-rotating] .landing-prompt-text {
-      animation: prompt-cycle 24s linear infinite;
+    .landing-prompt-text[hidden] {
+      display: none;
     }
 
-    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(2) { animation-delay: -18s; }
-    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(3) { animation-delay: -12s; }
-    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(4) { animation-delay: -6s; }
+    .landing-prompt-text :global(.landing-prompt-key) {
+      display: inline-block;
+      transform-origin: center top;
+    }
 
     .landing::before {
       animation: ambient-drift 24s ease-in-out infinite alternate;
@@ -554,13 +559,6 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
   @keyframes ambient-drift {
     from { transform: translate3d(-2%, -1%, 0) scale(1); }
     to { transform: translate3d(2%, 2%, 0) scale(1.06); }
-  }
-
-  @keyframes prompt-cycle {
-    0%, 20% { opacity: 1; transform: translateY(0); }
-    24%, 96% { opacity: 0; transform: translateY(-6px); }
-    97% { opacity: 0; transform: translateY(6px); }
-    100% { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes intro-appear {

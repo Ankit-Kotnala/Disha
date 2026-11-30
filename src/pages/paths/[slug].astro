@@ -5,7 +5,7 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import PathActions from "../../components/PathActions.astro";
 import PathLessonList from "../../components/PathLessonList.astro";
-import { getProject, lessons, paths, statusLabels, type LearningPath } from "../../data/learning";
+import { getProject, lessons, paths, type LearningPath } from "../../data/learning";
 
 export function getStaticPaths() {
   return paths.map((path) => ({ params: { slug: path.slug }, props: { path } }));
@@ -17,30 +17,30 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((lesson) => less
 ---
 
 <SiteLayout title={`${path.title} · OpenLearning`} description={path.description}>
-  <section class="path-detail-hero"><div class="shell">
+  <div class="shell course-overview">
     <Breadcrumbs items={[{ label: "Courses", href: "/paths/" }, { label: path.title }]} />
-    <StatusBadge status={path.status} />
-    <span class="eyebrow path-eyebrow">{path.eyebrow}</span>
-    <h1 transition:name="learning-destination">{path.title}</h1><p>{path.description}</p>
-    <div class="path-detail-meta"><span>{path.level}</span><span>{path.duration}</span><span>Project: {project?.title}</span></div>
-    <PathActions path={path} />
-  </div></section>
-  <section class="section"><div class="shell content-layout">
-    <div class="content-main">
-      {path.status === "preview" && <p class="detail-note"><strong>This is a preview.</strong> The first lesson is ready to try. The complete sequence and project are still being written, so this page does not claim to be a full course.</p>}
-      <h2 class="section-subhead">Your learning sequence</h2>
+    <header class="course-intro">
+      <div class="course-intro-kicker"><span>{path.category}</span><StatusBadge status={path.status} /></div>
+      <h1>{path.title}</h1>
+      <p class="course-description">{path.description}</p>
+      <div class="course-details"><span>{path.level}</span><span>{path.duration}</span></div>
+      <PathActions path={path} />
+    </header>
+
+    {path.status === "preview" && <div class="course-preview-message"><strong>Course preview</strong><span>{pathLessons.length === 1 ? "One lesson is" : `${pathLessons.length} lessons are`} ready to explore. More content is being developed.</span><a href={siteUrl("/contribute/")}>Help grow this course <span aria-hidden="true">→</span></a></div>}
+
+    <div class="course-content-layout">
+      <section class="course-lessons" aria-labelledby="course-lessons-heading">
+        <div class="course-section-heading"><div><p class="course-section-kicker">YOUR LEARNING</p><h2 id="course-lessons-heading">Lessons</h2></div><span>{pathLessons.length} {pathLessons.length === 1 ? "lesson" : "lessons"}</span></div>
       <PathLessonList lessons={pathLessons} path={path} />
-      <h2 class="section-subhead">What you’ll be able to do</h2>
-      <ul class="outcome-list">{path.outcomes.map((outcome) => <li><span class="check-mark" aria-hidden="true">✓</span>{outcome}</li>)}</ul>
-      <h2 class="section-subhead">Project at the end</h2>
-      {project && <div class="project-preview"><span class="eyebrow">{project.level} <span>·</span> {project.time}</span><h3>{project.title}</h3><p>{project.description}</p><div class="skill-list">{project.skills.map((skill) => <span>{skill}</span>)}</div><div style="margin-top:17px"><a href={siteUrl(`/projects/${project.slug}/`)} class="text-link">Open project brief</a></div></div>}
+        <section class="course-outcomes"><h2>{path.status === "preview" ? "What this course aims to cover" : "What you’ll learn"}</h2><ul>{path.outcomes.map((outcome) => <li><span aria-hidden="true">✓</span>{outcome}</li>)}</ul></section>
+        {project && <section class="course-project"><p class="course-section-kicker">{path.status === "preview" ? "PROJECT IDEA" : "PUT IT INTO PRACTICE"}</p><h2>{project.title}</h2><p>{project.description}</p><a href={siteUrl(`/projects/${project.slug}/`)}>Explore project <span aria-hidden="true">→</span></a></section>}
+      </section>
+      <aside class="course-aside" aria-label="About this course">
+        <section><h2>Before you start</h2><p>{path.prerequisite}</p></section>
+        <section><h2>Topics covered</h2><ul>{path.skills.map((skill) => <li>{skill}</li>)}</ul></section>
+        <section><h2>Learn together</h2><p>Found something unclear? Help improve this course for everyone.</p><a href={siteUrl("/contribute/")}>Contribute <span aria-hidden="true">→</span></a></section>
+      </aside>
     </div>
-    <aside class="content-sidebar">
-      <div class="panel"><h3>Skills in this path</h3><div class="skill-list">{path.skills.map((skill) => <span>{skill}</span>)}</div></div>
-      <div class="panel"><h3>What you need first</h3><p>{path.prerequisite}</p></div>
-      <div class="panel"><h3>Built to be free</h3><p>Start without an account. Lessons, activities, and project briefs are open. Your progress is stored locally in this browser.</p><a href={siteUrl("/about/")} class="text-link">See the free promise</a></div>
-      <div class="panel"><h3>Help grow this course</h3><p>Share an explanation, add an example, or suggest a topic the community could cover.</p><a href={siteUrl("/contribute/")} class="text-link">Contribute</a></div>
-      <p class="status-explainer-note">Status: {statusLabels[path.status]}</p>
-    </aside>
-  </div></section>
+  </div>
 </SiteLayout>

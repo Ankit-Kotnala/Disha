@@ -1,5 +1,6 @@
 import { scoreSearch } from "../utils/search-match";
 import { onPageLoad } from "../utils/page-lifecycle";
+import { setupPromptMotion } from "./prompt-motion";
 
 type Suggestion = {
   title: string;
@@ -14,6 +15,7 @@ onPageLoad((signal) => {
 const form = document.querySelector<HTMLFormElement>(".landing-search");
 const landing = document.querySelector<HTMLElement>(".landing");
 const input = form?.querySelector<HTMLInputElement>("#landing-query");
+const prompt = form?.querySelector<HTMLElement>(".landing-prompt");
 const clear = form?.querySelector<HTMLButtonElement>(".landing-search-clear");
 const results = form?.querySelector<HTMLElement>(".landing-results");
 const list = form?.querySelector<HTMLUListElement>("#landing-suggestions");
@@ -22,6 +24,7 @@ const completionTip = form?.querySelector<HTMLElement>(".landing-completion-tip"
 const predictionLabel = form?.querySelector<HTMLElement>("[data-prediction]");
 const statusMessage = form?.querySelector<HTMLElement>("[data-search-status]");
 const data = document.querySelector<HTMLScriptElement>("#landing-search-data");
+const refreshPrompt = input && prompt ? setupPromptMotion(prompt, input, signal) : () => {};
 
 if (form && input && clear && results && list && noResults && completionTip && predictionLabel && statusMessage && data?.textContent) {
   // If enhancement fails, the original search form still works.
@@ -74,6 +77,7 @@ if (form && input && clear && results && list && noResults && completionTip && p
     };
 
     const update = () => {
+      refreshPrompt();
       lastValue = input.value;
       updateNavigation();
       const query = input.value.trim().toLocaleLowerCase();
@@ -112,12 +116,9 @@ if (form && input && clear && results && list && noResults && completionTip && p
         option.tabIndex = -1;
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
-        if (!entry.external) {
-          option.addEventListener("click", (event) => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-            options.forEach((item) => { item.style.viewTransitionName = ""; });
-            option.style.viewTransitionName = "learning-destination";
-          });
+        option.dataset.searchTitle = entry.title;
+        if (!entry.external && /\/(?:paths|learn)\//.test(new URL(option.href).pathname)) {
+          option.dataset.learningTransition = entry.title;
         }
         if (entry.external) {
           option.target = "_blank";
@@ -156,6 +157,7 @@ if (form && input && clear && results && list && noResults && completionTip && p
       if (document.activeElement === input) {
         update();
       } else {
+        refreshPrompt();
         lastValue = input.value;
         updateNavigation();
         clear.hidden = input.value.length === 0;
@@ -222,6 +224,18 @@ if (form && input && clear && results && list && noResults && completionTip && p
       } else if (event.key === "Enter" && !results.hidden && active >= 0) {
         event.preventDefault();
         options[active]?.click();
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      if (composing) return;
+      const query = input.value.trim().toLocaleLowerCase();
+      const exact = options.find((option) =>
+        option.dataset.learningTransition && option.dataset.searchTitle?.toLocaleLowerCase() === query
+      );
+      if (exact) {
+        event.preventDefault();
+        exact.click();
       }
     });
 
