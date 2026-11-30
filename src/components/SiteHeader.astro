@@ -13,7 +13,7 @@ const isActive = (href: string) => pathname.startsWith(siteUrl(href));
 
 <header class="site-header">
   <div class="header-inner shell">
-    <a href={siteUrl("/")} class="brand" aria-label="OpenLearning home"><img class="brand-logo" src={siteUrl("/favicon.svg?v=openlearning")} width="30" height="30" alt="" />OpenLearning</a>
+    <a href={siteUrl("/")} class="brand" aria-label="OpenLearning home"><img class="brand-logo" src={siteUrl("/favicon.svg?v=ol2")} width="30" height="30" alt="" />OpenLearning</a>
     <nav class="main-nav desktop-nav" aria-label="Main navigation">
       {navItems.map((item) => <a href={siteUrl(item.href)} class:list={["nav-link", { active: isActive(item.href) }]} aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</a>)}
     </nav>

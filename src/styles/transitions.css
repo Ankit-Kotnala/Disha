@@ -29,6 +29,11 @@
   ::view-transition-new(root) {
     animation: surface-arrive .48s ease .25s both;
   }
+
+  :root[data-workspace-opening]::view-transition-new(root),
+  :root[data-workspace-opening]::view-transition-new(learning-destination) {
+    animation: surface-arrive .28s ease .9s both;
+  }
 }
 
 @keyframes surface-origin-out {
