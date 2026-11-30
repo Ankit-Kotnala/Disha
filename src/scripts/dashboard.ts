@@ -7,7 +7,8 @@ import { bindSyncControls } from "./sync-ui";
 
 type DashboardModel = {
   paths: { slug: string; title: string; lessonSlugs: string[]; projectSlug: string; status: string }[];
-  lessons: { slug: string; title: string; duration: string; pathSlug: string }[];
+  lessons: { slug: string; title: string; duration: string; pathSlug: string; href?: string }[];
+  libraries: { id: string; title: string; chapters: { id: string; title: string; href: string }[]; questions: string[] }[];
   projects: { slug: string; title: string }[];
 };
 
@@ -66,6 +67,9 @@ if (modelElement && root) {
         const lesson = byLesson.get(slug);
         return lesson ? model.paths.find((path) => path.slug === lesson.pathSlug) : undefined;
       }).find(Boolean);
+    const latestChapter = [...progress.completedLessons].reverse().find(id => id.startsWith('chapter-'));
+    const currentLibrary = model.libraries.find(course => course.chapters.some(chapter => chapter.id === latestChapter))
+      ?? model.libraries.find(course => course.questions.some(id=>progress.completedChallenges.includes(id)));
 
     const title = root.querySelector<HTMLElement>("[data-current-title]");
     const description = root.querySelector<HTMLElement>("[data-current-description]");
@@ -95,6 +99,19 @@ if (modelElement && root) {
       if (track) track.setAttribute("aria-valuenow", String(percent));
       if (percentText) percentText.textContent = `${percent}%`;
       if (countText) countText.textContent = `${completedCount} of ${currentPath.lessonSlugs.length} lessons`;
+    } else if (currentLibrary) {
+      const read = currentLibrary.chapters.filter(chapter=>progress.completedLessons.includes(chapter.id)).length;
+      const next = currentLibrary.chapters.find(chapter=>!progress.completedLessons.includes(chapter.id));
+      const percentage = Math.round(read / Math.max(1,currentLibrary.chapters.length) * 100);
+      if (title) title.textContent = currentLibrary.title;
+      if (label) label.textContent = 'YOUR SUBJECT LIBRARY';
+      if (description) description.textContent = next ? `Continue with “${next.title}”.` : 'You’ve read the available chapters. Put the concepts into practice.';
+      if (link) { link.href = siteUrl(next?.href ?? `/practice/?course=${currentLibrary.id}`); link.textContent = next ? 'Continue reading' : 'Practise questions'; }
+      if (progressBox) progressBox.hidden = false;
+      if (fill) fill.style.width = percentage + '%';
+      if (track) track.setAttribute('aria-valuenow',String(percentage));
+      if (percentText) percentText.textContent = percentage + '%';
+      if (countText) countText.textContent = read + ' of ' + currentLibrary.chapters.length + ' draft chapters read';
     } else {
       if (title) title.textContent = "Choose your first course.";
       if (label) label.textContent = "READY WHEN YOU ARE";
@@ -115,7 +132,7 @@ if (modelElement && root) {
       const saved = progress.savedLessons.map((slug) => byLesson.get(slug)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson));
       if (saved.length) {
         savedList.replaceChildren();
-        saved.forEach((lesson) => appendLink(savedList, `/learn/${lesson.slug}/`, lesson.title, lesson.duration));
+        saved.forEach((lesson) => appendLink(savedList, lesson.href ?? `/learn/${lesson.slug}/`, lesson.title, lesson.duration));
       } else showEmpty(savedList, "Nothing saved yet.", "Bookmark a lesson and it will be waiting here.", "/paths/", "Browse courses");
     }
 
@@ -124,7 +141,7 @@ if (modelElement && root) {
       const completed = [...progress.completedLessons].reverse().map((slug) => byLesson.get(slug)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson));
       if (completed.length) {
         completedList.replaceChildren();
-        completed.slice(0, 5).forEach((lesson) => appendLink(completedList, `/learn/${lesson.slug}/`, lesson.title, "Completed"));
+        completed.slice(0, 5).forEach((lesson) => appendLink(completedList, lesson.href ?? `/learn/${lesson.slug}/`, lesson.title, "Completed"));
       } else showEmpty(completedList, "Your first checkpoint is waiting.", "Mark a lesson complete to see it here.", "/paths/", "Choose a course");
     }
 

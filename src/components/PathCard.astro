@@ -8,7 +8,7 @@ const { path, compact = false } = Astro.props;
 const searchText = `${path.title} ${path.category} ${path.level} ${path.skills.join(" ")} ${path.description}`.toLowerCase();
 ---
 
-<article class:list={["path-card", `accent-${path.accent}`, { "path-card-compact": compact }]} data-filter-card data-search={searchText} data-level={path.level} data-status={path.status}>
+<article class:list={["path-card", `accent-${path.accent}`, { "path-card-compact": compact }]} data-filter-card data-title={path.title} data-category={path.category} data-search={searchText} data-level={path.level} data-status={path.status}>
   <div class="course-index" aria-hidden="true">&#123; &#125;</div>
   <div class="course-main">
     <div class="course-label"><span>{path.category}</span><span aria-hidden="true">/</span><span>{path.level}</span></div>

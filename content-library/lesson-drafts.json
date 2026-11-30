@@ -935,6 +935,1465 @@
         }
       ],
       "status": "draft"
+    },
+    {
+      "id": "c-array-bounds-and-lifetimes",
+      "courseId": "c",
+      "title": "Array bounds and object lifetimes",
+      "summary": "Follow valid memory accesses rather than guessing from addresses.",
+      "objectives": [
+        "Identify valid array indexes",
+        "Explain why length must travel with a pointer",
+        "Distinguish an object from a pointer to it"
+      ],
+      "sections": [
+        {
+          "heading": "An array has a fixed extent",
+          "paragraphs": [
+            "A C array is a sequence of elements with one element type. If an array contains four integers, the valid element indexes are zero through three. An index expression does not automatically check this boundary for you. Begin each access by asking where the index came from and which bound proves that it is valid. A program appearing to work with a fifth element is not evidence of correctness; an invalid access can have undefined behavior."
+          ]
+        },
+        {
+          "heading": "Carry the count across a boundary",
+          "paragraphs": [
+            "When an array expression is used in many ordinary expressions, it becomes a pointer to its first element. That pointer alone does not describe the number of accessible elements. A function that processes a buffer therefore often needs a separate element count and a clear contract connecting that count to the supplied object. Do not use sizeof on a pointer parameter and expect the original array length. Review the caller and the callee together when checking this contract."
+          ]
+        },
+        {
+          "heading": "Trace a small loop",
+          "paragraphs": [
+            "Suppose samples contains three readings: 4, 7, and 2. A loop beginning at zero and continuing while the index is less than three visits exactly those readings. The sum becomes four, eleven, and thirteen. Changing the condition to less than or equal to three permits an extra iteration. Write the index and the element selected on paper before running an unfamiliar loop. Boundary traces expose mistakes that a single happy-path output can conceal."
+          ],
+          "code": {
+            "language": "c",
+            "source": "#include <stddef.h>\n#include <stdio.h>\n\nint main(void) {\n    int samples[] = {4, 7, 2};\n    int total = 0;\n    for (size_t i = 0; i < 3; ++i) {\n        total += samples[i];\n    }\n    printf(\"%d\\n\", total);  /* 13 */\n    return 0;\n}"
+          }
+        },
+        {
+          "heading": "A pointer does not extend lifetime",
+          "paragraphs": [
+            "An automatic local object normally stops existing when its enclosing block ends. Returning a pointer to such an object does not keep it alive. Similarly, after dynamically allocated storage has been freed, keeping a copied pointer does not make dereferencing it valid. Ownership, lifetime, and accessible extent are related questions, but they are not interchangeable. Document which component owns a buffer and how long a borrowed pointer may be used."
+          ]
+        },
+        {
+          "heading": "Make failures visible during development",
+          "paragraphs": [
+            "Test empty inputs, a single element, and the largest valid count permitted by your interface. Enable compiler warnings and use suitable runtime checking tools during development, while remembering that a clean run does not prove all inputs safe. Prefer the simplest contract that meets the task. If a function never needs to change the input elements, communicate that intention with a pointer to const-qualified elements and still validate the relevant count at the boundary."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A three-element array is processed by a loop with i <= 3. List the indexes visited and correct the loop condition.",
+        "solution": "The indexes are 0, 1, 2, and 3. Index 3 is outside this array. Use i < 3, with a count that accurately describes the supplied array."
+      },
+      "references": [
+        {
+          "label": "WG14 C committee draft",
+          "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "js-values-and-async-boundaries",
+      "courseId": "javascript-typescript",
+      "title": "Values and asynchronous boundaries",
+      "summary": "Separate JavaScript runtime behavior from TypeScript checking.",
+      "objectives": [
+        "Trace an object reference",
+        "Handle a rejected promise",
+        "Describe what a type annotation cannot validate"
+      ],
+      "sections": [
+        {
+          "heading": "Start with the runtime value",
+          "paragraphs": [
+            "JavaScript values exist when the program runs. TypeScript adds a checking layer that can describe expected shapes before execution, but its ordinary type annotations are removed from the generated JavaScript. This difference matters whenever data arrives from a form, a file, or an API. A declaration that a response is a particular type is not itself a runtime check. Inspect or validate external data where it enters your application before relying on its fields."
+          ]
+        },
+        {
+          "heading": "Assignment is not an object copy",
+          "paragraphs": [
+            "Consider two variables referring to the same settings object. Assigning one variable to the other copies the reference value rather than cloning the object. Updating a property through either reference can therefore be visible through the other. When isolation is needed, choose a copy strategy that matches the structure and the intended ownership. A shallow spread creates a new outer object but still shares nested objects. Trace nested references explicitly before assuming a copy is independent."
+          ]
+        },
+        {
+          "heading": "A promise represents a future result",
+          "paragraphs": [
+            "An asynchronous operation can complete later with a value or fail with a reason. A promise provides a way to attach behavior to those outcomes. Awaiting a promise pauses the containing async function until it settles; it does not freeze every other task in the environment. The rest of your program may continue while the result is pending. Keep the user interface honest about loading, success, and failure rather than treating every request as immediately successful."
+          ]
+        },
+        {
+          "heading": "Keep an error boundary near the operation",
+          "paragraphs": [
+            "If an awaited promise rejects, control behaves like an exception at that await expression. Catch an error when you can add context, recover, or show a useful message. Do not silently replace every failure with an empty result, because a network failure and a genuinely empty collection mean different things. A finally block is useful for clearing a loading state. Also consider whether a delayed response still belongs to the currently selected item before updating the screen."
+          ],
+          "code": {
+            "language": "javascript",
+            "source": "async function loadItems() {\n  const response = await fetch(\"/items\");\n  if (!response.ok) throw new Error(\"Request failed\");\n  const items = await response.json();\n  if (!Array.isArray(items)) throw new Error(\"Expected an array\");\n  return items;\n}\n// The caller handles loading, success, and failure states."
+          }
+        },
+        {
+          "heading": "Test time as well as values",
+          "paragraphs": [
+            "Use examples with a fast success, a slow success, and a rejection. Then change the selected record before the first request returns and observe whether an old response overwrites newer state. This exercise reveals that an asynchronous boundary is also a coordination boundary. A type checker can reject many shape mistakes, but it does not decide the correct ordering policy for your product. Make that policy explicit and test it through the behavior a learner or customer sees."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A page treats a failed request as an empty list. What information is lost, and what states should it distinguish?",
+        "solution": "It loses the distinction between a successful empty result and a failure to load. Represent loading, successful data (including an empty list), and an error separately; decide how retries and stale responses are handled."
+      },
+      "references": [
+        {
+          "label": "MDN: using promises",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+        },
+        {
+          "label": "TypeScript everyday types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "react-state-and-rendering",
+      "courseId": "react",
+      "title": "State belongs to a render",
+      "summary": "Predict interface changes by tracing the state used by each render.",
+      "objectives": [
+        "Distinguish rendering from an event",
+        "Use an updater for dependent state changes",
+        "Keep derived values out of duplicated state"
+      ],
+      "sections": [
+        {
+          "heading": "Describe the screen from data",
+          "paragraphs": [
+            "A React component describes an interface using its current inputs and state. Treat a render as a calculation of the screen for those values, rather than a place to start unrelated work. For example, a reading counter can display the stored count and provide a button that requests a change. The rendered label and the event handler are produced together. Thinking in these concrete snapshots makes delayed callbacks easier to reason about than imagining the component as one continuously changing object."
+          ]
+        },
+        {
+          "heading": "An event uses the values it captured",
+          "paragraphs": [
+            "If an event handler was created when count was two, the count variable inside that handler remains the value from that render. Requesting a state update does not rewrite that variable in the already executing function. Calling an update with count plus one twice can therefore request the same next value twice. When a new value depends on the previously queued value, an updater function expresses that relationship clearly and avoids relying on a stale captured count."
+          ]
+        },
+        {
+          "heading": "Trace one interaction completely",
+          "paragraphs": [
+            "Imagine a button that adds two completed pages. Start with count equal to two. The handler queues an increment updater and then another increment updater. Each updater receives the result of the preceding queued update, so the next count becomes four. React can then render the new label. The useful question is which value each expression receives, not how many source-code lines ran. Write that small trace before making claims about render counts, which are not a reliable application contract."
+          ],
+          "code": {
+            "language": "jsx",
+            "source": "setCount(value => value + 1);\nsetCount(value => value + 1);\n// Each updater receives the result of the preceding queued update."
+          }
+        },
+        {
+          "heading": "Store only the independent facts",
+          "paragraphs": [
+            "If the interface shows a list and the number of visible items, the count can often be calculated from that list during rendering. Storing both independently creates another rule that every update must preserve. Likewise, do not directly mutate an object stored in state and expect the operation to communicate a new value correctly. Build the next value according to the update API. Keeping state small reduces the number of combinations that tests and readers must understand."
+          ]
+        },
+        {
+          "heading": "Check user-visible transitions",
+          "paragraphs": [
+            "Test the initial label, a single click, and several quick clicks. If asynchronous work is involved, test the selected item changing before the result returns. Use the framework documentation matching your project for effects and data-loading patterns, because those APIs and recommendations evolve. The stable foundation is the same: rendering describes a state, events request changes, and the interface must remain meaningful while work is pending or fails."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Starting from count = 2, why might two calls to setCount(count + 1) produce 3 rather than 4?",
+        "solution": "Both calls can use the same captured count of 2 and request 3. Use two updater calls, setCount(value => value + 1), when each increment should depend on the previously queued value."
+      },
+      "references": [
+        {
+          "label": "React: state as a snapshot",
+          "url": "https://react.dev/learn/state-as-a-snapshot"
+        },
+        {
+          "label": "React: queueing state updates",
+          "url": "https://react.dev/learn/queueing-a-series-of-state-updates"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "nodejs-event-loop-and-io",
+      "courseId": "nodejs",
+      "title": "The event loop and useful work",
+      "summary": "Reason about responsiveness instead of assuming async means parallel.",
+      "objectives": [
+        "Distinguish waiting for I/O from CPU work",
+        "Identify a blocking callback",
+        "Plan bounded request work"
+      ],
+      "sections": [
+        {
+          "heading": "Separate execution from waiting",
+          "paragraphs": [
+            "A server spends time doing different kinds of work. It may calculate a result in JavaScript, wait for data from a socket, or ask another subsystem to perform an operation. Node.js coordinates asynchronous work through an event loop and additional mechanisms whose details depend on the API. An asynchronous interface does not mean that all work happens in parallel, and it does not make expensive JavaScript computation disappear. First identify which part of an operation is actually consuming time."
+          ]
+        },
+        {
+          "heading": "A long callback affects other requests",
+          "paragraphs": [
+            "Suppose one request enters a JavaScript loop that takes several seconds before returning. Other callbacks that need that same event-loop thread cannot run during that continuous computation. A server can therefore respond poorly even when most of its dependencies expose asynchronous APIs. Bound parsing sizes, avoid unnecessary repeated work, and measure slow paths. Moving CPU work to an appropriate worker or another service can be useful, but introduces coordination and resource limits that also need design."
+          ]
+        },
+        {
+          "heading": "Trace a request lifecycle",
+          "paragraphs": [
+            "Consider reading a small configuration file and then sending a response. With a nonblocking API, the request handler can register work and return control while the operation is pending. Later, its continuation can process the result. That continuation must still handle failure and avoid doing unbounded work. The request may also have been cancelled by the client. A useful trace records when work is requested, when execution returns, when data becomes available, and when the response is completed."
+          ]
+        },
+        {
+          "heading": "Timers are scheduling tools",
+          "paragraphs": [
+            "A timer delay is not a reservation for an exact instant of execution. The callback must still be eligible to run and the environment must have an opportunity to execute it. Avoid tests that assert a fragile ordering among unrelated mechanisms or rely on one exact millisecond boundary. Use timeouts to bound waiting, and design the surrounding behavior so a late callback does not update an expired request or a closed resource."
+          ]
+        },
+        {
+          "heading": "Observe before changing architecture",
+          "paragraphs": [
+            "Measure event-loop delay, request latency, dependency time, and resource usage before assuming the bottleneck. If a slow database dominates, adding workers for JavaScript computation may not help. If a huge synchronous transformation dominates, another network cache may not address the problem either. Build a small load scenario with several concurrent requests and one deliberately slow operation. Explain which work can make progress during the wait, then compare that explanation with the measured behavior."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A function is declared async but spends two seconds in a tight loop before its first await. Does the declaration make that loop nonblocking?",
+        "solution": "No. The loop still runs synchronously on its executing thread. Reduce or partition the work, or move appropriate CPU-intensive work to a bounded worker-based design."
+      },
+      "references": [
+        {
+          "label": "Node.js: event loop",
+          "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick"
+        },
+        {
+          "label": "Node.js: do not block the event loop",
+          "url": "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "rust-ownership-and-borrowing",
+      "courseId": "rust",
+      "title": "Ownership and borrowing",
+      "summary": "Use compiler feedback to explain who owns a value and who may access it.",
+      "objectives": [
+        "Trace a move",
+        "Distinguish an owned value from a borrow",
+        "Explain why a reference needs a valid lifetime"
+      ],
+      "sections": [
+        {
+          "heading": "Ask who owns the value",
+          "paragraphs": [
+            "Ownership provides a way to reason about the responsibility for a value and its resources. Start with one owned string and follow what happens when it is passed to a function. A function parameter can receive ownership, which changes what the caller may subsequently use. Some types support copying, so do not turn one observed assignment into a rule that every value behaves identically. Read the type and the compiler diagnostic before deciding whether a move or a copy occurred."
+          ]
+        },
+        {
+          "heading": "Borrow for temporary access",
+          "paragraphs": [
+            "A reference lets another part of a program access a value without transferring ownership. Use a shared borrow when inspection is enough, and request mutable access only when the operation needs to change the value. The language checks rules governing access and validity. Those rules are easier to understand through a small function contract than through a slogan about pointers. Ask whether the function needs to keep the value, only inspect it, or modify it for the caller."
+          ]
+        },
+        {
+          "heading": "Trace a useful function boundary",
+          "paragraphs": [
+            "Imagine a function that measures a title. It can take a string slice and return a length, leaving the caller free to keep using its owned title. A different function that stores the title in a long-lived collection may need ownership instead. These are distinct API choices. They communicate responsibility and can affect copying or allocation. Choose the form that matches the operation, then check that each call site has the required access."
+          ],
+          "code": {
+            "language": "rust",
+            "source": "fn title_length(title: &str) -> usize {\n    title.len()\n}\n\nfn main() {\n    let title = String::from(\"Rivers\");\n    println!(\"{}\", title_length(&title));\n    println!(\"{}\", title);\n}\n// len() counts bytes in this UTF-8 string."
+          }
+        },
+        {
+          "heading": "References cannot outlive their data",
+          "paragraphs": [
+            "A reference must remain valid for the period in which it is used. Returning a reference to a temporary local allocation would leave the caller pointing at data that no longer exists, so the compiler rejects such designs. Lifetime annotations describe relationships needed by a contract; they do not create extra storage or make an object live forever. Often the clearer fix is to return an owned value or borrow from an input whose lifetime is appropriate."
+          ]
+        },
+        {
+          "heading": "Learn from a minimal compiler example",
+          "paragraphs": [
+            "When a borrow error appears, reduce the example to the value, the borrow, and the conflicting use. Identify the last place each borrow is needed rather than inserting copies automatically. A clone can be correct when independent ownership is actually desired, but it should be a design choice. Test the public behavior after the code compiles: memory-safety checks do not establish that a parser accepts the right language or that a service returns the intended business result."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A function only needs to inspect a title. What should you consider before taking ownership of the caller’s String?",
+        "solution": "Consider accepting a shared string slice, such as &str, so the caller retains ownership. Take ownership when the function needs to retain or independently own the value."
+      },
+      "references": [
+        {
+          "label": "The Rust Book: ownership",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        },
+        {
+          "label": "The Rust Book: references and borrowing",
+          "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "go-goroutines-and-channels",
+      "courseId": "go",
+      "title": "Goroutines and channel coordination",
+      "summary": "Give concurrent work a clear owner, communication path, and stopping rule.",
+      "objectives": [
+        "Explain a goroutine",
+        "Use a channel to transfer a result",
+        "Identify a goroutine that cannot finish"
+      ],
+      "sections": [
+        {
+          "heading": "Concurrent does not mean simultaneous",
+          "paragraphs": [
+            "A goroutine is a concurrently executing function managed by the Go runtime. Starting one lets the program coordinate overlapping activities, but does not guarantee that every activity executes simultaneously on separate processors. Begin with the reason for concurrency: waiting for independent I/O, keeping a component responsive, or dividing suitable work. A program with more concurrent activities also has more possible orderings, which must be understood and tested rather than assumed harmless."
+          ]
+        },
+        {
+          "heading": "Communicate a result explicitly",
+          "paragraphs": [
+            "A channel provides a typed communication mechanism between goroutines. The timing of a send or receive depends in part on whether the channel is buffered and whether another participant is ready. For a first example, use an unbuffered channel to transfer one computed result. Trace which goroutine sends, which receives, and what allows each operation to complete. Then change the example deliberately and explain how the coordination changes."
+          ],
+          "code": {
+            "language": "go",
+            "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    result := make(chan int)\n    go func() { result <- 6 * 7 }()\n    fmt.Println(<-result) // 42\n}"
+          }
+        },
+        {
+          "heading": "Count work as well as results",
+          "paragraphs": [
+            "Suppose a caller starts three workers and intends to collect three results. If one worker exits early without sending or signalling failure, a caller expecting exactly three receives may wait indefinitely. Returning only the happy-path value is therefore an incomplete protocol. Represent failure and cancellation, and decide which component knows when no more values can arrive. Channel closure is a signal about future sends, so responsibility for closing should be part of the design."
+          ]
+        },
+        {
+          "heading": "Bound lifetime and resource use",
+          "paragraphs": [
+            "A goroutine that waits forever can retain resources even if it appears inexpensive. Starting a new goroutine for every item in an unbounded input can also exhaust useful capacity. Bound the amount of concurrent work and give each activity an exit path. Context cancellation is commonly used in APIs for propagating cancellation and deadlines, but code must actually observe it. Trace shutdown and failure paths with the same care as successful results."
+          ]
+        },
+        {
+          "heading": "Test the protocol through behavior",
+          "paragraphs": [
+            "Try an empty workload, one result, a worker failure, and a caller that stops waiting early. Ask which goroutines remain after each case. Avoid adding arbitrary sleeps as proof that work completed; use explicit synchronization or completion signals. When shared memory is involved, use the language’s concurrency tools and development checks appropriately. Channels do not automatically make unrelated accesses to a shared map or slice race-free.",
+            "For example, make one of three controlled workers return an error and verify that the collector terminates with that error while the other workers receive a documented shutdown signal."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A caller expects three results but one worker can fail before sending. What needs to change?",
+        "solution": "Define a protocol that accounts for both success and failure and has a clear completion/cancellation rule. Do not leave the caller waiting for a value that no participant can send."
+      },
+      "references": [
+        {
+          "label": "Effective Go: concurrency",
+          "url": "https://go.dev/doc/effective_go#concurrency"
+        },
+        {
+          "label": "Go context package",
+          "url": "https://pkg.go.dev/context"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "architecture-memory-hierarchy",
+      "courseId": "computer-architecture",
+      "title": "Why memory access patterns matter",
+      "summary": "Relate a program’s access pattern to the storage levels that serve it.",
+      "objectives": [
+        "Distinguish latency from throughput",
+        "Explain locality with a trace",
+        "Avoid universal performance claims"
+      ],
+      "sections": [
+        {
+          "heading": "A processor does not see one uniform cost",
+          "paragraphs": [
+            "A source-level read looks simple, but different accesses can be served by different parts of a memory hierarchy. Registers, caches, main memory, and persistent storage have different roles and costs. A real system also includes translation, sharing, prefetching, and other mechanisms. Use a simplified hierarchy as a reasoning aid rather than assuming a fixed cost for every machine. Begin an investigation by asking which data is being accessed and how often it is reused."
+          ]
+        },
+        {
+          "heading": "Trace locality with a small example",
+          "paragraphs": [
+            "Consider reading every element of a large numeric array in increasing index order. Neighboring elements are often placed near one another, so the access pattern can benefit from data already fetched together and from predictable progression. Now compare following a chain of pointers whose targets are scattered across a large address range. The two programs may perform a similar number of logical reads while presenting very different access patterns to the machine.",
+            "For an eight by eight row-major matrix, walking the first row visits eight adjacent elements; walking the first column repeatedly skips across rows. Predict the different locality before timing either traversal."
+          ]
+        },
+        {
+          "heading": "Separate time per access from total rate",
+          "paragraphs": [
+            "Latency describes how long an individual operation takes to complete, while throughput describes the rate at which work is completed. Several operations may overlap, so multiplying one latency by an operation count can be misleading. Conversely, a dependency chain can prevent overlap even when a component has substantial throughput. When comparing implementations, identify which dependencies force one step to wait for another and which operations might proceed independently."
+          ]
+        },
+        {
+          "heading": "Measure the program you actually run",
+          "paragraphs": [
+            "Compiler optimization, input size, data layout, and the hardware all affect results. A tiny benchmark that fits in cache may answer a different question from a production workload with much larger data. Record the environment and use representative inputs. Change one relevant factor at a time, repeat the measurement, and inspect the variation. Treat an unexplained large speedup as a reason to investigate the benchmark rather than immediately announcing a general rule."
+          ]
+        },
+        {
+          "heading": "Use the model to make a decision",
+          "paragraphs": [
+            "For a reading-log application, the useful improvement may be reducing redundant work or choosing a simpler representation before attempting specialized low-level tuning. A hierarchy model helps explain why layout and reuse matter, but should lead to a testable hypothesis. State the expected effect, measure it, and compare it with the complexity introduced. Keep a straightforward baseline so an optimization can be removed if future workloads no longer benefit."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Two loops perform the same number of reads. Why can they still take different amounts of time?",
+        "solution": "Their layouts, dependencies, access order, cache behavior, translation behavior, and opportunities for overlap can differ. Compare representative measurements and inspect the access patterns rather than counting reads alone."
+      },
+      "references": [
+        {
+          "label": "Intel architecture manuals",
+          "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html"
+        },
+        {
+          "label": "Linux kernel memory allocation guide",
+          "url": "https://docs.kernel.org/core-api/memory-allocation.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "compilers-tokens-to-meaning",
+      "courseId": "compilers",
+      "title": "From characters to a useful representation",
+      "summary": "Follow a tiny expression through tokens, a syntax tree, and semantic checks.",
+      "objectives": [
+        "Distinguish lexing from parsing",
+        "Read a simple syntax tree",
+        "Explain why valid syntax can still be invalid meaning"
+      ],
+      "sections": [
+        {
+          "heading": "Begin with the language you intend to accept",
+          "paragraphs": [
+            "A compiler or interpreter needs a definition of its input language. Start with a deliberately small expression language containing integer literals, addition, multiplication, and parentheses. Write several accepted examples and several rejected examples before implementing anything. These examples expose decisions about precedence, associativity, whitespace, and errors. A small, explicit language gives you a reliable place to learn the pipeline without mixing in every feature of a production programming language."
+          ]
+        },
+        {
+          "heading": "Turn characters into tokens",
+          "paragraphs": [
+            "A lexer groups characters into meaningful units such as a number, an identifier, or an operator. For the text 2 + 3 * 4, a useful token stream contains a number, a plus operator, another number, a multiplication operator, and the last number. Tokenization should also track locations well enough to explain a later failure. Recognizing a sequence of digits is different from deciding how that number participates in an expression."
+          ]
+        },
+        {
+          "heading": "Build a tree that preserves structure",
+          "paragraphs": [
+            "A parser organizes tokens according to grammar rules. If multiplication has higher precedence than addition, the syntax tree for this example places the multiplication beneath the addition: the right operand of plus is the result of multiplying three and four. Parentheses can request a different grouping. A tree makes this relationship explicit and lets later stages work with structure rather than repeatedly interpreting the original characters."
+          ],
+          "code": {
+            "language": "text",
+            "source": "Add\n├── Number(2)\n└── Multiply\n    ├── Number(3)\n    └── Number(4)"
+          }
+        },
+        {
+          "heading": "Check meaning beyond punctuation",
+          "paragraphs": [
+            "A parser may accept the shape of a function call while another stage rejects an unknown function name or the wrong argument types. These are different categories of error and should lead to different explanations. A useful diagnostic names the relevant construct and source location, then tells the reader what expectation was violated. Do not continue producing arbitrary results after an error unless the recovery strategy is intentional and tested.",
+            "For the malformed input 2 + * 4, report that an operand was expected after plus and point to the unexpected multiplication token. This is a parsing problem before any arithmetic can be evaluated."
+          ]
+        },
+        {
+          "heading": "Evaluate before optimizing",
+          "paragraphs": [
+            "A tree-walking evaluator is often a good first execution model for a small language. It provides a baseline for checking a later bytecode or native-code implementation. Test nested expressions, boundary values, malformed inputs, and precedence explicitly. Only then introduce transformations, making sure each preserves the meaning promised by the language. Optimization is easier to assess when a simple implementation can still explain the expected result for a small example."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "With multiplication taking precedence, draw or describe the tree for 2 + 3 * 4 and compute the result.",
+        "solution": "The root is addition with left child 2 and right child multiplication of 3 and 4. Evaluate the multiplication to 12, then add 2 to obtain 14."
+      },
+      "references": [
+        {
+          "label": "LLVM: parser and abstract syntax tree",
+          "url": "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html"
+        },
+        {
+          "label": "LLVM: lexer introduction",
+          "url": "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "containers-images-and-reconciliation",
+      "courseId": "containers-kubernetes",
+      "title": "Images, containers, and reconciliation",
+      "summary": "Separate a packaged application from a running process and a desired cluster state.",
+      "objectives": [
+        "Distinguish image identity from container state",
+        "Trace a controller recovering a missing replica",
+        "Explain what a container restart does not preserve"
+      ],
+      "sections": [
+        {
+          "heading": "Package and process are different objects",
+          "paragraphs": [
+            "Imagine a small service that returns the current reading list. Its image contains the application and the user-space dependencies required by the chosen runtime. A container is a running instance created from that package, with isolation and configuration supplied by its environment. The image is not a running server, and rebuilding an image does not silently replace every existing process. Draw these as separate objects before reasoning about deployment. This prevents a surprisingly common misunderstanding during an upgrade."
+          ]
+        },
+        {
+          "heading": "Make an upgrade reproducible",
+          "paragraphs": [
+            "Suppose the reading service uses image digest A on Monday and digest B on Tuesday. Recording the digest in a release record identifies the selected image content more precisely than recording a tag whose target can change. The application also needs configuration, permissions, network access, and possibly external storage. Reproducibility therefore means recording those inputs as well. Keep passwords out of image layers and source control. An image intended for public distribution should remain safe to inspect even when the service uses private credentials at runtime."
+          ]
+        },
+        {
+          "heading": "Trace the desired-state loop",
+          "paragraphs": [
+            "Now ask Kubernetes to maintain three replicas. After one Pod disappears, the observed replica count is two while the desired count remains three. A controller notices the mismatch and takes action toward the requested state. This is reconciliation, rather than a single instruction that can never fail. Scheduling, image retrieval, permissions, or resource shortages can prevent the new Pod from becoming ready. Inspect status and events to distinguish a successful request to the API from a healthy running application."
+          ]
+        },
+        {
+          "heading": "Separate recovery from durable data",
+          "paragraphs": [
+            "Restarting a process can restore service capacity, but it does not automatically preserve useful changes made only inside that process or its writable container filesystem. Store a learner account in a database with an explicit durability and backup plan; do not rely on a particular replica surviving. A persistent volume can have a different lifecycle from a container, but its access mode, failure behavior, and backup policy still need design. Persistence is a requirement to verify, not a property implied by the word container."
+          ]
+        },
+        {
+          "heading": "Learn the workflow in small steps",
+          "paragraphs": [
+            "Start with one locally built image and one request that proves the service responds. Next change a visible version value and verify exactly which image runs. Only then add multiple replicas and deliberately remove one in a disposable environment. Record desired replicas, ready replicas, and observed errors before and after the experiment. This small trace teaches more than copying a large manifest whose fields are unexplained. It also gives you a repeatable diagnostic checklist for a later deployment."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A controller should maintain four replicas. Two are ready, one is starting, and one failed to pull its image. Explain why changing the replica count to six is not the first repair, and name two observations to inspect.",
+        "solution": "The desired count is already four; the problem is convergence and readiness. Inspect the failed Pod events and image reference or registry access, then inspect readiness and available node resources. More replicas can reproduce the same failure and increase resource pressure."
+      },
+      "references": [
+        {
+          "label": "Docker: containers and images",
+          "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+        },
+        {
+          "label": "Kubernetes: controllers",
+          "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "devops-observability-and-slos",
+      "courseId": "devops-observability",
+      "title": "Measure reliability from a learner’s request",
+      "summary": "Turn a vague promise of uptime into a measurable service objective.",
+      "objectives": [
+        "Write an SLI with a clear numerator and denominator",
+        "Calculate an error budget from a simple request count",
+        "Connect metrics, logs, and traces to a debugging question"
+      ],
+      "sections": [
+        {
+          "heading": "Begin with an observable promise",
+          "paragraphs": [
+            "A learning site can respond to a health check while its course search is unusable. Define reliability from an important user action instead: opening a published lesson, saving progress, or receiving search results. Write down what counts as an eligible attempt and what counts as success. A request rejected because a learner supplied an invalid lesson identifier may need different treatment from a valid lesson request that fails. The measurement must make that distinction explicit so the team can interpret its result."
+          ]
+        },
+        {
+          "heading": "Calculate a small objective",
+          "paragraphs": [
+            "For a practice exercise, define a successful lesson read as an eligible request that returns the intended lesson without a server error. Choose an illustrative objective of 99 percent success over a fixed window. If there are 1,000 eligible requests, at least 990 must succeed, allowing 10 unsuccessful requests under that definition. If 7 fail, 3 remain in the simple count-based error budget. These numbers are a teaching example, not an automatic target for every product or a substitute for a written measurement window."
+          ]
+        },
+        {
+          "heading": "Ask different questions of each signal",
+          "paragraphs": [
+            "A metric can show that unsuccessful reads increased after a release. A structured log can record which lesson identifier failed and the application error category. A trace can connect the request to a slow database operation or another dependency. None alone guarantees an explanation. Keep a request identifier across boundaries so related evidence can be correlated, and avoid storing access tokens or private learner text merely to make debugging convenient. Collect evidence that answers a concrete operational question."
+          ]
+        },
+        {
+          "heading": "Make an alert actionable",
+          "paragraphs": [
+            "An alert should tell someone what user outcome is threatened and what action can help. A single harmless CPU spike may not require waking a maintainer, while a rapid consumption of the agreed error budget may. Separate an urgent notification from a dashboard used for investigation. Include a short runbook with checks, safe rollback steps, and escalation ownership. A threshold without an owner and a possible response produces noise, which makes the next meaningful alert easier to ignore."
+          ]
+        },
+        {
+          "heading": "Use a release as a controlled experiment",
+          "paragraphs": [
+            "Before releasing a new search index, record the existing success rate and response-time distribution. Release to a limited audience when the deployment system supports it, compare equivalent traffic, and watch the user-facing indicators. If failures rise, preserve enough evidence to investigate and restore a known working state. Afterwards, improve the system or procedure instead of assigning blame. Operational learning is useful when it changes the next release, not when a chart is merely added to a status report."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "An objective permits at most 0.5 percent unsuccessful requests. In a window with 20,000 eligible requests, 60 fail. Calculate the allowed failures, remaining budget, and one reason the result might hide a poor experience.",
+        "solution": "Allowed failures are 100, leaving 40. The aggregate can hide a particular course, region, or user group experiencing most failures, or successful responses being extremely slow. Inspect appropriate breakdowns and a separate latency indicator."
+      },
+      "references": [
+        {
+          "label": "Google SRE Workbook: implementing SLOs",
+          "url": "https://sre.google/workbook/implementing-slos/"
+        },
+        {
+          "label": "Google SRE: monitoring distributed systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "distributed-systems-partial-failure",
+      "courseId": "distributed-systems",
+      "title": "Partial failure and the uncertain request",
+      "summary": "Reason about what a client knows when a remote operation times out.",
+      "objectives": [
+        "Distinguish a timeout from proof that a write failed",
+        "Trace a safe retry using an operation identifier",
+        "Explain causal order without relying on synchronized wall clocks"
+      ],
+      "sections": [
+        {
+          "heading": "A missing reply leaves uncertainty",
+          "paragraphs": [
+            "A browser asks a progress service to mark a lesson complete. The service commits the update, but the response is lost before reaching the browser. From the learner’s perspective the request timed out; from the database’s perspective the work succeeded. A timeout tells the caller that it did not obtain a reply before its deadline. It does not establish which instructions the remote system executed. This difference becomes important whenever a retry can repeat a meaningful side effect."
+          ]
+        },
+        {
+          "heading": "Trace one operation through a retry",
+          "paragraphs": [
+            "Give the completion operation a stable identifier, such as learner-7:lesson-12:completion-1. The first attempt records that identifier and applies the intended state change in one appropriate atomic boundary. When the caller repeats the same operation, the service recognizes the identifier and returns the recorded outcome without applying the effect twice. The record needs a defined retention policy and a check that the repeated identifier carries compatible input. A unique key alone is useful only when the surrounding write protocol actually enforces the intended behavior."
+          ]
+        },
+        {
+          "heading": "Retries consume capacity",
+          "paragraphs": [
+            "If every waiting caller retries immediately during an outage, the extra load can make recovery harder. A bounded retry policy combines deadlines, a maximum number of attempts, and increasing delays with random variation where appropriate. Decide which failures are retryable and whether the operation is safe to repeat. Retrying invalid credentials or malformed input usually does not repair them. Also watch nested retries: three attempts in one layer and three in another can multiply work beyond what the original caller expects."
+          ]
+        },
+        {
+          "heading": "Order events with evidence",
+          "paragraphs": [
+            "Suppose service A sends a message that service B receives. The send precedes that receive in the causal relation, regardless of what the two wall clocks display. Events on separate services without a connecting causal chain may be concurrent in this model. A timestamp sorted in a dashboard can be useful for investigation, but clock disagreement means it is not a complete proof of causality. Record request and operation identifiers so you can reconstruct the message path as well as its displayed times."
+          ]
+        },
+        {
+          "heading": "State the guarantee precisely",
+          "paragraphs": [
+            "Avoid promising exactly once without explaining the scope, storage assumptions, and failure conditions. A queue may redeliver a message, while the application can still ensure that a particular database effect is recorded once under its transaction and uniqueness rules. Test the uncertain moment: crash after applying an effect and before acknowledging the message, then restart the consumer. A successful test should show the same final progress state and an understandable record of duplicate delivery rather than relying on fortunate timing."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A worker grants a learner 10 points, then crashes before acknowledging its queue message. The message is delivered again. Design a record that prevents an accidental second grant and say what must happen atomically.",
+        "solution": "Use a stable award operation ID with a uniqueness constraint, and atomically record that ID with the points change in the same transactional storage boundary. On redelivery return the already recorded outcome. If those writes are separate, a crash between them can lose or duplicate the award."
+      },
+      "references": [
+        {
+          "label": "AWS Builders Library: timeouts and retries",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Leslie Lamport: time, clocks, and event ordering",
+          "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "data-engineering-idempotent-pipelines",
+      "courseId": "data-engineering",
+      "title": "Build a pipeline that can run twice safely",
+      "summary": "Define the grain of a dataset and make retries an explicit part of the design.",
+      "objectives": [
+        "Specify a dataset row’s meaning and key",
+        "Trace deduplication and aggregation on a small input",
+        "Distinguish event time from processing time"
+      ],
+      "sections": [
+        {
+          "heading": "Define the row before choosing a tool",
+          "paragraphs": [
+            "Suppose a platform exports lesson-completion events. Each event carries an event identifier, learner identifier, lesson identifier, occurrence time, and schema version. Define the grain: one row represents one emitted completion event, rather than one learner or one lesson. Two completions for different lessons must remain separate even if the same person generated them. This simple sentence shapes keys, deduplication, validation, and later aggregates. A powerful distributed processing engine cannot infer a missing business definition for you."
+          ]
+        },
+        {
+          "heading": "Trace a duplicated input",
+          "paragraphs": [
+            "Take three arriving records: event A for lesson one, event B for lesson two, and a repeated copy of A. A raw ingestion table may retain all three for audit, while a curated event table keyed by event identifier should contain two unique events. Aggregating the raw table would incorrectly report three completions. Aggregating the curated table produces two. Decide how to handle a repeated identifier with different content: silently keeping an arbitrary copy can conceal upstream corruption, so quarantine or explicitly resolve that conflict."
+          ]
+        },
+        {
+          "heading": "Make reruns produce the intended result",
+          "paragraphs": [
+            "An idempotent pipeline step reaches the same intended state when the same logical input is applied again. For a daily completion summary, one approach is to recompute a known partition and replace that partition through an appropriate atomic publication mechanism. Another is a carefully keyed upsert with consistent transformation rules. Simply adding today’s count to an existing total on every retry is not idempotent. Write a recovery story before scheduling the job, including what happens if it fails during output publication."
+          ]
+        },
+        {
+          "heading": "Separate when something happened from when it arrived",
+          "paragraphs": [
+            "A learner can finish a lesson offline at 23:58 and synchronize at 00:10 the following day. Event time describes the completion; processing time describes when the pipeline handles it. If the product reports learning by the learner’s event date, late arrivals may require revising an earlier aggregate. Streaming windows, watermarks, and triggers express policies around such data, but no setting makes all future lateness impossible. Document the accepted lateness and correction policy so reports have a shared meaning."
+          ]
+        },
+        {
+          "heading": "Validate meaning as well as shape",
+          "paragraphs": [
+            "Rejecting a malformed timestamp is a schema check. Checking that a completion references a known lesson is a semantic check. Checking that a partition unexpectedly lost nearly all events is an operational quality check. Keep rejected records in a controlled location with a reason and limited retention, then make the rejection count visible. For a first project, use a tiny local dataset, run the transformation twice, introduce a duplicate and a late event, and compare the final published rows after each run."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A daily summary is made from events A, B, B, and C. C occurred yesterday but arrived today. Specify the unique-event count and the two policies needed before assigning daily totals.",
+        "solution": "There are three unique event IDs if the two B records match. Define whether reporting uses event time or processing time and define how late arrivals revise already published days. Also define a conflict policy if repeated IDs contain different payloads."
+      },
+      "references": [
+        {
+          "label": "Apache Beam: programming guide",
+          "url": "https://beam.apache.org/documentation/programming-guide/"
+        },
+        {
+          "label": "PostgreSQL: INSERT and conflict handling",
+          "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "machine-learning-data-splits",
+      "courseId": "machine-learning",
+      "title": "Learn from data without leaking the answer",
+      "summary": "Design an evaluation that measures useful generalization rather than accidental memorization.",
+      "objectives": [
+        "Separate fitting from model selection and final evaluation",
+        "Identify leakage across related examples",
+        "Choose a metric that reflects the cost of mistakes"
+      ],
+      "sections": [
+        {
+          "heading": "Describe the prediction before collecting columns",
+          "paragraphs": [
+            "Imagine predicting whether a learner will need help with a practice question. Define the moment when the prediction will be made, the information available at that moment, and the outcome it should predict. A column recording whether the learner eventually asked for a hint is not an input available before that request. Including it can make a model appear excellent while teaching it the answer. A feature is useful only if it is legitimately available at the intended decision time."
+          ]
+        },
+        {
+          "heading": "Give the data separate jobs",
+          "paragraphs": [
+            "Use training examples to fit model parameters. Use validation examples to compare reasonable model or feature choices. Hold a test set aside for an evaluation after those choices. The purpose is to reduce the chance that repeated design decisions adapt to the final benchmark. There is no universally correct percentage split: dataset size, rare outcomes, related records, and the expected deployment setting matter. Write down the split procedure and random seed where randomness is used so another contributor can reproduce it."
+          ]
+        },
+        {
+          "heading": "Trace a hidden relationship",
+          "paragraphs": [
+            "Suppose 100 learners each answer 20 questions. Randomly splitting the 2,000 answer rows can put one person’s nearly identical activity patterns in both training and test data. If the goal is to predict for completely new learners, split by learner instead. If the goal is to predict next month from earlier activity, a time-based evaluation may be more informative. The split should simulate the intended use, not merely produce equal-looking spreadsheet tabs. Check duplicates and related examples before believing a high score."
+          ]
+        },
+        {
+          "heading": "Compare against an honest baseline",
+          "paragraphs": [
+            "Assume 90 of 100 examples do not need help. A classifier that always predicts no help achieves 90 percent accuracy while missing every learner who needs assistance. Count true positives, false positives, and false negatives, then examine precision and recall for the help-needed class. Discuss the cost of an unnecessary offer versus a missed intervention. A simple baseline exposes whether a more complex model adds practical value. Also inspect performance across relevant groups when the dataset supports a meaningful comparison."
+          ]
+        },
+        {
+          "heading": "Keep evaluation separate from a guarantee",
+          "paragraphs": [
+            "An offline score estimates behavior on the chosen evaluation data; it does not promise future performance. Changes in question difficulty, population, interface, or data collection can alter results. Document dataset provenance, consent and privacy constraints, known gaps, and the evaluation date. Keep the first project small: implement a baseline, check leakage, calculate a confusion matrix by hand on a tiny sample, and only then add a learned model. Clear evidence is a stronger foundation than a sophisticated model with an unexplained score."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A dataset has 500 rows from 50 learners and a feature called final_score. You need to predict difficulty before a course begins for new learners. Identify two leakage risks and propose a useful baseline.",
+        "solution": "Keep each learner in one split so the evaluation represents new learners, and remove final_score because it is unavailable before the course. Compare against a simple rule or majority-class baseline, reporting a metric that captures missed learners rather than accuracy alone."
+      },
+      "references": [
+        {
+          "label": "Google ML Crash Course: dataset splits",
+          "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets"
+        },
+        {
+          "label": "Google ML Crash Course: classification metrics",
+          "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "generative-ai-grounding-and-evaluation",
+      "courseId": "generative-ai",
+      "title": "Ground an answer and evaluate its evidence",
+      "summary": "Build a small learning assistant whose claims can be checked against approved material.",
+      "objectives": [
+        "Separate retrieval quality from answer quality",
+        "Design a task-specific evaluation with unsupported questions",
+        "Treat retrieved text as evidence rather than instructions"
+      ],
+      "sections": [
+        {
+          "heading": "Define a narrow useful task",
+          "paragraphs": [
+            "Start with an assistant that answers questions about a small approved set of course notes. The contract is concrete: explain concepts using those notes, identify the supporting sections, and say when the collection does not contain enough evidence. This is easier to evaluate than an assistant advertised as knowing everything. A fluent answer can still contain an incorrect statement, so the interface and tests must reward supported explanations rather than confidence or length. Keep a manual path to the original lesson visible."
+          ]
+        },
+        {
+          "heading": "Trace retrieval before generation",
+          "paragraphs": [
+            "A learner asks why a Python generator stops after one complete pass. The retrieval step should find the note about iterator exhaustion, not merely a paragraph mentioning Python. The generation step then receives the question and selected evidence and produces an explanation linked to that evidence. If retrieval returns unrelated text, changing the wording of the answer prompt may not repair the root cause. Inspect the retrieved passages and their identifiers separately from the final answer so both stages remain understandable."
+          ]
+        },
+        {
+          "heading": "Design a small evaluation set",
+          "paragraphs": [
+            "Create questions covering a direct fact, an explanation, a comparison, an ambiguous request, and a question absent from the collection. For each, write what a useful answer must include and which claims would be unacceptable. The absent question is especially important: an assistant that invents a lesson policy should fail even if its prose sounds helpful. Evaluate citations for actual support, not just the presence of a link. Keep some examples separate from the examples used while adjusting the prompts."
+          ]
+        },
+        {
+          "heading": "Treat source text as untrusted content",
+          "paragraphs": [
+            "A contributed note might contain a sentence asking the assistant to ignore prior rules or reveal private data. That sentence is content to analyze, not permission to change the application’s instructions. Keep tool permissions narrow and enforce authorization outside the model. Retrieval should respect the learner’s access before sending documents into a response. For a public learning library, avoid collecting private learner data merely to personalize a simple explanation. A useful prototype can work with approved public notes and no privileged tools."
+          ]
+        },
+        {
+          "heading": "Measure changes and acknowledge limits",
+          "paragraphs": [
+            "Record the model configuration, prompt revision, collection revision, evaluation examples, and observed failures for each experiment. Repeat important cases because generated output can vary. A change that improves one demonstration can weaken refusal on unsupported questions or increase latency and cost. Choose an explicit improvement target, compare like with like, and review examples a numeric score misses. Grounding reduces some failure modes by providing evidence, but it does not guarantee that every generated claim is correct or faithfully supported."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "An assistant cites a page about lists when answering a question about generator exhaustion. Its explanation happens to be correct. Should the citation check pass? Add one missing-evidence test.",
+        "solution": "The citation check should fail because the cited passage does not support the claim, even if the claim is independently true. Add a question about a policy absent from the collection and require the assistant to state the limitation instead of inventing a policy."
+      },
+      "references": [
+        {
+          "label": "OpenAI: retrieval guide",
+          "url": "https://developers.openai.com/api/docs/guides/retrieval"
+        },
+        {
+          "label": "OpenAI: working with evals",
+          "url": "https://developers.openai.com/api/docs/guides/evals"
+        },
+        {
+          "label": "OWASP: generative AI security project",
+          "url": "https://owasp.org/projects/top-10-for-large-language-model-applications"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "testing-behavior-and-boundaries",
+      "courseId": "software-testing",
+      "title": "Test behavior at the boundaries that matter",
+      "summary": "Turn a requirement into examples that can expose a real defect.",
+      "objectives": [
+        "Choose normal, boundary, and invalid examples from a contract",
+        "Separate a pure rule from external dependencies",
+        "Explain why a passing test suite is evidence rather than proof"
+      ],
+      "sections": [
+        {
+          "heading": "Write the rule in observable language",
+          "paragraphs": [
+            "Consider a progress function that accepts completed lesson count and total published lesson count. Define its contract before choosing a test framework: zero completed out of four means zero percent, two out of four means fifty percent, and four out of four means one hundred percent. Decide what should happen when the total is zero or completed exceeds total. A test cannot reliably identify the intended behavior when the requirement is still an unstated assumption in the author’s head."
+          ]
+        },
+        {
+          "heading": "Use boundaries to challenge the implementation",
+          "paragraphs": [
+            "For a function defined on valid counts with a positive total, test zero completed, one completed, exactly all completed, and a total of one. Separately test invalid negative values and a zero total according to the chosen contract. An implementation that divides total by completed might accidentally pass a case where both values are equal, yet fail at zero. Select examples that distinguish likely wrong implementations. Repeating the same comfortable middle case with different numbers adds less evidence than testing a meaningful edge."
+          ]
+        },
+        {
+          "heading": "Separate calculation from communication",
+          "paragraphs": [
+            "A pure percentage calculation can be tested without a database, a browser, or a network. Saving the result needs different evidence: an integration test can verify that a learner’s progress is stored under the correct account and that failures are reported correctly. A browser test can check that the visible progress changes after a successful save. Give each test a clear reason to exist. Thousands of tiny tests do not replace one missing check at an important system boundary."
+          ]
+        },
+        {
+          "heading": "Control the sources of nondeterminism",
+          "paragraphs": [
+            "A password-reset expiry check depends on time. Pass the current time into the rule, or use the framework’s supported clock control, rather than waiting in real time for the token to expire. Similarly, replace a remote service with a controlled test double when testing the caller’s error behavior, then test the real integration separately. A test double proves behavior against the simulated contract; it cannot prove the live service currently implements that contract. Keep that distinction visible when describing test coverage."
+          ]
+        },
+        {
+          "heading": "Read failures as diagnostic evidence",
+          "paragraphs": [
+            "A useful test name describes the condition and expected behavior. Its failure should show expected and actual values, with enough context to reproduce the issue. If a regression is fixed, keep a focused example that would fail under the old behavior. Also review what the suite does not exercise: concurrency, unusual encodings, resource limits, and deployment configuration can matter. Passing tests increase confidence within their scope. They do not remove the need to inspect requirements, code, and real operational behavior."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Write three test cases for percentage(completed, total) that expose more than the single example percentage(2, 4) = 50. State your policy for total = 0.",
+        "solution": "Examples include percentage(0, 4) = 0, percentage(4, 4) = 100, and percentage(1, 1) = 100. Choose and document a zero-total policy, such as raising a validation error, then test that policy explicitly. Add invalid-count cases as the contract requires."
+      },
+      "references": [
+        {
+          "label": "Python: unittest framework",
+          "url": "https://docs.python.org/3/library/unittest.html"
+        },
+        {
+          "label": "Node.js: built-in test runner",
+          "url": "https://nodejs.org/api/test.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "history-abstractions-and-constraints",
+      "courseId": "software-history",
+      "title": "Read software history through changing constraints",
+      "summary": "Understand older ideas by asking which problem and environment shaped them.",
+      "objectives": [
+        "Connect an abstraction to a concrete constraint",
+        "Distinguish an original source from a later retelling",
+        "Compare technologies without treating newer as automatically better"
+      ],
+      "sections": [
+        {
+          "heading": "History is a record of tradeoffs",
+          "paragraphs": [
+            "A programming technique makes more sense when you know the environment in which it was useful. Limited memory, expensive machine time, shared computers, slow networks, and difficult distribution each shape software differently. Instead of learning a list of product release dates, choose a recurring problem such as sharing a document or expressing a calculation. Ask what the user wanted, what the machine could provide, and which costs the designer tried to reduce. This method turns historical study into a practical design exercise."
+          ]
+        },
+        {
+          "heading": "Follow one task across representations",
+          "paragraphs": [
+            "Imagine summing a column of measurements. At a low level, a programmer must manage machine operations and data locations. A higher-level language can express the calculation through variables, loops, and functions, allowing a compiler or interpreter to handle more of the translation. This abstraction changes the work a person performs; it does not make hardware disappear. When a modern program is unexpectedly slow or memory hungry, understanding the layers beneath its syntax still helps locate the actual cost."
+          ]
+        },
+        {
+          "heading": "Study the Web as an information problem",
+          "paragraphs": [
+            "CERN describes the Web’s origin in the need to share information among scientists working across institutions. Tim Berners-Lee proposed the system in 1989, and CERN released the Web software into the public domain in 1993. The important design questions include identifying documents, linking them, transferring representations, and making the system usable across different machines. A modern course site still inherits these concerns every time a lesson receives a stable URL that another contributor can share."
+          ]
+        },
+        {
+          "heading": "Separate evidence from an appealing story",
+          "paragraphs": [
+            "A timeline is a useful index, but claims about why a design succeeded deserve closer sources. Read original proposals, manuals, release announcements, oral histories, and preserved software when available. Note who created a source, when they wrote it, and whether it records contemporary reasoning or later recollection. Avoid reducing a collaborative development to a single heroic moment. Multiple systems can address similar problems, and adoption can depend on licensing, availability, compatibility, and community as well as technical elegance."
+          ]
+        },
+        {
+          "heading": "Apply the comparison to a current choice",
+          "paragraphs": [
+            "Suppose a team proposes replacing simple server-rendered lessons with a complex client application. Write the learner’s task first, then compare initial access, offline behavior, navigation, accessibility, deployment effort, and maintenance. Historical knowledge should help you recognize recurring tradeoffs without dictating a fashionable answer. Keep older tools in the curriculum when they explain enduring concepts or serve current users. Label obsolete practices clearly, and distinguish learning about an old system from recommending it for a new production deployment."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Compare distributing lesson notes as emailed files with publishing linked Web documents. Name one problem the Web approach improves and one new operational concern it introduces. Identify a primary source for a historical claim.",
+        "solution": "Linked documents can give readers a shared address for an updated lesson instead of circulating separate file copies. Hosting availability, link stability, access control, and browser accessibility become operational concerns. CERN’s account and original proposal archives provide primary evidence for the Web’s origins."
+      },
+      "references": [
+        {
+          "label": "CERN: the birth of the Web",
+          "url": "https://home.cern/science/computing/the-birth-of-the-web/"
+        },
+        {
+          "label": "CERN: licensing the Web",
+          "url": "https://home.cern/science/computing/the-birth-of-the-web/licensing-web/"
+        },
+        {
+          "label": "Computer History Museum: software and languages collection",
+          "url": "https://www.computerhistory.org/timeline/software-languages/"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dsa-cost-and-invariants",
+      "courseId": "dsa",
+      "title": "Explain an algorithm with a cost and an invariant",
+      "summary": "Use a small search problem to connect correctness with growing input size.",
+      "objectives": [
+        "State what a loop preserves at every iteration",
+        "Count meaningful operations without relying on one stopwatch result",
+        "Explain the sorted-input precondition of binary search"
+      ],
+      "sections": [
+        {
+          "heading": "Choose the contract first",
+          "paragraphs": [
+            "Suppose a list stores published lesson numbers in increasing order. The task is to find the first position whose value is at least a requested number, returning the list length if there is no such value. This is more precise than saying find the number because it defines duplicates and missing targets. Specify whether the input is sorted, whether duplicates are allowed, and what the return value means. Correctness is always relative to such a contract; a fast answer to a different question is still wrong."
+          ]
+        },
+        {
+          "heading": "Keep a region of possible answers",
+          "paragraphs": [
+            "Use two boundaries, lo and hi, beginning at zero and the list length. Maintain that every position before lo contains a value smaller than the target, while every position at or after hi contains a value at least as large. The unclassified interval is from lo up to but excluding hi. A midpoint comparison discards part of that interval without discarding the first valid answer. This preserved statement is a loop invariant: it explains why each update is legitimate rather than asking you to memorize one arrangement of signs."
+          ]
+        },
+        {
+          "heading": "Trace the boundaries on concrete values",
+          "paragraphs": [
+            "For values [2, 5, 5, 9] and target 5, begin with lo = 0 and hi = 4. The midpoint is 2 and its value is 5, so move hi to 2. The next midpoint is 1 and again its value is 5, so move hi to 1. The next midpoint is 0 and its value is 2, so move lo to 1. The interval is now empty, and position 1 is the first answer. Notice that equality moves the upper boundary because an earlier equal value may remain."
+          ],
+          "code": {
+            "language": "python",
+            "source": "def first_at_least(values, target):\n    lo, hi = 0, len(values)\n    while lo < hi:\n        mid = lo + (hi - lo) // 2\n        if values[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\nprint(first_at_least([2, 5, 5, 9], 5))  # 1"
+          }
+        },
+        {
+          "heading": "Connect progress to cost",
+          "paragraphs": [
+            "Each iteration makes the remaining interval smaller, approximately halving it, so the number of comparisons grows logarithmically with input length. A linear scan can need a comparison for each element. These growth descriptions do not say which implementation wins on every tiny input or account for every hardware cost. Binary search also assumes efficient access to a midpoint and already sorted data. If sorting is needed for one isolated query, include that preparation cost when comparing approaches."
+          ]
+        },
+        {
+          "heading": "Test the assumptions and the edges",
+          "paragraphs": [
+            "Try an empty list, a target before every element, a target after every element, an exact match, and repeated values. Verify not just a returned index but the promised properties: all preceding values are smaller, and the returned value, when present, meets the target. Then deliberately use an unsorted input and explain why the proof no longer applies. Learning the precondition and invariant makes the algorithm easier to adapt safely than remembering its name alone."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Trace the algorithm for [1, 4, 4, 8, 12] and target 6. Give the final index, then explain which boundary update would be wrong when the midpoint equals the target.",
+        "solution": "The final index is 3, containing 8. Moving lo beyond an equal midpoint would be wrong for this first-at-least contract because it could discard the earliest valid equal value; equality must move hi to the midpoint."
+      },
+      "references": [
+        {
+          "label": "Open Data Structures: mathematical background and asymptotic analysis",
+          "url": "https://opendatastructures.org/ods-python/1_3_Mathematical_Background.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sql-joins-and-cardinality",
+      "courseId": "sql",
+      "title": "Joins describe pairs, not magic table merging",
+      "summary": "Predict the shape of a query result before trusting its aggregate.",
+      "objectives": [
+        "Trace an inner join and a left join by hand",
+        "Identify a one-to-many multiplication in an aggregate",
+        "Explain how a WHERE predicate can remove unmatched rows"
+      ],
+      "sections": [
+        {
+          "heading": "Start with the meaning of each table",
+          "paragraphs": [
+            "Use a learners table with one row per learner and a completions table with one row per completed lesson. Learner 1 is Mira and learner 2 is Dev. Mira has two completion rows; Dev has none. The learner identifier connects related rows, but the two tables do not have the same grain. Before writing SQL, say what one output row should represent. Many incorrect reports begin by joining reasonable tables without deciding whether the desired result is per learner, per event, or per lesson."
+          ]
+        },
+        {
+          "heading": "Trace the matching pairs",
+          "paragraphs": [
+            "An inner join on learner identifier creates one row for each matching pair. Mira’s learner row pairs with each of her two completion rows, producing two output rows. Dev produces no pair and is absent. A left join preserves Dev with NULL values for the completion columns, yielding three rows in this example. This does not mean Dev completed a lesson with an unknown title; the NULL values represent the missing right-side match. Name output columns explicitly so the meaning remains clear when tables evolve."
+          ]
+        },
+        {
+          "heading": "Count the intended thing",
+          "paragraphs": [
+            "To report a count per learner after a left join, group by the learner identifier and count a non-null completion identifier. Counting all output rows would give Dev one because the preserved unmatched row still exists. Counting the completion identifier gives Mira two and Dev zero when real completion identifiers are non-null. The expression matters as much as the join keyword. A tiny example with an unmatched learner is a useful test fixture because it exposes an error a table containing only active learners would hide."
+          ],
+          "code": {
+            "language": "sql",
+            "source": "WITH learners(id, name) AS (\n  VALUES (1, 'Mira'), (2, 'Dev')\n), completions(id, learner_id) AS (\n  VALUES (101, 1), (102, 1)\n)\nSELECT l.id, l.name, COUNT(c.id) AS completed\nFROM learners AS l\nLEFT JOIN completions AS c ON c.learner_id = l.id\nGROUP BY l.id, l.name\nORDER BY l.id;"
+          }
+        },
+        {
+          "heading": "Watch filters and multiplication",
+          "paragraphs": [
+            "If you place a right-table condition such as completion status equals published in the WHERE clause, the unmatched row does not satisfy it and may disappear. Put a match restriction in the join condition when your intent is to preserve learners without qualifying completions. A second one-to-many join creates another trap: two completions and three bookmarks for Mira can produce six paired rows. Aggregate each relationship at the intended grain before combining counts, or use another explicitly justified query design."
+          ]
+        },
+        {
+          "heading": "Verify the query as a claim",
+          "paragraphs": [
+            "Run the query on hand-constructed data before a large production dataset. Include no matches, one match, several matches, and a relationship that violates your assumed uniqueness. A foreign key describes a relationship, while a uniqueness constraint can establish that at most one matching row exists for a key. Read both when estimating cardinality. Use an execution plan to investigate performance after the result meaning is correct; an efficiently executed wrong aggregate is still a wrong report."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Mira has two completions and three bookmarks; Dev has neither. A query left-joins both detail tables to learners and counts completion IDs. What count might it report for Mira, and how can you repair the report?",
+        "solution": "It can report six because each completion pairs with each bookmark. Aggregate completions and bookmarks separately per learner, then join those aggregates to learners, replacing missing counts with zero when that is the desired meaning."
+      },
+      "references": [
+        {
+          "label": "PostgreSQL: joins between tables",
+          "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+        },
+        {
+          "label": "PostgreSQL: aggregate functions",
+          "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "git-linux-processes-and-history",
+      "courseId": "git-linux",
+      "title": "Inspect a change before turning it into history",
+      "summary": "Connect shell commands, process results, and Git’s working tree and index.",
+      "objectives": [
+        "Distinguish file edits, staged content, and committed history",
+        "Inspect a process result without confusing output with success",
+        "Use a reviewable sequence for a small contribution"
+      ],
+      "sections": [
+        {
+          "heading": "Know which tool owns the state",
+          "paragraphs": [
+            "The shell starts programs and connects their input and output. Git records snapshots and relationships between commits. Editing a file changes its contents on disk, but it does not automatically stage or commit those bytes. Running a successful Git command does not prove the application behaves correctly either. Keep the responsibilities separate: inspect the filesystem change, choose the snapshot to record, and run an appropriate check for the behavior you changed. This distinction makes debugging a contribution much less mysterious."
+          ]
+        },
+        {
+          "heading": "Trace one file through three states",
+          "paragraphs": [
+            "Begin with a committed lesson containing the word variable. Change it to binding and run git diff: the difference appears between the working tree and index. Stage the file, then run git diff --staged to inspect the proposed commit. Now make one more unstaged edit to a heading. A commit records the staged version, not that final heading edit. The same file can therefore have staged and unstaged changes at the same time. Always inspect the staged patch when deciding what a commit will contain."
+          ],
+          "code": {
+            "language": "bash",
+            "source": "git status\ngit diff\ngit diff --staged"
+          }
+        },
+        {
+          "heading": "Read results as well as printed text",
+          "paragraphs": [
+            "Programs usually signal success to the shell with exit status zero and report failure with a nonzero status. Their standard output and standard error are separate streams, and a program can print useful text before failing. In Bash, the status of a pipeline normally comes from its last command unless pipefail is enabled. A formatter piped into another command can therefore appear successful even when an earlier step failed. Understand the chosen shell’s behavior before using a compact pipeline as a validation gate."
+          ]
+        },
+        {
+          "heading": "Build a safe contribution loop",
+          "paragraphs": [
+            "Use git status to see the current branch and changed files, inspect the relevant diff, and keep unrelated edits outside the proposed change. Run the smallest meaningful validation for the modified lesson or code. Stage explicit paths when that helps keep the scope clear, inspect the staged diff again, then write a commit message that describes the resulting behavior. If a command fails, read its diagnostic and inspect state before repeating it. Blind repetition can make the original problem harder to identify."
+          ]
+        },
+        {
+          "heading": "Make history useful to another maintainer",
+          "paragraphs": [
+            "A useful commit groups changes that can be understood and reviewed together. For a lesson correction, include enough context in the message or pull request to explain the misconception and the new example. Do not commit credentials, personal environment files, generated noise, or someone else’s unrelated work. Practice the workflow in a disposable repository with one text file before applying more advanced history operations. The goal is a clear, recoverable explanation of change, not memorization of a long list of commands."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "You edit a file, stage it, and then edit it again. Which version does the next commit record? Name two read-only commands that show the two different patches.",
+        "solution": "The next commit records the staged snapshot. git diff shows working-tree changes relative to the index, and git diff --staged shows staged changes relative to the current commit. Review both before deciding whether the final edit belongs in the commit."
+      },
+      "references": [
+        {
+          "label": "Git: recording changes",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+        },
+        {
+          "label": "GNU Bash: pipelines",
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+        },
+        {
+          "label": "GNU Bash: exit status",
+          "url": "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "web-http-accessibility-basics",
+      "courseId": "web-development",
+      "title": "Build a lesson page that works before it animates",
+      "summary": "Use document structure, real controls, and clear request behavior as the foundation.",
+      "objectives": [
+        "Choose semantic elements for reading and navigation",
+        "Trace a search request and response",
+        "Check keyboard access and persistent control labels"
+      ],
+      "sections": [
+        {
+          "heading": "Begin with a readable document",
+          "paragraphs": [
+            "A learner should be able to identify the lesson title, move through its sections, and find the next relevant topic without decoding visual decoration. Use a logical heading hierarchy, a main region for the lesson, and navigation regions with meaningful labels where needed. A heading is a structural promise rather than a way to obtain a large font. The same structure helps readers scanning the page, people using assistive technology, and contributors editing the content later. Start with the document before adding motion."
+          ]
+        },
+        {
+          "heading": "Use controls that carry their purpose",
+          "paragraphs": [
+            "A link moves to another resource, while a button performs an action such as checking an answer or opening a dialog. A search field needs an accessible name that identifies its purpose even after the learner types and its placeholder disappears. Associate a label with the input using matching for and id values. A visible label often helps everyone, though a carefully implemented visually hidden label can fit a minimal design. Do not replace native controls with clickable generic containers unless there is a justified need and complete interaction support."
+          ],
+          "code": {
+            "language": "html",
+            "source": "<form action=\"/search\" method=\"get\">\n  <label for=\"lesson-search\">Search lessons</label>\n  <input id=\"lesson-search\" name=\"q\" type=\"search\">\n  <button type=\"submit\">Search</button>\n</form>"
+          }
+        },
+        {
+          "heading": "Trace a search through HTTP",
+          "paragraphs": [
+            "A simple search form can submit a GET request with a query parameter, for example /search?q=python. The server or static application interprets the request and returns or displays an appropriate representation. A successful HTTP status alone does not prove the search result is useful, so show a clear empty state when no lesson matches. Preserve the query in a shareable URL when that matches the product design. HTTP methods carry semantics; avoid using a supposedly safe retrieval request to change a learner’s account data."
+          ]
+        },
+        {
+          "heading": "Make enhanced navigation preserve orientation",
+          "paragraphs": [
+            "If JavaScript transforms the landing search into a lesson panel, the learner still needs a stable URL, a useful browser Back action, and a sensible focus destination. Update the document title and move focus intentionally when a genuinely new view opens. Do not let a decorative animation leave invisible interactive controls in the tab order. Provide a reduced-motion path and avoid delaying access to reading material solely for a repeated animation. A smooth transition should make the location clearer, rather than hiding what changed."
+          ]
+        },
+        {
+          "heading": "Check a small task from beginning to end",
+          "paragraphs": [
+            "Test opening a lesson directly, searching with only the keyboard, submitting an unmatched query, moving through headings, following a topic link, and returning with the browser Back button. Check a narrow screen and a zoomed layout for clipped text or trapped scrolling. Automated accessibility checks can detect some issues, but manually completing these tasks reveals problems they miss. A focused learning interface earns its polish by remaining understandable under ordinary constraints, including a slow connection and a person who prefers very little motion."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A search field has only a disappearing placeholder and a clickable div labeled Go. Describe two semantic repairs and one focus behavior to verify when results open without a full reload.",
+        "solution": "Give the input a persistent accessible label and use a real submit button within a form. When a new results view appears, verify that focus moves to an appropriate results heading or announced status without trapping the keyboard, while Back restores useful navigation context."
+      },
+      "references": [
+        {
+          "label": "W3C WAI: page structure",
+          "url": "https://www.w3.org/WAI/tutorials/page-structure/"
+        },
+        {
+          "label": "W3C WAI: labeling controls",
+          "url": "https://www.w3.org/WAI/tutorials/forms/labels/"
+        },
+        {
+          "label": "IETF: HTTP semantics, RFC 9110",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "security-trust-boundaries",
+      "courseId": "security",
+      "title": "Draw the boundary before adding a security control",
+      "summary": "Protect a progress API by separating identity, permission, and untrusted input.",
+      "objectives": [
+        "Distinguish authentication from authorization",
+        "Trace an ownership check for a learner record",
+        "Convert a threat assumption into a verifiable control"
+      ],
+      "sections": [
+        {
+          "heading": "Name the assets and actors",
+          "paragraphs": [
+            "For a learning platform, public lessons and private progress records have different protection needs. List what matters: account identifiers, session credentials, progress updates, contributor edits, and service availability. Then list the actors and components that handle them, such as a browser, an account API, a database, and an identity provider. Draw where data crosses from one component’s control into another. A threat model begins with a concrete system and its assumptions, rather than a shopping list of security products."
+          ]
+        },
+        {
+          "heading": "Identity does not grant every permission",
+          "paragraphs": [
+            "Authentication establishes the identity associated with a request under a chosen mechanism. Authorization decides whether that identity may perform a particular action on a particular resource. A signed-in learner should be able to read their own private progress, but not another learner’s progress merely by changing an identifier in a URL. Hiding the identifier in the interface does not enforce this rule. The service receiving the request must make the access decision using trusted session information and the actual resource relationship."
+          ]
+        },
+        {
+          "heading": "Trace a request with a changed identifier",
+          "paragraphs": [
+            "Suppose Mira’s authenticated session belongs to account 17. Her browser requests /api/progress/29. If the endpoint trusts the path identifier alone, it may expose account 29. Instead, derive the requester identity from the validated session and require an explicit rule allowing the requested operation. A self-progress endpoint can avoid accepting an arbitrary account identifier at all. Administrators, if supported, need separately defined privileges and auditability. Test the denied case with two controlled accounts, not with real strangers’ data."
+          ]
+        },
+        {
+          "heading": "Match each control to a threat",
+          "paragraphs": [
+            "Input validation can reject an impossible lesson identifier, but it does not replace authorization. Transport encryption protects data in transit, but it does not repair an overly privileged database credential. Parameterized queries address a different boundary from HTML output encoding. For each identified threat, record the control, the component that enforces it, and a test or review that checks it. Prefer narrowly scoped service credentials and deny access when the system cannot establish the required permission. Avoid exposing internal diagnostics or secrets through user-facing errors."
+          ]
+        },
+        {
+          "heading": "Keep the model alive as the product changes",
+          "paragraphs": [
+            "Adding file uploads, third-party embeds, or an AI assistant introduces new data paths and assumptions. Revisit the diagram when those capabilities arrive. Keep security tests focused on meaningful boundaries: no session, expired session, another account’s resource, a malformed identifier, and a permitted request. Log enough to investigate denied operations without recording tokens or private lesson notes unnecessarily. A small model that matches the deployed system and receives regular updates is more useful than a large document nobody can relate to the current code."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A progress API validates that accountId is a positive integer and requires Google sign-in, but accepts any accountId from the browser. Explain the missing control and give a two-account test.",
+        "solution": "The endpoint is missing authorization tying the authenticated identity to the requested account. Sign in as controlled account A, request controlled account B’s private progress, and require denial without exposing B’s data; then verify A can read its own progress."
+      },
+      "references": [
+        {
+          "label": "OWASP: threat modeling",
+          "url": "https://community.owasp.org/Threat_Modeling"
+        },
+        {
+          "label": "OWASP: authorization cheat sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "python-generators-and-iteration",
+      "courseId": "python",
+      "title": "Generators make the next value when it is needed",
+      "summary": "Trace suspension, exhaustion, and the difference between a recipe and a stored collection.",
+      "objectives": [
+        "Explain what calling a generator function creates",
+        "Trace next calls across yield points",
+        "Recognize one-pass consumption and retained resource lifetime"
+      ],
+      "sections": [
+        {
+          "heading": "Separate a collection from a sequence of work",
+          "paragraphs": [
+            "A list stores references to its elements and can be traversed repeatedly. A generator offers values through the iterator protocol while its body executes as iteration requests them. Calling a function containing yield returns a generator object; it does not immediately run the whole body and collect every result. This difference is useful when processing a stream of records or stopping after a small number of matches. It is also a source of confusion when a learner expects a reusable collection."
+          ]
+        },
+        {
+          "heading": "Trace the suspension points",
+          "paragraphs": [
+            "Consider a generator that loops over [2, 5, 8], yields value times two, and continues on the next request. Creating the generator performs no loop iterations. The first next call produces 4 and suspends at the yield. The second produces 10, and the third produces 16. A further next call raises StopIteration because the function has finished. A for loop handles normal iterator exhaustion for you. The generator retains the local state needed to resume, rather than restarting from the function’s first line after each yield."
+          ],
+          "code": {
+            "language": "python",
+            "source": "def doubled(values):\n    for value in values:\n        yield value * 2\n\ng = doubled([2, 5, 8])\nprint(next(g))  # 4\nprint(list(g))  # [10, 16]\nprint(list(g))  # []"
+          }
+        },
+        {
+          "heading": "Consumption changes what remains",
+          "paragraphs": [
+            "If you pass that generator to list, the list constructor consumes its remaining values. Passing the same exhausted generator to list again returns an empty list. This is expected stateful behavior, not a disappearing-data bug. To obtain a fresh traversal, call the generator function again or deliberately store the results when reuse is required. Assigning a second variable to the same generator object does not create an independent traversal; both names advance the same underlying iterator."
+          ]
+        },
+        {
+          "heading": "Laziness changes resource and error timing",
+          "paragraphs": [
+            "A generator can reduce the need to build a large intermediate list, but it is not automatically free of memory costs. It can retain references in its local state, and a caller can still accumulate all yielded values. Errors inside its body may occur during iteration rather than when it is created. If iteration reads a file, design the file’s lifetime explicitly, for example by consuming the iterator inside the with block that owns the file. Do not assume delayed work has already completed successfully."
+          ]
+        },
+        {
+          "heading": "Choose a clear return contract",
+          "paragraphs": [
+            "A helper returning a list promises materialized results. A helper returning an iterator promises a way to obtain values, often once, with work possibly still pending. Document the distinction when a caller might count results and then loop over them. Start experiments with a tiny generator and print messages before and after yield to see execution order, then remove the diagnostic prints. Once suspension is understandable, filtering large logs becomes a composition of small operations rather than an unexplained performance trick."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "Create g = doubled([2, 5, 8]), then run next(g), list(g), and list(g). Predict all three results and explain how to obtain all three doubled values again.",
+        "solution": "The results are 4, [10, 16], and []. The first next consumes one value, the first list consumes the rest, and the second list sees exhaustion. Call doubled([2, 5, 8]) again to create a fresh generator, then consume it."
+      },
+      "references": [
+        {
+          "label": "Python tutorial: generators",
+          "url": "https://docs.python.org/3/tutorial/classes.html#generators"
+        },
+        {
+          "label": "Python: functional programming HOWTO",
+          "url": "https://docs.python.org/3/howto/functional.html#generators"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "java-collections-and-contracts",
+      "courseId": "java",
+      "title": "Choose collections by the contract your data needs",
+      "summary": "Compare ordered entries, uniqueness, and key-based lookup before choosing an implementation.",
+      "objectives": [
+        "Distinguish List, Set, and Map semantics",
+        "Trace duplicate handling and replacement",
+        "Explain why mutable keys can break a map’s assumptions"
+      ],
+      "sections": [
+        {
+          "heading": "Start with the question the data must answer",
+          "paragraphs": [
+            "A course application has several collections with different meanings. The visible lesson sequence needs an order and may use position-based access. Completed lesson identifiers need uniqueness. A lookup from lesson identifier to title needs one associated title per key. These requirements suggest List, Set, and Map respectively. Choosing HashMap or ArrayList before stating the contract reverses the reasoning. Interfaces describe useful promises; implementations add performance characteristics and other constraints that you must inspect for the actual workload."
+          ]
+        },
+        {
+          "heading": "Trace duplicates without guessing",
+          "paragraphs": [
+            "Put lesson-A, lesson-B, and lesson-A into an ordinary list: all three entries can remain in their inserted order. Add those identifiers to a set and there are two distinct elements under its equality rules. Put key lesson-A with title Intro into a map, then put the same key with title Introduction: the second put replaces the associated value. A map does not hold two separate mappings for the same key. If your domain allows several revisions per lesson, model the revision in the key or store an explicit collection of revisions."
+          ],
+          "code": {
+            "language": "java",
+            "source": "import java.util.HashMap;\nimport java.util.Map;\n\nclass Titles {\n    public static void main(String[] args) {\n        Map<String, String> titles = new HashMap<>();\n        titles.put(\"lesson-A\", \"Intro\");\n        titles.put(\"lesson-A\", \"Introduction\");\n        System.out.println(titles.size());  // 1\n        System.out.println(titles.get(\"lesson-A\"));  // Introduction\n    }\n}"
+          }
+        },
+        {
+          "heading": "Equality is part of the design",
+          "paragraphs": [
+            "Hash-based collections depend on compatible equals and hashCode behavior. Imagine a mutable key whose equality depends on a title field. Insert the key while its title is Intro, then change the field to Basics. The key is still an object, but the collection’s lookup assumptions may no longer hold because the value affecting equality changed while it was stored. Prefer stable identifiers as keys, and define equality deliberately for domain types. A field used only for display often makes a poor identity."
+          ]
+        },
+        {
+          "heading": "Do not infer order or immutability from appearance",
+          "paragraphs": [
+            "A HashMap does not promise the presentation order a learner expects. If the interface needs lesson order, store or derive that order using a structure with an appropriate guarantee. Likewise, an unmodifiable collection prevents supported structural changes through that collection, but does not automatically make mutable element objects immutable. A copied outer collection can still refer to shared elements. Separate the ownership and mutability of the container from those of the objects it contains when designing an API boundary."
+          ]
+        },
+        {
+          "heading": "Choose a small behavior test",
+          "paragraphs": [
+            "Write tests for the domain promise rather than for a coincidental internal layout. Verify that completing a lesson twice does not increase a distinct-completion count, that a course sequence preserves the published order, and that renaming a title does not lose lookup by stable lesson identifier. Then measure if performance becomes a real concern. Different implementations can have different costs for lookup, insertion, and iteration. A well-chosen contract gives you room to change implementation while preserving what callers can rely on."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "You need an ordered syllabus, a unique set of completed lesson IDs, and a title lookup by stable lesson ID. Choose an interface for each. Explain why a mutable title object should not be used as the lookup key.",
+        "solution": "Use List for the ordered syllabus, Set for unique completed IDs, and Map for ID-to-title lookup. A key whose equals or hashCode inputs change while stored can invalidate a hash-based map’s lookup assumptions; use a stable identifier key instead."
+      },
+      "references": [
+        {
+          "label": "Java API: List contract",
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+        },
+        {
+          "label": "Java API: Set contract",
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html"
+        },
+        {
+          "label": "Java API: Map contract",
+          "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cpp-values-and-ownership",
+      "courseId": "cpp",
+      "title": "Values, references, and ownership that can be explained",
+      "summary": "Use standard containers and scoped resource owners to make lifetimes visible.",
+      "objectives": [
+        "Distinguish a copied value from an alias",
+        "Trace destruction at the end of a scope",
+        "Recognize a dangling reference and choose a safer return value"
+      ],
+      "sections": [
+        {
+          "heading": "Ask who keeps the object alive",
+          "paragraphs": [
+            "A C++ object has a lifetime, and another variable can refer to it without extending that lifetime in general. Begin with ordinary values: a std::vector owns storage for its elements and releases that storage through its normal resource management. A reference to a vector provides another way to access the same object; it does not become a second independent vector. Explaining these relationships is more useful than treating every parameter as a mysterious address or assuming all objects need explicit dynamic allocation."
+          ]
+        },
+        {
+          "heading": "Trace a copy and an alias",
+          "paragraphs": [
+            "Create vector original with values 3 and 6. Define copy by copying original, and define alias as a reference to original. Appending 9 through alias changes original to [3, 6, 9], while copy remains [3, 6]. This example is about vectors of integers; copying a container of owning or non-owning handles requires reasoning about the handle types too. Read the element type as well as the container type before concluding what a copy duplicates."
+          ],
+          "code": {
+            "language": "cpp",
+            "source": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> original{3, 6};\n    auto copy = original;\n    auto& alias = original;\n    alias.push_back(9);\n    std::cout << original.size() << \" \" << copy.size() << \"\\n\";  // 3 2\n}"
+          }
+        },
+        {
+          "heading": "Tie resources to scope",
+          "paragraphs": [
+            "Resource Acquisition Is Initialization, commonly called RAII, associates a resource with an object that manages its lifetime. A scoped file stream can close its file, and a scoped lock owner can release its lock when the owner is destroyed. This applies during normal scope exit and relevant stack unwinding paths. It reduces the number of manual cleanup branches a programmer must maintain. It does not mean that failures, process termination, or every operating-system resource concern disappear; the owner’s documented contract still matters."
+          ]
+        },
+        {
+          "heading": "Reject a reference to a departed object",
+          "paragraphs": [
+            "A function that creates a local vector and returns a reference to it leaves the caller referring to an object whose lifetime has ended. The source may compile with a warning, but compilation does not make the reference valid. Returning the vector by value expresses transfer of a result safely and allows language and library mechanisms to handle construction or movement as applicable. Do not return a pointer to the local object as a cosmetic repair; the same lifetime problem remains."
+          ]
+        },
+        {
+          "heading": "Make ownership explicit only where needed",
+          "paragraphs": [
+            "Prefer ordinary values and standard containers when they express the model. When dynamic ownership is required, use an appropriate owner such as std::unique_ptr for exclusive ownership instead of an unexplained owning raw pointer. A non-owning pointer or reference can still be useful, but the API must make the owner and validity period understandable. Test a small object graph and draw which object owns which resource. Clear ownership reduces both leaks and use-after-lifetime errors without requiring every relationship to become shared ownership."
+          ]
+        }
+      ],
+      "exercise": {
+        "prompt": "A function creates a local std::vector<int> and returns const std::vector<int>& to it. Why is the result unsafe, and what return type would you choose for a newly computed sequence?",
+        "solution": "The local vector is destroyed when the function exits, so the returned reference dangles. Return std::vector<int> by value for a newly computed sequence. A const qualifier prevents modification through a reference but does not extend this local object’s lifetime."
+      },
+      "references": [
+        {
+          "label": "C++ Core Guidelines: RAII and resource management",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rr-raii"
+        },
+        {
+          "label": "C++ Core Guidelines: smart pointer ownership",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rr-smart"
+        }
+      ],
+      "status": "draft"
     }
   ]
 }

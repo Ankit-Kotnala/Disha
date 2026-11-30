@@ -1,33 +1,37 @@
 ---
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import { curriculumCourses, courseChapters, courseResources, courseGuides, plannedLessonCount, type CurriculumCourse } from '../../../data/library';
+import { curriculumCourses, courseChapters, courseResources, courseGuides, courseQuestions, plannedLessonCount, type CurriculumCourse } from '../../../data/library';
 import { siteUrl } from '../../../utils/paths';
 export function getStaticPaths() { return curriculumCourses.map(course => ({ params: { course: course.id }, props: { course } })); }
 const { course } = Astro.props as { course: CurriculumCourse };
-const chapters = courseChapters(course.id), resources = courseResources(course.id), guides = courseGuides(course.id);
+const chapters = courseChapters(course.id), resources = courseResources(course.id), guides = courseGuides(course.id), questions = courseQuestions(course.id);
 ---
 <SiteLayout title={`${course.title} · OpenLearning`} description={course.description}>
-  <div class="shell course-overview research-course">
+  <div class="shell course-overview research-course" data-library-course>
     <Breadcrumbs items={[{ label: 'Courses', href: '/paths/' }, { label: course.title }]} />
     <header class="course-intro">
       <div class="course-intro-kicker"><span>{course.category}</span><span class="research-status">Learning library</span></div>
       <h1>{course.title}</h1><p class="course-description">{course.description}</p>
-      <div class="course-details"><span>{course.level}</span><span>{chapters.length} starter chapters</span><span>{resources.length} references</span></div>
-      {course.id === 'python' && <div class="path-action-row"><a class="button button-lime" href={siteUrl('/paths/python-and-data-foundations/')}>Open the Python lessons</a></div>}
+      <div class="course-details"><span>{course.level}</span><span>{chapters.length} readable chapters</span><span>{questions.length} practice questions</span><span>{resources.length} references</span></div>
+      <div class="path-action-row">{chapters[0] && <a class="button button-lime" data-library-continue href={siteUrl(`/courses/${course.id}/${chapters[0].id}/`)}>Start reading</a>}<a class="button button-outline" href={siteUrl(`/practice/?course=${course.id}`)}>Practise questions</a>{course.id === 'python' && <a class="button button-outline" href={siteUrl('/paths/python-and-data-foundations/')}>Python guided lessons</a>}</div>
+      <p class="library-reading-progress" data-library-progress aria-live="polite">{chapters.length} original draft chapters ready to read</p>
     </header>
     <div class="research-layout">
-      <nav class="research-nav" aria-label="Course sections"><strong>In this library</strong><a href="#read">Start reading</a><a href="#guides">Download study guides</a><a href="#curriculum">Learning sequence</a><a href="#references">Books & references</a></nav>
+      <nav class="research-nav" aria-label="Course sections"><strong>In this library</strong><a href="#read">Read chapters</a><a href="#practice">Practise & review</a>{guides.length > 0 && <a href="#guides">Download study guide</a>}<a href="#curriculum">Full topic map</a><a href="#references">Books & references</a></nav>
       <div class="research-main">
-        <section id="read"><h2>Start reading</h2><p class="research-note">These original starter chapters are community drafts. The learning sequence below shows topics still planned for the course.</p>
-          {chapters.length ? <ul class="research-reading-list">{chapters.map(chapter => <li><a href={siteUrl(`/courses/${course.id}/${chapter.id}/`)} data-learning-transition={chapter.title}><strong>{chapter.title}</strong><span>{chapter.summary}</span><small>Community draft →</small></a></li>)}</ul> : <p>Original chapters are being planned. Start with the free references below.</p>}
+        <section id="read"><h2>Read at your own pace</h2><p class="research-note">Open any chapter. These original community drafts are available now; the full topic map below shows what comes next.</p>
+          {chapters.length ? <ol class="research-reading-list chapter-reading-list">{chapters.map((chapter,index) => <li><span class="chapter-list-index">{String(index + 1).padStart(2,'0')}</span><a href={siteUrl(`/courses/${course.id}/${chapter.id}/`)} data-library-chapter={chapter.id}><strong>{chapter.title}</strong><span>{chapter.summary}</span><small data-library-chapter-status>Ready to read · Community draft</small></a></li>)}</ol> : <p>Original chapters are being planned. Start with the free references below.</p>}
         </section>
-        <section id="guides"><h2>Download study guides</h2>{guides.length ? <ul class="research-reading-list">{guides.map(guide => <li><a href={siteUrl(guide.href)} download><strong>{guide.title}</strong><span>{guide.description}</span><small>PDF · {guide.pages} pages · Download ↓</small></a></li>)}</ul> : <p>A downloadable guide is planned for this subject.</p>}</section>
-        <section id="curriculum"><h2>Learning sequence</h2><p class="research-note">{plannedLessonCount(course)} planned topics. Each outline includes a practice task and an official reference; it is not a published lesson.</p>
-          {course.modules.map((module, index) => <details class="research-module" open={index === 0}><summary><span>{String(index + 1).padStart(2, '0')} · {module.title}</span><small>{module.lessons.length} topics</small></summary><ol>{module.lessons.map(lesson => <li><h3>{chapters.some(chapter => chapter.id === lesson.id) ? <a href={siteUrl(`/courses/${course.id}/${lesson.id}/`)}>{lesson.title}</a> : lesson.title}</h3><ul>{lesson.objectives.map(objective => <li>{objective}</li>)}</ul><p><strong>Practice:</strong> {lesson.practice}</p>{lesson.referenceUrls[0] && <a href={lesson.referenceUrls[0]} target="_blank" rel="noreferrer">Read the reference ↗</a>}<span class="research-planned">{chapters.some(chapter => chapter.id === lesson.id) ? 'Draft chapter available' : 'Planned'}</span></li>)}</ol></details>)}
+        <section id="practice" class="course-practice-section"><div><h2>Learn it. Check it. Try again.</h2><p>{questions.length} original questions with worked explanations and source references. Filter by difficulty, revisit mistakes, and save your attempt as you go.</p><a class="button button-outline" href={siteUrl(`/practice/?course=${course.id}`)}>Open {course.title} practice</a></div></section>
+        {guides.length > 0 && <section id="guides"><h2>Take a study guide with you</h2><ul class="research-reading-list">{guides.map(guide => <li><a href={siteUrl(guide.href)} download><strong>{guide.title}</strong><span>{guide.description}</span><small>Download PDF · {guide.pages} pages · Original material</small></a></li>)}</ul></section>}
+        <section id="curriculum"><h2>The full topic map</h2><p class="research-note">{plannedLessonCount(course)} planned topics, organized into modules. Every outline includes objectives, a practice task, and a reference. “Planned” topics are outlines, not complete lessons.</p>
+          <label class="curriculum-search"><span>Find a topic in this course</span><input type="search" data-curriculum-search placeholder="Type a topic or concept" /></label><p data-curriculum-empty hidden role="status">No matching topics. Try another term.</p>
+          {course.modules.map((module, index) => <details class="research-module" data-curriculum-module><summary><span>{String(index + 1).padStart(2, '0')} · {module.title}</span><small>{module.lessons.length} topics <span aria-hidden="true">⌄</span></small></summary><ol>{module.lessons.map(lesson => <li data-curriculum-topic data-search={[module.title, lesson.title,...lesson.objectives,lesson.practice].join(' ').toLowerCase()}><h3>{chapters.some(chapter => chapter.id === lesson.id) ? <a href={siteUrl(`/courses/${course.id}/${lesson.id}/`)}>{lesson.title}</a> : lesson.title}</h3><ul>{lesson.objectives.map(objective => <li>{objective}</li>)}</ul><p><strong>Practice:</strong> {lesson.practice}</p>{lesson.referenceUrls[0] && <a href={lesson.referenceUrls[0]} target="_blank" rel="noreferrer">Read the primary reference</a>}<span class="research-planned">{chapters.some(chapter => chapter.id === lesson.id) ? 'Draft chapter available' : 'Planned'}</span></li>)}</ol></details>)}
         </section>
-        <section id="references"><h2>Books & references</h2><p class="research-note">Free reading at the publisher or author’s site. External materials keep their own licenses.</p><ul class="research-reading-list">{resources.map(resource => <li><a href={resource.url} target="_blank" rel="noreferrer"><strong>{resource.title} ↗</strong><span>{resource.provider} · {resource.kind}</span></a><details class="resource-rights"><summary>Source & reuse terms</summary><p>{resource.rightsNote}</p>{resource.licenseUrl && <a href={resource.licenseUrl} target="_blank" rel="noreferrer">Publisher’s terms ↗</a>}</details></li>)}</ul></section>
+        <section id="references"><h2>Books & references</h2><p class="research-note">Free reading at the publisher or author’s site. External materials keep their own licenses.</p><ul class="research-reading-list">{resources.map(resource => <li><a href={resource.url} target="_blank" rel="noreferrer"><strong>{resource.title}</strong><span>{resource.provider} · {resource.kind}</span></a><details class="resource-rights"><summary>Source & reuse terms</summary><p>{resource.rightsNote}</p>{resource.licenseUrl && <a href={resource.licenseUrl} target="_blank" rel="noreferrer">Publisher’s terms</a>}</details></li>)}</ul></section>
       </div>
     </div>
   </div>
+  <script>import '../../../scripts/library-course';</script>
 </SiteLayout>

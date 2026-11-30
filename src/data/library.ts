@@ -2,6 +2,8 @@ import curriculumData from '../../content-library/curriculum.json';
 import draftData from '../../content-library/lesson-drafts.json';
 import resourceData from '../../content-library/resources.json';
 import guideData from '../../content-library/study-guides.json';
+import questionData from '../../content-library/questions.json';
+import type { PracticeQuestion } from '../utils/practice-model';
 
 export type CurriculumLesson = { id: string; title: string; objectives: string[]; practice: string; referenceUrls: string[]; status: 'planned' };
 export type CurriculumCourse = { id: string; title: string; category: string; level: string; description: string; prerequisites: string[]; outcomes: string[]; modules: { id: string; title: string; lessons: CurriculumLesson[] }[] };
@@ -14,6 +16,8 @@ export const curriculumCourses = records<CurriculumCourse>(curriculumData, 'cour
 export const starterChapters = records<StarterChapter>(draftData, 'lessons');
 export const learningResources = records<LearningResource>(resourceData, 'resources');
 export const studyGuides = records<StudyGuide>(guideData, 'guides');
+export const questionBank = records<PracticeQuestion>(questionData, 'questions');
+export const courseQuestions = (courseId: string) => questionBank.filter(question => question.courseId === courseId);
 export const courseChapters = (courseId: string) => starterChapters.filter(chapter => chapter.courseId === courseId);
 export const courseResources = (courseId: string) => learningResources.filter(resource => resource.courseIds.includes(courseId));
 export const courseGuides = (courseId: string) => studyGuides.filter(guide => guide.courseId === courseId);

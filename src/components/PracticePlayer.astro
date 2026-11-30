@@ -1,0 +1,28 @@
+---
+import { questionBank, curriculumCourses } from '../data/library';
+const payload = JSON.stringify(questionBank).replace(/</g, '\\u003c');
+---
+<div class="practice-player" data-practice-player>
+  <form class="practice-filters" data-practice-filters>
+    <label>Subject<select name="subject" data-practice-subject><option value="all">All subjects</option>{curriculumCourses.map(course => <option value={course.id}>{course.title}</option>)}</select></label>
+    <label>Difficulty<select name="difficulty" data-practice-difficulty><option value="all">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+    <label>Question set<select name="mode" data-practice-mode><option value="all">All questions</option><option value="unanswered">Not answered yet</option><option value="missed">Needs another try</option></select></label>
+    <button type="submit" class="button button-outline">Apply filters</button>
+  </form>
+  <p class="practice-save-note" data-practice-save-note>Loading your practice…</p>
+  <div class="practice-empty" data-practice-empty hidden><h2>No questions in this set</h2><p>Try another difficulty or choose all questions. Missed questions appear after you check an answer.</p><button type="button" class="button button-outline" data-practice-show-all>Show all questions</button></div>
+  <section class="practice-question" data-practice-content hidden aria-label="Practice question">
+    <div class="practice-question-top"><span data-practice-position></span><span data-practice-topic></span></div>
+    <div class="practice-score-line"><span data-practice-score></span><span data-practice-completed hidden>Previously completed</span></div>
+    <form data-practice-answer-form>
+      <fieldset class="practice-options" data-practice-fieldset><legend data-practice-prompt></legend><div data-practice-options></div></fieldset>
+      <div class="practice-check-row"><button type="submit" class="button button-dark" data-practice-check disabled>Check answer</button><button type="button" class="practice-text-button" data-practice-try-again hidden>Try this question again</button></div>
+    </form>
+    <div class="practice-feedback" data-practice-feedback role="status" hidden><strong data-practice-result></strong><p data-practice-explanation></p><div class="practice-reference-links" data-practice-references></div></div>
+    <nav class="practice-question-nav" aria-label="Question navigation"><button type="button" class="button button-outline" data-practice-previous>Previous</button><button type="button" class="button button-outline" data-practice-next>Next question</button></nav>
+  </section>
+  <section class="practice-summary" data-practice-summary hidden aria-labelledby="practice-summary-title"><p class="course-section-kicker">YOUR PRACTICE</p><h2 id="practice-summary-title" tabindex="-1">Your results</h2><p data-practice-summary-score></p><p>Review the explanations and try the questions that need another look.</p><div class="practice-summary-actions"><button type="button" class="button button-dark" data-practice-review-missed>Review missed questions</button><button type="button" class="button button-outline" data-practice-restart>Retry this set</button></div></section>
+  <noscript><p>Interactive practice requires JavaScript. Course chapters and PDF guides remain available to read.</p></noscript>
+  <script type="application/json" data-practice-data set:html={payload} />
+</div>
+<script>import '../scripts/mcq-practice';</script>

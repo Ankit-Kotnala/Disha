@@ -14,7 +14,7 @@ Keep the landing page focused on search. Course discovery uses the existing topi
 
 ## Curriculum scope and order
 
-The registry covers Python, Java, C++, AWS, system design, OOP, computer networks, operating systems, DSA, SQL, Git/Linux, web development, and security. Each course records prerequisites, outcomes, modules, objectives, practice tasks, and primary references in `content-library/curriculum.json`.
+The registry covers 29 subjects, from programming and classical computer science through modern frameworks, cloud infrastructure, data engineering, machine learning, and generative AI. Each course records prerequisites, outcomes, modules, objectives, practice tasks, and primary references in `content-library/curriculum.json`. See the [generated inventory](library-inventory.md) and [expansion evidence](knowledge-expansion.md) for the exact scope and remaining gaps.
 
 - **Programming foundations**: Python or Java/C++, then control flow, functions, collections, debugging, tests, files, and small projects. Teach OOP with examples across languages, and explain composition and interfaces alongside inheritance.
 - **Computer science foundations**: DSA, networks, and operating systems. Connect complexity to measured workloads; connect processes, memory, and sockets to code learners can inspect.
@@ -69,6 +69,7 @@ The importer creates only these collections in `openlearning`:
 - `learning_lesson_drafts`
 - `learning_resources`
 - `learning_study_guides`
+- `learning_questions`
 - `learning_imports`
 
 It upserts stable IDs, records source hashes and import provenance, verifies the imported IDs, and never deletes records or modifies users, sessions, or progress. PDF binaries stay in static storage; MongoDB stores their metadata and relative URLs. A later editorial tool can export approved changes back into a pull request, preserving the open-source review process.
@@ -78,3 +79,5 @@ It upserts stable IDs, records source hashes and import provenance, verifies the
 Run the library validator, application tests, type checks, and static build before publishing. Check PDFs for usable links, pagination, and small text. Review the new routes under `/OpenLearning/`, including direct entry, search, keyboard navigation, downloads, and narrow screens.
 
 Future work includes full lesson conversion for each roadmap, more reviewed exercises, runnable programming sandboxes, and a contributor-facing editorial queue. These features are planned; the initial resource collection does not claim to implement them.
+
+The [learning experience brief](learning-experience-brief.md) describes the implemented reading and practice workflow. Current attempts, filters, and question position save in browser storage separately for guests and each signed-in account. Correct MCQ completion and read chapters also use the existing progress service; the complete attempt history is not a cross-device assessment record.

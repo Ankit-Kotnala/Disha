@@ -1,0 +1,14 @@
+---
+import type { CurriculumCourse, StarterChapter } from '../data/library';
+import { siteUrl } from '../utils/paths';
+interface Props { course: CurriculumCourse; chapter: StarterChapter; siblings: StarterChapter[] }
+const { course, chapter, siblings } = Astro.props;
+---
+<nav class="reading-navigation" aria-label="Reading navigation">
+  <a class="reading-course-back" href={siteUrl(`/courses/${course.id}/`)}>{course.title} overview</a>
+  <strong>Chapters</strong>
+  {siblings.map((item,index) => <a class="reading-chapter-link" href={siteUrl(`/courses/${course.id}/${item.id}/`)} aria-current={item.id === chapter.id ? 'page' : undefined}><span>{String(index + 1).padStart(2,'0')}</span>{item.title}</a>)}
+  <strong>In this chapter</strong>
+  {chapter.sections.map((section,index) => <a class="reading-section-link" data-reading-section-link href={`#section-${index + 1}`}>{section.heading}</a>)}
+  <a class="reading-practice-link" href={siteUrl(`/practice/?course=${course.id}`)}>Practise this subject</a>
+</nav>

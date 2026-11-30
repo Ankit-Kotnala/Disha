@@ -345,7 +345,8 @@
     "provider": "Raft authors and contributors",
     "url": "https://raft.github.io/",
     "courseIds": [
-      "system-design"
+      "system-design",
+      "distributed-systems"
     ],
     "kind": "documentation",
     "access": "free",
@@ -371,7 +372,8 @@
     "provider": "Apache Software Foundation",
     "url": "https://kafka.apache.org/documentation/",
     "courseIds": [
-      "system-design"
+      "system-design",
+      "distributed-systems"
     ],
     "kind": "documentation",
     "access": "free",
@@ -716,7 +718,8 @@
     "url": "https://docs.docker.com/learn/",
     "courseIds": [
       "git-linux",
-      "system-design"
+      "system-design",
+      "containers-kubernetes"
     ],
     "kind": "course",
     "access": "free",
@@ -897,5 +900,1070 @@
     "access": "free",
     "rightsNote": "Selected tutorial pages are free to read; paid products are separate. Link only; no copying of articles, questions, illustrations or bulk course content.",
     "redistribution": "link-only"
+  },
+  {
+    "id": "reference-c11-draft",
+    "title": "C11 committee draft N1570 (2011, historical reference)",
+    "provider": "ISO/IEC JTC1/SC22/WG14",
+    "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "courseIds": [
+      "c"
+    ],
+    "kind": "standard",
+    "access": "free",
+    "rightsNote": "The standards committee makes this historical draft freely readable. It is copyrighted and is not the current C standard. Link to the committee PDF; no local copy or redistribution permission is asserted.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-gcc-invocation",
+    "title": "GCC compilation stages and invocation",
+    "provider": "GNU Compiler Collection",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html",
+    "courseIds": [
+      "c"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-gcc-warnings",
+    "title": "GCC warning options",
+    "provider": "GNU Compiler Collection",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+    "courseIds": [
+      "c"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-gcc-instrumentation",
+    "title": "GCC runtime checks and instrumentation",
+    "provider": "GNU Compiler Collection",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html",
+    "courseIds": [
+      "c"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-valgrind",
+    "title": "Valgrind quick start",
+    "provider": "Valgrind project",
+    "url": "https://valgrind.org/docs/manual/quick-start.html",
+    "courseIds": [
+      "c"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-js-guide",
+    "title": "JavaScript Guide",
+    "provider": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "courseIds": [
+      "javascript-typescript"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-ecmascript",
+    "title": "ECMAScript language specification",
+    "provider": "Ecma TC39",
+    "url": "https://tc39.es/ecma262/",
+    "courseIds": [
+      "javascript-typescript"
+    ],
+    "kind": "standard",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-js-async",
+    "title": "Asynchronous JavaScript learning module",
+    "provider": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS",
+    "courseIds": [
+      "javascript-typescript"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-typescript-handbook",
+    "title": "TypeScript Handbook",
+    "provider": "TypeScript team",
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "courseIds": [
+      "javascript-typescript"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-typescript-config",
+    "title": "TSConfig reference",
+    "provider": "TypeScript team",
+    "url": "https://www.typescriptlang.org/tsconfig/",
+    "courseIds": [
+      "javascript-typescript"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-react-learn",
+    "title": "Learn React",
+    "provider": "React team",
+    "url": "https://react.dev/learn",
+    "courseIds": [
+      "react"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-react-thinking",
+    "title": "Thinking in React",
+    "provider": "React team",
+    "url": "https://react.dev/learn/thinking-in-react",
+    "courseIds": [
+      "react"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-react-state",
+    "title": "Managing state",
+    "provider": "React team",
+    "url": "https://react.dev/learn/managing-state",
+    "courseIds": [
+      "react"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-react-escape",
+    "title": "React escape hatches",
+    "provider": "React team",
+    "url": "https://react.dev/learn/escape-hatches",
+    "courseIds": [
+      "react"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-react-effects",
+    "title": "You might not need an Effect",
+    "provider": "React team",
+    "url": "https://react.dev/learn/you-might-not-need-an-effect",
+    "courseIds": [
+      "react"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-node-intro",
+    "title": "Introduction to Node.js",
+    "provider": "Node.js project",
+    "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
+    "courseIds": [
+      "nodejs"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-node-loop",
+    "title": "The Node.js event loop, timers, and nextTick",
+    "provider": "Node.js project",
+    "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick",
+    "courseIds": [
+      "nodejs"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-node-streams",
+    "title": "Node.js stream API",
+    "provider": "Node.js project",
+    "url": "https://nodejs.org/api/stream.html",
+    "courseIds": [
+      "nodejs"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-node-test",
+    "title": "Node.js test runner",
+    "provider": "Node.js project",
+    "url": "https://nodejs.org/api/test.html",
+    "courseIds": [
+      "nodejs",
+      "software-testing"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-node-modules",
+    "title": "Node.js CommonJS modules",
+    "provider": "Node.js project",
+    "url": "https://nodejs.org/api/modules.html",
+    "courseIds": [
+      "nodejs"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-rust-book",
+    "title": "The Rust Programming Language",
+    "provider": "Rust project",
+    "url": "https://doc.rust-lang.org/book/",
+    "courseIds": [
+      "rust"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-rust-example",
+    "title": "Rust by Example",
+    "provider": "Rust project",
+    "url": "https://doc.rust-lang.org/rust-by-example/",
+    "courseIds": [
+      "rust"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-rust-cargo",
+    "title": "The Cargo Book",
+    "provider": "Rust project",
+    "url": "https://doc.rust-lang.org/cargo/",
+    "courseIds": [
+      "rust"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-rust-std",
+    "title": "Rust standard library",
+    "provider": "Rust project",
+    "url": "https://doc.rust-lang.org/std/",
+    "courseIds": [
+      "rust"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-rust-learn",
+    "title": "Rust learning paths",
+    "provider": "Rust project",
+    "url": "https://rust-lang.org/learn/",
+    "courseIds": [
+      "rust"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-go-tutorial",
+    "title": "Go tutorials",
+    "provider": "Go team",
+    "url": "https://go.dev/doc/tutorial/",
+    "courseIds": [
+      "go"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-go-tour",
+    "title": "A Tour of Go",
+    "provider": "Go team",
+    "url": "https://go.dev/tour/",
+    "courseIds": [
+      "go"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-go-spec",
+    "title": "The Go Programming Language Specification",
+    "provider": "Go team",
+    "url": "https://go.dev/ref/spec",
+    "courseIds": [
+      "go"
+    ],
+    "kind": "standard",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-effective-go",
+    "title": "Effective Go (foundational guidance)",
+    "provider": "Go team",
+    "url": "https://go.dev/doc/effective_go",
+    "courseIds": [
+      "go"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-go-pipelines",
+    "title": "Go concurrency patterns: pipelines and cancellation",
+    "provider": "Go team",
+    "url": "https://go.dev/blog/pipelines",
+    "courseIds": [
+      "go"
+    ],
+    "kind": "article",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-riscv-specs",
+    "title": "Ratified RISC-V specifications",
+    "provider": "RISC-V International",
+    "url": "https://riscv.org/specifications/ratified/",
+    "courseIds": [
+      "computer-architecture"
+    ],
+    "kind": "standard",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-riscv-manual",
+    "title": "RISC-V Instruction Set Manual source",
+    "provider": "RISC-V International",
+    "url": "https://github.com/riscv/riscv-isa-manual",
+    "courseIds": [
+      "computer-architecture"
+    ],
+    "kind": "repository",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-nand2tetris",
+    "title": "Nand to Tetris course materials",
+    "provider": "Noam Nisan and Shimon Schocken",
+    "url": "https://www.nand2tetris.org/course",
+    "courseIds": [
+      "computer-architecture"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "The authors provide course materials and projects to read at their site. This reference does not include the commercial textbook or imply that all associated course offerings are free. Link only; follow each item’s terms.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-mit-computation",
+    "title": "Computation Structures (Spring 2017 archive)",
+    "provider": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/",
+    "courseIds": [
+      "computer-architecture"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-xv6-2024",
+    "title": "xv6 teaching operating system (2024 course archive)",
+    "provider": "MIT PDOS",
+    "url": "https://pdos.csail.mit.edu/6.828/2024/xv6.html",
+    "courseIds": [
+      "computer-architecture"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-llvm-tutorial",
+    "title": "LLVM frontend tutorial",
+    "provider": "LLVM project",
+    "url": "https://llvm.org/docs/tutorial/",
+    "courseIds": [
+      "compilers"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-llvm-ir",
+    "title": "LLVM Language Reference Manual",
+    "provider": "LLVM project",
+    "url": "https://llvm.org/docs/LangRef.html",
+    "courseIds": [
+      "compilers"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-clang-ast",
+    "title": "Introduction to the Clang AST",
+    "provider": "LLVM project",
+    "url": "https://clang.llvm.org/docs/IntroductionToTheClangAST.html",
+    "courseIds": [
+      "compilers"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-bison",
+    "title": "GNU Bison manual",
+    "provider": "GNU project",
+    "url": "https://www.gnu.org/software/bison/manual/",
+    "courseIds": [
+      "compilers"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-crafting-interpreters",
+    "title": "Crafting Interpreters (author’s online edition)",
+    "provider": "Robert Nystrom",
+    "url": "https://craftinginterpreters.com/contents.html",
+    "courseIds": [
+      "compilers"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "The author provides this edition for free reading on the book website. This catalog links to that authorized edition and does not download, mirror, or infer redistribution rights for the book or illustrations.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-kubernetes-concepts",
+    "title": "Kubernetes concepts",
+    "provider": "Kubernetes project",
+    "url": "https://kubernetes.io/docs/concepts/",
+    "courseIds": [
+      "containers-kubernetes"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-kubernetes-basics",
+    "title": "Learn Kubernetes basics",
+    "provider": "Kubernetes project",
+    "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+    "courseIds": [
+      "containers-kubernetes"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-helm",
+    "title": "Helm documentation",
+    "provider": "Helm project",
+    "url": "https://helm.sh/docs/",
+    "courseIds": [
+      "containers-kubernetes"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-oci-runtime",
+    "title": "Open Container Initiative runtime specification",
+    "provider": "Open Container Initiative",
+    "url": "https://github.com/opencontainers/runtime-spec",
+    "courseIds": [
+      "containers-kubernetes"
+    ],
+    "kind": "standard",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-sre-workbook",
+    "title": "The Site Reliability Workbook (online edition)",
+    "provider": "Google SRE",
+    "url": "https://sre.google/workbook/table-of-contents/",
+    "courseIds": [
+      "devops-observability"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "Google hosts an authorized free online edition. Link to the provider’s chapters; this catalog does not mirror the book or assume rights to redistribute its figures or text.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-otel-concepts",
+    "title": "OpenTelemetry concepts",
+    "provider": "OpenTelemetry project",
+    "url": "https://opentelemetry.io/docs/concepts/",
+    "courseIds": [
+      "devops-observability"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-prometheus-overview",
+    "title": "Prometheus overview",
+    "provider": "Prometheus project",
+    "url": "https://prometheus.io/docs/introduction/overview/",
+    "courseIds": [
+      "devops-observability"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-github-actions",
+    "title": "GitHub Actions documentation",
+    "provider": "GitHub",
+    "url": "https://docs.github.com/en/actions",
+    "courseIds": [
+      "devops-observability"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-terraform-intro",
+    "title": "Introduction to Terraform",
+    "provider": "HashiCorp",
+    "url": "https://developer.hashicorp.com/terraform/intro",
+    "courseIds": [
+      "devops-observability"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-mit-distributed",
+    "title": "Distributed Systems course (6.5840)",
+    "provider": "MIT PDOS",
+    "url": "https://pdos.csail.mit.edu/6.824/",
+    "courseIds": [
+      "distributed-systems"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-lamport-time",
+    "title": "Time, Clocks, and the Ordering of Events (1978)",
+    "provider": "Leslie Lamport",
+    "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+    "courseIds": [
+      "distributed-systems"
+    ],
+    "kind": "paper",
+    "access": "free",
+    "rightsNote": "The author links this historical research paper for reading. Copyright and publication rights remain with their holders. This catalog provides the author-hosted link and does not mirror the PDF.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-spanner",
+    "title": "Spanner: Google’s Globally-Distributed Database (2012)",
+    "provider": "Google Research",
+    "url": "https://research.google/pubs/spanner-googles-globally-distributed-database/",
+    "courseIds": [
+      "distributed-systems"
+    ],
+    "kind": "paper",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-spark-sql",
+    "title": "Spark SQL, DataFrames and Datasets guide",
+    "provider": "Apache Software Foundation",
+    "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+    "courseIds": [
+      "data-engineering"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-beam-guide",
+    "title": "Apache Beam programming guide",
+    "provider": "Apache Software Foundation",
+    "url": "https://beam.apache.org/documentation/programming-guide/",
+    "courseIds": [
+      "data-engineering"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-arrow",
+    "title": "Apache Arrow documentation",
+    "provider": "Apache Software Foundation",
+    "url": "https://arrow.apache.org/docs/",
+    "courseIds": [
+      "data-engineering"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-airflow",
+    "title": "Airflow architecture overview",
+    "provider": "Apache Software Foundation",
+    "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+    "courseIds": [
+      "data-engineering"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-dbt-intro",
+    "title": "Introduction to dbt",
+    "provider": "dbt Labs",
+    "url": "https://docs.getdbt.com/docs/introduction",
+    "courseIds": [
+      "data-engineering"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-google-ml",
+    "title": "Machine Learning Crash Course",
+    "provider": "Google",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "courseIds": [
+      "machine-learning"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-sklearn",
+    "title": "scikit-learn user guide",
+    "provider": "scikit-learn developers",
+    "url": "https://scikit-learn.org/stable/user_guide.html",
+    "courseIds": [
+      "machine-learning"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-pytorch",
+    "title": "PyTorch tutorials",
+    "provider": "PyTorch contributors",
+    "url": "https://docs.pytorch.org/tutorials/",
+    "courseIds": [
+      "machine-learning"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-tensorflow",
+    "title": "TensorFlow tutorials",
+    "provider": "TensorFlow team",
+    "url": "https://www.tensorflow.org/tutorials",
+    "courseIds": [
+      "machine-learning"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-d2l",
+    "title": "Dive into Deep Learning (author-hosted online book)",
+    "provider": "Dive into Deep Learning authors",
+    "url": "https://d2l.ai/",
+    "courseIds": [
+      "machine-learning"
+    ],
+    "kind": "book",
+    "access": "free",
+    "rightsNote": "The authors host a free online edition. This catalog supplies an authorized reading link. Refer to the site’s separate text, code, and asset licenses before reusing any material; no mirror is supplied.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-transformers",
+    "title": "Transformers documentation",
+    "provider": "Hugging Face",
+    "url": "https://huggingface.co/docs/transformers/index",
+    "courseIds": [
+      "generative-ai"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-claude-intro",
+    "title": "Claude platform documentation",
+    "provider": "Anthropic",
+    "url": "https://platform.claude.com/docs/en/intro",
+    "courseIds": [
+      "generative-ai"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-gemini-docs",
+    "title": "Gemini API documentation",
+    "provider": "Google",
+    "url": "https://aistudio.google.com/docs",
+    "courseIds": [
+      "generative-ai"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-owasp-genai",
+    "title": "OWASP Top 10 for LLM Applications",
+    "provider": "OWASP GenAI Security Project",
+    "url": "https://genai.owasp.org/llm-top-10/",
+    "courseIds": [
+      "generative-ai"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-hf-llm-course",
+    "title": "Hugging Face LLM course",
+    "provider": "Hugging Face",
+    "url": "https://huggingface.co/learn/llm-course/chapter1/1",
+    "courseIds": [
+      "generative-ai"
+    ],
+    "kind": "course",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-pytest",
+    "title": "pytest documentation",
+    "provider": "pytest contributors",
+    "url": "https://docs.pytest.org/en/stable/",
+    "courseIds": [
+      "software-testing"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-junit",
+    "title": "JUnit user guide",
+    "provider": "JUnit team",
+    "url": "https://docs.junit.org/current/user-guide/",
+    "courseIds": [
+      "software-testing"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-playwright",
+    "title": "Playwright introduction",
+    "provider": "Microsoft Playwright",
+    "url": "https://playwright.dev/docs/intro",
+    "courseIds": [
+      "software-testing"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-testing-library",
+    "title": "Testing Library guiding principles",
+    "provider": "Testing Library contributors",
+    "url": "https://testing-library.com/docs/guiding-principles/",
+    "courseIds": [
+      "software-testing"
+    ],
+    "kind": "documentation",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-internet-history",
+    "title": "Internet History",
+    "provider": "Computer History Museum",
+    "url": "https://www.computerhistory.org/internethistory/",
+    "courseIds": [
+      "software-history"
+    ],
+    "kind": "history",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-c-history",
+    "title": "The Development of the C Language (1993)",
+    "provider": "Dennis M. Ritchie / Bell Labs",
+    "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html",
+    "courseIds": [
+      "software-history"
+    ],
+    "kind": "paper",
+    "access": "free",
+    "rightsNote": "The author’s historical paper is available through Bell Labs. It identifies ACM copyright and permission limits. This catalog supplies a reading link only and does not reproduce the paper.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-python-history",
+    "title": "Python FAQ: history and design decisions",
+    "provider": "Python Software Foundation",
+    "url": "https://docs.python.org/3/faq/general.html",
+    "courseIds": [
+      "software-history"
+    ],
+    "kind": "history",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-web-history",
+    "title": "A Little History of the World Wide Web",
+    "provider": "World Wide Web Consortium",
+    "url": "https://www.w3.org/History.html",
+    "courseIds": [
+      "software-history"
+    ],
+    "kind": "history",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
+  },
+  {
+    "id": "reference-ipv4-history",
+    "title": "RFC 791: Internet Protocol (1981, updated by later RFCs)",
+    "provider": "RFC Editor",
+    "url": "https://www.rfc-editor.org/info/rfc791/",
+    "courseIds": [
+      "software-history"
+    ],
+    "kind": "standard",
+    "access": "free",
+    "rightsNote": "Free to read at the official provider. This catalog links to the source; it does not reproduce it or assert permission to redistribute it. Product use, hosted labs, and certificates may have separate costs.",
+    "redistribution": "link-only",
+    "reviewedAt": "2026-12-01"
   }
 ]

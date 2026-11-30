@@ -6,6 +6,7 @@ This directory stores original curriculum plans, original draft chapters, an ext
 - `lesson-drafts.json`: original starter chapters awaiting review.
 - `resources.json`: authoritative external references, including book rights notes.
 - `study-guides.json`: downloadable original PDFs and editable source locations.
+- `questions.json`: original MCQs, stable answer IDs, explanations, difficulty, primary sources, and review status.
 
 Original instructional text follows [CC BY-SA 4.0](../CONTENT_LICENSE.md). Third-party resources retain their own licenses; the catalog grants no additional rights to mirror them.
 
@@ -20,6 +21,8 @@ npm run import-library --prefix server -- --apply
 The first importer command is a dry run. The apply command reads `MONGODB_URI` privately from `server/.env` or the process environment and upserts the registry into dedicated `learning_*` collections in the `openlearning` database. It verifies the imported IDs and prints counts only. It does not delete data or change accounts/progress. Re-running it updates the same IDs. Import errors return a nonzero status and should be fixed before publication.
 
 Keep canonical edits in these source files, then import again. PDFs are stored under `public/study-guides`, not as database binaries. The application renders the registry at build time, so reading remains fast and works on GitHub Pages even if MongoDB is temporarily unavailable.
+
+The reading desk supports chapter/section navigation, text size, focus mode, and explicit chapter completion. Practice is one question at a time, with subject/difficulty filters, feedback after checking, retries, and a missed-question view. Attempts stay in account-isolated browser storage; successful questions and chapter completion use the existing account progress sync. The current attempt itself does not yet sync between devices.
 
 MongoDB stores each source record in a canonical `content` object, with query fields and provenance alongside it. A re-import replaces that object and reads it back for equality verification; it preserves unrelated document fields and never removes records that disappeared from a source file. Retiring content requires a separate reviewed change.
 

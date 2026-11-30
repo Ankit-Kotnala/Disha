@@ -9,6 +9,7 @@ const collections = [
   ['learning_lesson_drafts', library.drafts, library.files.drafts],
   ['learning_resources', library.resources, library.files.resources],
   ['learning_study_guides', library.guides, library.files.guides],
+  ['learning_questions', library.questions, library.files.questions],
 ];
 if (!process.argv.includes('--apply')) {
   console.log(JSON.stringify({ mode: 'dry-run', database: 'openlearning', counts: library.counts, collections: collections.map(([name]) => name) }, null, 2));
@@ -34,7 +35,7 @@ try {
       upsert: true,
     } })), { ordered: true });
     if (name === 'learning_resources') await collection.createIndex({ courseIds: 1 });
-    if (name === 'learning_lesson_plans' || name === 'learning_lesson_drafts' || name === 'learning_study_guides') await collection.createIndex({ courseId: 1 });
+    if (['learning_lesson_plans', 'learning_lesson_drafts', 'learning_study_guides', 'learning_questions'].includes(name)) await collection.createIndex({ courseId: 1 });
     const saved = await collection.find({ _id: { $in: records.map(record => record.id) } }, { projection: { content: 1 } }).toArray();
     const expected = new Map(records.map(record => [record.id, JSON.stringify(record)]));
     if (saved.length !== records.length || saved.some(record => JSON.stringify(record.content) !== expected.get(record._id))) throw new Error('ImportVerificationError');

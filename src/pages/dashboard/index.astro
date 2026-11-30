@@ -2,9 +2,14 @@
 import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { paths, lessons, projects } from "../../data/learning";
+import { curriculumCourses, courseChapters, courseQuestions } from '../../data/library';
 const model = JSON.stringify({
   paths: paths.map(({ slug, title, lessonSlugs, projectSlug, status }) => ({ slug, title, lessonSlugs, projectSlug, status })),
-  lessons: lessons.map(({ slug, title, duration, pathSlug }) => ({ slug, title, duration, pathSlug })),
+  lessons: [
+    ...lessons.map(({ slug, title, duration, pathSlug }) => ({ slug, title, duration, pathSlug })),
+    ...curriculumCourses.flatMap(course => courseChapters(course.id).map(chapter => ({slug:'chapter-'+chapter.id,title:chapter.title,duration:'Community chapter',pathSlug:'',href:`/courses/${course.id}/${chapter.id}/` }))),
+  ],
+  libraries: curriculumCourses.map(course => ({id:course.id,title:course.title,chapters:courseChapters(course.id).map(chapter=>({id:'chapter-'+chapter.id,href:`/courses/${course.id}/${chapter.id}/`,title:chapter.title})),questions:courseQuestions(course.id).map(question=>'mcq-'+question.id)})),
   projects: projects.map(({ slug, title }) => ({ slug, title })),
 }).replace(/</g, "\\u003c");
 ---
@@ -39,7 +44,7 @@ const model = JSON.stringify({
     </section>
 
     <div class="dashboard-stats" aria-label="Learning totals">
-      <div><strong data-count-lessons>0</strong><span>Lessons completed</span></div>
+      <div><strong data-count-lessons>0</strong><span>Lessons & chapters read</span></div>
       <div><strong data-count-challenges>0</strong><span>Challenges completed</span></div>
       <div><strong data-count-projects>0</strong><span>Projects completed</span></div>
     </div>
@@ -50,7 +55,7 @@ const model = JSON.stringify({
         <div class="dashboard-list" data-saved-list></div>
       </section>
       <section class="dashboard-section">
-        <div class="dashboard-section-heading"><div><p class="eyebrow">Your checkpoints</p><h2>Completed lessons</h2></div><a href={siteUrl("/paths/")} class="text-link">All courses</a></div>
+        <div class="dashboard-section-heading"><div><p class="eyebrow">Your checkpoints</p><h2>Completed reading</h2></div><a href={siteUrl("/paths/")} class="text-link">All courses</a></div>
         <div class="dashboard-list" data-completed-list></div>
       </section>
     </div>

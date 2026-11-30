@@ -280,6 +280,25 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "python-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "python-generators-and-iteration",
+              "title": "Generators and iteration",
+              "objectives": [
+                "Explain lazy iteration and when a generator’s body executes"
+              ],
+              "practice": "Process lines lazily and test exhaustion, empty input, and early termination.",
+              "referenceUrls": [
+                "https://docs.python.org/3/tutorial/classes.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
@@ -568,6 +587,25 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "java-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "java-collections-and-contracts",
+              "title": "Collections and contracts",
+              "objectives": [
+                "Choose collection behavior by ordering, equality, mutability, and operation needs"
+              ],
+              "practice": "Compare a list, set, and map using duplicate records and mutable keys.",
+              "referenceUrls": [
+                "https://dev.java/learn/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
@@ -856,6 +894,25 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "cpp-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "cpp-values-and-ownership",
+              "title": "Values and ownership",
+              "objectives": [
+                "Explain object lifetime, value semantics, and deterministic resource cleanup"
+              ],
+              "practice": "Replace an owning raw pointer with a standard RAII owner and test the failure path.",
+              "referenceUrls": [
+                "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
@@ -2588,6 +2645,25 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "dsa-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "dsa-cost-and-invariants",
+              "title": "Cost and invariants",
+              "objectives": [
+                "State an invariant and a cost model before choosing an implementation"
+              ],
+              "practice": "Compare two search strategies and trace the invariant on empty and nonempty inputs.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
@@ -2876,6 +2952,25 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "sql-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "sql-joins-and-cardinality",
+              "title": "Joins and cardinality",
+              "objectives": [
+                "Predict how key uniqueness and missing matches affect joined row counts"
+              ],
+              "practice": "Join two small tables, explain duplicate output rows, and repair an incorrect aggregate.",
+              "referenceUrls": [
+                "https://www.postgresql.org/docs/current/tutorial.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
@@ -3152,6 +3247,25 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "git-linux-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "git-linux-processes-and-history",
+              "title": "Processes and project history",
+              "objectives": [
+                "Distinguish running process state from recorded version-control history"
+              ],
+              "practice": "Inspect a local process and reconstruct a file change using Git history without rewriting it.",
+              "referenceUrls": [
+                "https://git-scm.com/book/en/v2"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
@@ -3433,6 +3547,25 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "web-development-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "web-http-accessibility-basics",
+              "title": "HTTP and accessibility basics",
+              "objectives": [
+                "Connect request/response behavior to a usable semantic interface"
+              ],
+              "practice": "Build a labeled search form with loading and error feedback that works from the keyboard.",
+              "referenceUrls": [
+                "https://www.w3.org/WAI/tutorials/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
@@ -3714,9 +3847,3524 @@
               "status": "planned"
             }
           ]
+        },
+        {
+          "id": "security-expanded-foundations",
+          "title": "Further foundations and worked reasoning",
+          "lessons": [
+            {
+              "id": "security-trust-boundaries",
+              "title": "Trust boundaries in a web request",
+              "objectives": [
+                "Identify which inputs cross a boundary and where authorization must occur"
+              ],
+              "practice": "Map a progress-update request and test that one synthetic user cannot change another user’s record.",
+              "referenceUrls": [
+                "https://cheatsheetseries.owasp.org/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
         }
       ],
       "status": "planned"
+    },
+    {
+      "id": "c",
+      "title": "C programming",
+      "category": "Programming",
+      "level": "Beginner",
+      "description": "Build a precise model of C programs, memory, and compilation. Foundational language rules are separated from compiler extensions; the linked C11 draft is a historical reference rather than a claim about the latest standard.",
+      "prerequisites": [
+        "Basic terminal use"
+      ],
+      "outcomes": [
+        "Compile a small multi-file C program",
+        "Reason about array bounds and object lifetime",
+        "Test error handling and investigate memory defects"
+      ],
+      "modules": [
+        {
+          "id": "c-1-from-source-to-running-code",
+          "title": "From source to running code",
+          "lessons": [
+            {
+              "id": "c-compile-and-inspect-a-program",
+              "title": "Compile and inspect a program",
+              "objectives": [
+                "Distinguish preprocessing, compilation, assembly, and linking"
+              ],
+              "practice": "Compile a greeting with warnings enabled and identify the generated executable.",
+              "referenceUrls": [
+                "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html",
+                "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-values-conversions-and-limits",
+              "title": "Values, conversions, and limits",
+              "objectives": [
+                "Explain how integer ranges and implicit conversions affect expressions"
+              ],
+              "practice": "Predict signed and unsigned comparisons, then check each with a small program.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-branching-loops-and-invariants",
+              "title": "Branching, loops, and invariants",
+              "objectives": [
+                "State what remains true at each loop iteration"
+              ],
+              "practice": "Write a bounded sum and test zero, one, and maximum accepted lengths.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "c-2-functions-and-data-representation",
+          "title": "Functions and data representation",
+          "lessons": [
+            {
+              "id": "c-function-contracts-and-headers",
+              "title": "Function contracts and headers",
+              "objectives": [
+                "Distinguish a declaration, definition, parameter, and return value"
+              ],
+              "practice": "Split a unit converter into a header, implementation, and caller.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-array-bounds-and-lifetimes",
+              "title": "Arrays, bounds, and lifetimes",
+              "objectives": [
+                "Explain why pointer values do not carry array length or extend object lifetime"
+              ],
+              "practice": "Repair an off-by-one traversal and a function returning an address to an expired local.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-strings-and-explicit-capacity",
+              "title": "Strings and explicit capacity",
+              "objectives": [
+                "Track the terminator and available capacity of a character buffer"
+              ],
+              "practice": "Read a bounded line, detect truncation, and test the empty string.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "c-3-memory-and-ownership",
+          "title": "Memory and ownership",
+          "lessons": [
+            {
+              "id": "c-pointers-and-indirection",
+              "title": "Pointers and indirection",
+              "objectives": [
+                "Trace an address, pointed-to value, and mutation through an alias"
+              ],
+              "practice": "Draw the objects touched by a swap function and test it.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://valgrind.org/docs/manual/quick-start.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-dynamic-allocation-and-cleanup",
+              "title": "Dynamic allocation and cleanup",
+              "objectives": [
+                "Assign a clear owner to every allocated region"
+              ],
+              "practice": "Implement a growable integer buffer with an allocation-failure path.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://valgrind.org/docs/manual/quick-start.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-structs-and-representation",
+              "title": "Structs and representation",
+              "objectives": [
+                "Group related fields without assuming portable padding or byte layout"
+              ],
+              "practice": "Model a reading record and serialize its fields explicitly.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "c-4-files-and-interfaces",
+          "title": "Files and interfaces",
+          "lessons": [
+            {
+              "id": "c-file-operations-and-errors",
+              "title": "File operations and errors",
+              "objectives": [
+                "Check open, read, write, and close outcomes deliberately"
+              ],
+              "practice": "Count records in a text file and report an unreadable input.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-translation-units-and-build-steps",
+              "title": "Translation units and build steps",
+              "objectives": [
+                "Explain how headers and separate compilation affect a change"
+              ],
+              "practice": "Build a three-file program and rebuild only the changed implementation.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-undefined-behavior-and-portability",
+              "title": "Undefined behavior and portability",
+              "objectives": [
+                "Separate defined, unspecified, implementation-defined, and undefined behavior"
+              ],
+              "practice": "Classify example expressions and replace two nonportable assumptions.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "c-5-debugging-a-practical-utility",
+          "title": "Debugging a practical utility",
+          "lessons": [
+            {
+              "id": "c-warnings-and-sanitizers",
+              "title": "Warnings and sanitizers",
+              "objectives": [
+                "Use diagnostics as evidence while recognizing their coverage limits"
+              ],
+              "practice": "Run a deliberately faulty buffer example under available sanitizers and explain the report.",
+              "referenceUrls": [
+                "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html",
+                "https://valgrind.org/docs/manual/quick-start.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-memory-leak-investigation",
+              "title": "Memory leak investigation",
+              "objectives": [
+                "Trace the ownership path behind a leaked allocation"
+              ],
+              "practice": "Find and fix a missing cleanup path using a local memory checker.",
+              "referenceUrls": [
+                "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html",
+                "https://valgrind.org/docs/manual/quick-start.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "c-build-a-bounded-text-analyzer",
+              "title": "Build a bounded text analyzer",
+              "objectives": [
+                "Combine parsing, ownership, and file errors into a testable utility"
+              ],
+              "practice": "Implement line and word counts with documented input limits and regression cases.",
+              "referenceUrls": [
+                "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+                "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "javascript-typescript",
+      "title": "JavaScript and TypeScript",
+      "category": "Web development",
+      "level": "Beginner",
+      "description": "Learn the enduring JavaScript runtime model before adding TypeScript checks. Browser APIs and compiler settings evolve, so examples must record the target runtime and tool versions.",
+      "prerequisites": [
+        "Basic HTML and computer use"
+      ],
+      "outcomes": [
+        "Explain scope, values, and asynchronous execution",
+        "Validate untrusted data before using typed domain values",
+        "Build an accessible client-side data explorer"
+      ],
+      "modules": [
+        {
+          "id": "javascript-typescript-1-values-and-execution",
+          "title": "Values and execution",
+          "lessons": [
+            {
+              "id": "javascript-typescript-values-equality-and-coercion",
+              "title": "Values, equality, and coercion",
+              "objectives": [
+                "Predict primitive equality and conversion without relying on accidental coercion"
+              ],
+              "practice": "Build a truth table for null, undefined, zero, empty text, and arrays.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+                "https://tc39.es/ecma262/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-scope-closures-and-functions",
+              "title": "Scope, closures, and functions",
+              "objectives": [
+                "Explain which binding a closure reads after its outer function returns"
+              ],
+              "practice": "Implement independent counters and test their isolation.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+                "https://tc39.es/ecma262/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "js-values-and-async-boundaries",
+              "title": "Values and asynchronous boundaries",
+              "objectives": [
+                "Distinguish synchronous evaluation, promise continuation, and untrusted result data"
+              ],
+              "practice": "Trace output order and validate a delayed result before displaying it.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS",
+                "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "javascript-typescript-2-collections-and-modules",
+          "title": "Collections and modules",
+          "lessons": [
+            {
+              "id": "javascript-typescript-objects-arrays-and-identity",
+              "title": "Objects, arrays, and identity",
+              "objectives": [
+                "Distinguish shared references from copied collection structure"
+              ],
+              "practice": "Update a nested settings object without mutating the input.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+                "https://tc39.es/ecma262/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-iteration-and-transformations",
+              "title": "Iteration and transformations",
+              "objectives": [
+                "Choose a readable iteration strategy for a data transformation"
+              ],
+              "practice": "Normalize records, reject malformed entries, and group valid results.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+                "https://tc39.es/ecma262/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-modules-and-dependency-boundaries",
+              "title": "Modules and dependency boundaries",
+              "objectives": [
+                "Separate exported behavior from module-private state"
+              ],
+              "practice": "Split parsing, domain logic, and rendering into separate modules.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+                "https://tc39.es/ecma262/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "javascript-typescript-3-browser-interaction",
+          "title": "Browser interaction",
+          "lessons": [
+            {
+              "id": "javascript-typescript-dom-and-event-propagation",
+              "title": "DOM and event propagation",
+              "objectives": [
+                "Explain targets, listeners, and propagation in a real interface"
+              ],
+              "practice": "Create keyboard-operable topic filters using native controls.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener",
+                "https://www.w3.org/WAI/tutorials/forms/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-promises-async-and-failure",
+              "title": "Promises, async, and failure",
+              "objectives": [
+                "Distinguish a rejected request from a successful response with an error status"
+              ],
+              "practice": "Render loading, empty, success, and failure states for a local data request.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+                "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-cancellation-and-stale-responses",
+              "title": "Cancellation and stale responses",
+              "objectives": [
+                "Prevent an older response from replacing the newest search results"
+              ],
+              "practice": "Simulate out-of-order requests and apply cancellation or request identity checks.",
+              "referenceUrls": [
+                "https://developer.mozilla.org/en-US/docs/Web/API/AbortController",
+                "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "javascript-typescript-4-typescript-as-a-checking-layer",
+          "title": "TypeScript as a checking layer",
+          "lessons": [
+            {
+              "id": "javascript-typescript-inference-unions-and-narrowing",
+              "title": "Inference, unions, and narrowing",
+              "objectives": [
+                "Use control flow to narrow values rather than overriding the checker"
+              ],
+              "practice": "Model a request state as a discriminated union and render every case.",
+              "referenceUrls": [
+                "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+                "https://www.typescriptlang.org/docs/handbook/intro.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-unknown-data-and-runtime-validation",
+              "title": "Unknown data and runtime validation",
+              "objectives": [
+                "Explain why a type annotation cannot validate received JSON"
+              ],
+              "practice": "Parse an unknown record into a checked lesson model with useful errors.",
+              "referenceUrls": [
+                "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-generics-and-strict-configuration",
+              "title": "Generics and strict configuration",
+              "objectives": [
+                "Preserve relationships between inputs and outputs with a small generic API"
+              ],
+              "practice": "Write a typed grouping helper and enable strict checking in a sample project.",
+              "referenceUrls": [
+                "https://www.typescriptlang.org/docs/handbook/2/generics.html",
+                "https://www.typescriptlang.org/tsconfig/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "javascript-typescript-5-reliable-application-code",
+          "title": "Reliable application code",
+          "lessons": [
+            {
+              "id": "javascript-typescript-accessible-forms-and-state",
+              "title": "Accessible forms and state",
+              "objectives": [
+                "Keep validation messages and focus behavior understandable"
+              ],
+              "practice": "Implement a topic request form with associated labels and field errors.",
+              "referenceUrls": [
+                "https://www.w3.org/WAI/tutorials/forms/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-testing-pure-and-asynchronous-behavior",
+              "title": "Testing pure and asynchronous behavior",
+              "objectives": [
+                "Control time and inputs without testing implementation details"
+              ],
+              "practice": "Test a query parser and a stale-response guard with deterministic inputs.",
+              "referenceUrls": [
+                "https://nodejs.org/api/test.html",
+                "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "javascript-typescript-build-a-topic-finder",
+              "title": "Build a topic finder",
+              "objectives": [
+                "Integrate typed models, accessible events, and asynchronous state"
+              ],
+              "practice": "Deliver a small searchable catalog with no-results handling and request cleanup.",
+              "referenceUrls": [
+                "https://www.w3.org/WAI/tutorials/forms/",
+                "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+                "https://www.typescriptlang.org/docs/handbook/intro.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "title": "React",
+      "category": "Web development",
+      "level": "Intermediate",
+      "description": "Build focused interfaces from predictable state and accessible components. Start with stable rendering principles; framework integration, data APIs, and optimization guidance should follow the current official documentation.",
+      "prerequisites": [
+        "JavaScript functions, objects, and promises",
+        "Semantic HTML and CSS"
+      ],
+      "outcomes": [
+        "Choose minimal state and ownership boundaries",
+        "Use Effects only for synchronization with external systems",
+        "Test a responsive interface through user behavior"
+      ],
+      "modules": [
+        {
+          "id": "react-1-rendering-and-component-boundaries",
+          "title": "Rendering and component boundaries",
+          "lessons": [
+            {
+              "id": "react-components-props-and-composition",
+              "title": "Components, props, and composition",
+              "objectives": [
+                "Break a user interface into components with explicit input contracts"
+              ],
+              "practice": "Draw a component tree for a course reader and implement its static structure.",
+              "referenceUrls": [
+                "https://react.dev/learn",
+                "https://react.dev/learn/thinking-in-react"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-state-and-rendering",
+              "title": "State and rendering",
+              "objectives": [
+                "Explain why an event handler observes a snapshot of component state"
+              ],
+              "practice": "Trace two state updates and implement the intended result using an updater.",
+              "referenceUrls": [
+                "https://react.dev/learn/state-as-a-snapshot"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-lists-keys-and-identity",
+              "title": "Lists, keys, and identity",
+              "objectives": [
+                "Explain how keys preserve the identity of list items"
+              ],
+              "practice": "Reorder an editable lesson list and prove that each input stays with its lesson.",
+              "referenceUrls": [
+                "https://react.dev/learn/rendering-lists"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "react-2-modeling-interactions",
+          "title": "Modeling interactions",
+          "lessons": [
+            {
+              "id": "react-minimal-state-and-derived-values",
+              "title": "Minimal state and derived values",
+              "objectives": [
+                "Avoid storing values that can be calculated from existing state"
+              ],
+              "practice": "Refactor a catalog so filtered results and counts are derived.",
+              "referenceUrls": [
+                "https://react.dev/learn/managing-state",
+                "https://react.dev/learn/thinking-in-react"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-lifting-state-and-reducers",
+              "title": "Lifting state and reducers",
+              "objectives": [
+                "Choose a common owner for coordinated state transitions"
+              ],
+              "practice": "Implement selection and completion with a reducer and an explicit action model.",
+              "referenceUrls": [
+                "https://react.dev/learn/managing-state",
+                "https://react.dev/learn/thinking-in-react"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-forms-and-accessible-feedback",
+              "title": "Forms and accessible feedback",
+              "objectives": [
+                "Keep form state, field errors, and focus understandable"
+              ],
+              "practice": "Build an enrollment preference form using labels and error descriptions.",
+              "referenceUrls": [
+                "https://www.w3.org/WAI/tutorials/forms/",
+                "https://react.dev/learn/managing-state"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "react-3-external-systems-and-async-work",
+          "title": "External systems and async work",
+          "lessons": [
+            {
+              "id": "react-effects-and-cleanup",
+              "title": "Effects and cleanup",
+              "objectives": [
+                "Explain setup and cleanup for a real external subscription"
+              ],
+              "practice": "Subscribe to a browser event and verify the listener is removed on unmount.",
+              "referenceUrls": [
+                "https://react.dev/learn/synchronizing-with-effects",
+                "https://react.dev/learn/you-might-not-need-an-effect"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-data-fetching-and-race-conditions",
+              "title": "Data fetching and race conditions",
+              "objectives": [
+                "Recognize stale responses and framework-provided loading boundaries"
+              ],
+              "practice": "Simulate rapid topic selection and prevent late data from replacing the current topic.",
+              "referenceUrls": [
+                "https://react.dev/learn/synchronizing-with-effects",
+                "https://react.dev/learn/you-might-not-need-an-effect"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-refs-and-imperative-integration",
+              "title": "Refs and imperative integration",
+              "objectives": [
+                "Use a ref for imperative work that should not drive rendering"
+              ],
+              "practice": "Restore focus to the search control after a dialog closes.",
+              "referenceUrls": [
+                "https://react.dev/learn/escape-hatches",
+                "https://react.dev/learn/you-might-not-need-an-effect"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "react-4-shipping-and-maintaining-an-interface",
+          "title": "Shipping and maintaining an interface",
+          "lessons": [
+            {
+              "id": "react-state-ownership-across-routes",
+              "title": "State ownership across routes",
+              "objectives": [
+                "Separate persistent user data from temporary view state"
+              ],
+              "practice": "Document where progress, filters, dialog state, and cached data belong.",
+              "referenceUrls": [
+                "https://react.dev/learn/preserving-and-resetting-state",
+                "https://react.dev/learn/managing-state"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-measure-before-optimizing",
+              "title": "Measure before optimizing",
+              "objectives": [
+                "Identify expensive rendering with a reproducible interaction"
+              ],
+              "practice": "Profile a large filtered list and compare a focused optimization against the baseline.",
+              "referenceUrls": [
+                "https://react.dev/reference/react/Profiler",
+                "https://react.dev/learn/you-might-not-need-an-effect"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "react-build-and-test-a-course-reader",
+              "title": "Build and test a course reader",
+              "objectives": [
+                "Exercise navigation, completion, and failures through visible behavior"
+              ],
+              "practice": "Ship a keyboard-operable reader with loading, empty, and error states.",
+              "referenceUrls": [
+                "https://testing-library.com/docs/guiding-principles/",
+                "https://react.dev/learn",
+                "https://www.w3.org/WAI/tutorials/forms/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "nodejs",
+      "title": "Node.js",
+      "category": "Backend engineering",
+      "level": "Intermediate",
+      "description": "Use the JavaScript runtime to build small reliable services. Runtime scheduling and stream concepts are foundational; supported APIs, security defaults, and deployment behavior must be checked against the selected Node.js release.",
+      "prerequisites": [
+        "JavaScript promises and modules",
+        "Basic HTTP"
+      ],
+      "outcomes": [
+        "Explain nonblocking I/O without confusing concurrency and parallelism",
+        "Build bounded request and stream handling",
+        "Test service boundaries and graceful shutdown"
+      ],
+      "modules": [
+        {
+          "id": "nodejs-1-runtime-and-program-structure",
+          "title": "Runtime and program structure",
+          "lessons": [
+            {
+              "id": "nodejs-node-js-runtime-and-process",
+              "title": "Node.js runtime and process",
+              "objectives": [
+                "Distinguish runtime APIs from browser APIs and JavaScript syntax"
+              ],
+              "practice": "Write a command-line program that validates arguments and reports a failure exit code.",
+              "referenceUrls": [
+                "https://nodejs.org/api/process.html",
+                "https://nodejs.org/learn/getting-started/introduction-to-nodejs"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-modules-and-package-boundaries",
+              "title": "Modules and package boundaries",
+              "objectives": [
+                "Explain CommonJS, ECMAScript modules, and explicit package configuration"
+              ],
+              "practice": "Create two small modules and document the selected module format.",
+              "referenceUrls": [
+                "https://nodejs.org/api/modules.html",
+                "https://nodejs.org/api/esm.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-configuration-and-secrets",
+              "title": "Configuration and secrets",
+              "objectives": [
+                "Separate validated runtime settings from committed source"
+              ],
+              "practice": "Read configuration, reject missing required values, and redact a sample secret in logs.",
+              "referenceUrls": [
+                "https://nodejs.org/api/process.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "nodejs-2-asynchronous-execution",
+          "title": "Asynchronous execution",
+          "lessons": [
+            {
+              "id": "nodejs-event-loop-and-io",
+              "title": "The event loop and I/O",
+              "objectives": [
+                "Distinguish event-loop scheduling from work performed by the operating system or worker pool"
+              ],
+              "practice": "Trace a timer, a promise, and a file operation without assuming nondeterministic I/O ordering.",
+              "referenceUrls": [
+                "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick",
+                "https://nodejs.org/api/stream.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-blocking-work-and-backpressure",
+              "title": "Blocking work and backpressure",
+              "objectives": [
+                "Identify how unbounded CPU work or buffering harms responsiveness"
+              ],
+              "practice": "Compare a buffered file transformation with a streaming pipeline.",
+              "referenceUrls": [
+                "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick",
+                "https://nodejs.org/api/stream.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-cancellation-timeouts-and-errors",
+              "title": "Cancellation, timeouts, and errors",
+              "objectives": [
+                "Set a finite lifetime for work and preserve useful error context"
+              ],
+              "practice": "Abort a delayed operation and test timeout cleanup.",
+              "referenceUrls": [
+                "https://nodejs.org/api/globals.html#class-abortcontroller",
+                "https://nodejs.org/api/http.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "nodejs-3-http-service-boundaries",
+          "title": "HTTP service boundaries",
+          "lessons": [
+            {
+              "id": "nodejs-requests-responses-and-status-codes",
+              "title": "Requests, responses, and status codes",
+              "objectives": [
+                "Model the complete lifecycle of a small HTTP handler"
+              ],
+              "practice": "Implement a read-only topics endpoint and return explicit invalid-input and not-found responses.",
+              "referenceUrls": [
+                "https://nodejs.org/api/http.html",
+                "https://www.rfc-editor.org/info/rfc9110/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-body-limits-and-validation",
+              "title": "Body limits and validation",
+              "objectives": [
+                "Reject oversized or malformed input before domain processing"
+              ],
+              "practice": "Test a handler with missing fields, wrong types, invalid JSON, and a large body.",
+              "referenceUrls": [
+                "https://nodejs.org/api/http.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-authentication-and-authorization-boundaries",
+              "title": "Authentication and authorization boundaries",
+              "objectives": [
+                "Separate identity verification from permission checks"
+              ],
+              "practice": "Sketch ownership checks for a progress record and test two distinct users.",
+              "referenceUrls": [
+                "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "nodejs-4-storage-and-reliability",
+          "title": "Storage and reliability",
+          "lessons": [
+            {
+              "id": "nodejs-database-lifecycle-and-pooling",
+              "title": "Database lifecycle and pooling",
+              "objectives": [
+                "Share a managed connection lifecycle rather than reconnecting on every operation"
+              ],
+              "practice": "Write a storage adapter interface and a deterministic in-memory test implementation.",
+              "referenceUrls": [
+                "https://www.mongodb.com/docs/drivers/node/current/connect/connection-options/connection-pools/",
+                "https://nodejs.org/api/test.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-idempotency-and-concurrent-changes",
+              "title": "Idempotency and concurrent changes",
+              "objectives": [
+                "Explain how repeated requests can create duplicate side effects"
+              ],
+              "practice": "Design a unique operation key and test duplicate submission behavior.",
+              "referenceUrls": [
+                "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-graceful-shutdown-and-health",
+              "title": "Graceful shutdown and health",
+              "objectives": [
+                "Stop accepting work before closing resources"
+              ],
+              "practice": "Test a shutdown path with an in-flight request and a bounded timeout.",
+              "referenceUrls": [
+                "https://nodejs.org/api/http.html",
+                "https://nodejs.org/api/process.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "nodejs-5-tests-and-operations",
+          "title": "Tests and operations",
+          "lessons": [
+            {
+              "id": "nodejs-unit-and-integration-tests",
+              "title": "Unit and integration tests",
+              "objectives": [
+                "Choose a test boundary that reveals an actual failure mode"
+              ],
+              "practice": "Test a pure validator and a real local HTTP request separately.",
+              "referenceUrls": [
+                "https://nodejs.org/api/test.html",
+                "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-structured-logs-and-latency",
+              "title": "Structured logs and latency",
+              "objectives": [
+                "Use request identifiers and durations without exposing credentials"
+              ],
+              "practice": "Record a failed operation with a safe error category and elapsed time.",
+              "referenceUrls": [
+                "https://opentelemetry.io/docs/concepts/",
+                "https://nodejs.org/api/process.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "nodejs-build-a-small-learning-api",
+              "title": "Build a small learning API",
+              "objectives": [
+                "Combine validation, bounded I/O, persistence boundaries, and shutdown"
+              ],
+              "practice": "Deliver a topics and progress API with documented status codes and regression cases.",
+              "referenceUrls": [
+                "https://nodejs.org/api/http.html",
+                "https://nodejs.org/api/test.html",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "rust",
+      "title": "Rust",
+      "category": "Programming",
+      "level": "Intermediate",
+      "description": "Learn ownership, borrowing, and explicit error handling through small programs. The memory model is enduring; edition-specific syntax and ecosystem APIs should be checked in the installed toolchain’s documentation.",
+      "prerequisites": [
+        "Functions and collections in one programming language",
+        "Basic terminal use"
+      ],
+      "outcomes": [
+        "Explain ownership and borrowing in a concrete program",
+        "Model recoverable failures with Result",
+        "Build and test a small command-line tool"
+      ],
+      "modules": [
+        {
+          "id": "rust-1-toolchain-and-ownership",
+          "title": "Toolchain and ownership",
+          "lessons": [
+            {
+              "id": "rust-cargo-and-reproducible-projects",
+              "title": "Cargo and reproducible projects",
+              "objectives": [
+                "Distinguish a package, crate, dependency, and lockfile"
+              ],
+              "practice": "Create a package, run its tests, and explain its build files.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/cargo/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-ownership-and-borrowing",
+              "title": "Ownership and borrowing",
+              "objectives": [
+                "Track which binding owns a value and when a reference is valid"
+              ],
+              "practice": "Repair a use-after-move example and choose a borrow when transfer is unnecessary.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/rust-by-example/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-slices-and-lifetime-relationships",
+              "title": "Slices and lifetime relationships",
+              "objectives": [
+                "Describe what a borrowed slice depends on without treating lifetimes as runtime timers"
+              ],
+              "practice": "Write a function returning a slice tied to an input and test empty input.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "rust-2-modeling-data-and-behavior",
+          "title": "Modeling data and behavior",
+          "lessons": [
+            {
+              "id": "rust-structs-enums-and-pattern-matching",
+              "title": "Structs, enums, and pattern matching",
+              "objectives": [
+                "Represent valid states directly and handle each enum variant"
+              ],
+              "practice": "Model lesson loading as idle, loading, ready, or failed states.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/rust-by-example/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-traits-and-generic-functions",
+              "title": "Traits and generic functions",
+              "objectives": [
+                "Express required behavior without coupling to one concrete representation"
+              ],
+              "practice": "Implement a display trait for two reading-record types.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/rust-by-example/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-collections-and-iterators",
+              "title": "Collections and iterators",
+              "objectives": [
+                "Choose ownership or borrowing deliberately when transforming collections"
+              ],
+              "practice": "Parse and summarize borrowed lines without cloning every field.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/rust-by-example/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "rust-3-errors-and-resource-management",
+          "title": "Errors and resource management",
+          "lessons": [
+            {
+              "id": "rust-option-result-and-propagation",
+              "title": "Option, Result, and propagation",
+              "objectives": [
+                "Distinguish absence, recoverable failure, and a violated invariant"
+              ],
+              "practice": "Return descriptive parsing errors and propagate file errors with context.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/std/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-resource-cleanup-and-smart-pointers",
+              "title": "Resource cleanup and smart pointers",
+              "objectives": [
+                "Explain deterministic drop and when shared ownership is justified"
+              ],
+              "practice": "Compare scoped file cleanup with an Rc-based shared tree model.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/std/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-threads-and-shared-state",
+              "title": "Threads and shared state",
+              "objectives": [
+                "Separate thread-safe sharing from synchronization of mutations"
+              ],
+              "practice": "Implement a bounded worker example and explain Send and Sync constraints.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/std/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "rust-4-testing-and-a-practical-tool",
+          "title": "Testing and a practical tool",
+          "lessons": [
+            {
+              "id": "rust-tests-and-documentation-examples",
+              "title": "Tests and documentation examples",
+              "objectives": [
+                "Choose behavioral cases for normal, boundary, and failed input"
+              ],
+              "practice": "Write unit tests and a runnable documentation example for a parser.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/cargo/",
+                "https://doc.rust-lang.org/std/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-unsafe-boundaries-and-api-contracts",
+              "title": "Unsafe boundaries and API contracts",
+              "objectives": [
+                "Explain why unsafe code shifts proof obligations rather than disabling all checks"
+              ],
+              "practice": "Audit a documented unsafe function contract without adding unnecessary unsafe code.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/std/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "rust-build-a-text-inspection-cli",
+              "title": "Build a text inspection CLI",
+              "objectives": [
+                "Combine validated input, explicit errors, and predictable output"
+              ],
+              "practice": "Ship a file-summary command with help text, exit codes, and tests.",
+              "referenceUrls": [
+                "https://doc.rust-lang.org/book/",
+                "https://doc.rust-lang.org/cargo/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "title": "Go",
+      "category": "Programming",
+      "level": "Intermediate",
+      "description": "Learn simple Go programs, interfaces, and controlled concurrency. Foundational language semantics are separated from evolving module tooling and library guidance; concurrency examples emphasize cancellation and bounded resource use.",
+      "prerequisites": [
+        "Functions, collections, and basic HTTP",
+        "Terminal use"
+      ],
+      "outcomes": [
+        "Use interfaces and explicit errors appropriately",
+        "Coordinate goroutines with channels and cancellation",
+        "Test and diagnose a small HTTP service"
+      ],
+      "modules": [
+        {
+          "id": "go-1-programs-and-data",
+          "title": "Programs and data",
+          "lessons": [
+            {
+              "id": "go-packages-modules-and-commands",
+              "title": "Packages, modules, and commands",
+              "objectives": [
+                "Distinguish package import paths, modules, and executable commands"
+              ],
+              "practice": "Initialize a module, extract a helper package, and run its tests.",
+              "referenceUrls": [
+                "https://go.dev/doc/tutorial/",
+                "https://go.dev/ref/spec"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-slices-maps-and-zero-values",
+              "title": "Slices, maps, and zero values",
+              "objectives": [
+                "Explain shared slice backing storage and useful zero values"
+              ],
+              "practice": "Write a deduplication function and test aliasing and nil inputs.",
+              "referenceUrls": [
+                "https://go.dev/doc/tutorial/",
+                "https://go.dev/ref/spec"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-methods-and-small-interfaces",
+              "title": "Methods and small interfaces",
+              "objectives": [
+                "Depend on the behavior a caller needs"
+              ],
+              "practice": "Implement a reader abstraction with real and in-memory implementations.",
+              "referenceUrls": [
+                "https://go.dev/doc/tutorial/",
+                "https://go.dev/ref/spec"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "go-2-errors-and-boundaries",
+          "title": "Errors and boundaries",
+          "lessons": [
+            {
+              "id": "go-errors-and-wrapping",
+              "title": "Errors and wrapping",
+              "objectives": [
+                "Preserve a useful cause while adding operation context"
+              ],
+              "practice": "Return a wrapped file error and classify it without matching strings.",
+              "referenceUrls": [
+                "https://pkg.go.dev/errors",
+                "https://go.dev/doc/effective_go"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-resource-lifetime-and-defer",
+              "title": "Resource lifetime and defer",
+              "objectives": [
+                "Explain when deferred calls execute and what resources they release"
+              ],
+              "practice": "Read multiple files without retaining every descriptor until the end.",
+              "referenceUrls": [
+                "https://go.dev/doc/effective_go",
+                "https://go.dev/doc/tutorial/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-http-handlers-and-input-validation",
+              "title": "HTTP handlers and input validation",
+              "objectives": [
+                "Validate request data before domain work"
+              ],
+              "practice": "Write a handler with explicit malformed-input and not-found tests.",
+              "referenceUrls": [
+                "https://pkg.go.dev/net/http",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "go-3-controlled-concurrency",
+          "title": "Controlled concurrency",
+          "lessons": [
+            {
+              "id": "go-goroutines-and-channels",
+              "title": "Goroutines and channels",
+              "objectives": [
+                "Distinguish launching work from coordinating its result and lifetime"
+              ],
+              "practice": "Build a bounded producer-consumer example and account for every goroutine.",
+              "referenceUrls": [
+                "https://go.dev/tour/",
+                "https://go.dev/blog/pipelines"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-context-cancellation-and-deadlines",
+              "title": "Context cancellation and deadlines",
+              "objectives": [
+                "Propagate cancellation across a request and its dependent work"
+              ],
+              "practice": "Stop a pipeline early without leaving blocked senders.",
+              "referenceUrls": [
+                "https://pkg.go.dev/context",
+                "https://go.dev/blog/pipelines"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-mutexes-and-data-races",
+              "title": "Mutexes and data races",
+              "objectives": [
+                "Choose synchronization according to ownership and shared mutations"
+              ],
+              "practice": "Run a concurrent counter under the race detector and fix the race.",
+              "referenceUrls": [
+                "https://go.dev/doc/articles/race_detector",
+                "https://go.dev/ref/spec"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "go-4-testing-and-operating-a-service",
+          "title": "Testing and operating a service",
+          "lessons": [
+            {
+              "id": "go-table-driven-tests-and-fuzzing",
+              "title": "Table-driven tests and fuzzing",
+              "objectives": [
+                "Choose a structured set of examples and an invariant for generated inputs"
+              ],
+              "practice": "Test a parser with a table and add a fuzz target for round trips.",
+              "referenceUrls": [
+                "https://go.dev/doc/tutorial/fuzz",
+                "https://go.dev/doc/tutorial/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-benchmarks-and-profiling",
+              "title": "Benchmarks and profiling",
+              "objectives": [
+                "Measure a workload before changing its implementation"
+              ],
+              "practice": "Compare two data transformations with representative input sizes.",
+              "referenceUrls": [
+                "https://go.dev/doc/diagnostics"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "go-build-a-bounded-http-collector",
+              "title": "Build a bounded HTTP collector",
+              "objectives": [
+                "Integrate deadlines, worker limits, errors, and graceful exit"
+              ],
+              "practice": "Fetch local test endpoints with a concurrency cap and deterministic shutdown tests.",
+              "referenceUrls": [
+                "https://pkg.go.dev/net/http",
+                "https://pkg.go.dev/context",
+                "https://go.dev/blog/pipelines"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "computer-architecture",
+      "title": "Computer architecture",
+      "category": "Computer science",
+      "level": "Intermediate",
+      "description": "Connect digital logic, instruction execution, memory hierarchy, and operating-system boundaries. Classical models and archived teaching systems are labeled explicitly; current ISA details come from ratified specifications.",
+      "prerequisites": [
+        "Binary numbers and basic programming",
+        "Introductory C is helpful"
+      ],
+      "outcomes": [
+        "Trace a program from instruction to architectural state",
+        "Explain caches and address translation with concrete examples",
+        "Compare performance using explicit assumptions"
+      ],
+      "modules": [
+        {
+          "id": "computer-architecture-1-logic-and-representation",
+          "title": "Logic and representation",
+          "lessons": [
+            {
+              "id": "computer-architecture-bits-integers-and-overflow",
+              "title": "Bits, integers, and overflow",
+              "objectives": [
+                "Interpret a bit pattern using an explicit width and signedness"
+              ],
+              "practice": "Convert eight-bit values and distinguish carry from signed overflow.",
+              "referenceUrls": [
+                "https://www.nand2tetris.org/course",
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-boolean-logic-and-combinational-circuits",
+              "title": "Boolean logic and combinational circuits",
+              "objectives": [
+                "Derive a truth table before implementing a small circuit"
+              ],
+              "practice": "Design a multiplexer and verify all control/input combinations.",
+              "referenceUrls": [
+                "https://www.nand2tetris.org/course",
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-state-clocks-and-registers",
+              "title": "State, clocks, and registers",
+              "objectives": [
+                "Distinguish stored state from combinational output"
+              ],
+              "practice": "Trace a register update over a sequence of clock edges.",
+              "referenceUrls": [
+                "https://www.nand2tetris.org/course",
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "computer-architecture-2-instruction-set-execution",
+          "title": "Instruction-set execution",
+          "lessons": [
+            {
+              "id": "computer-architecture-instructions-registers-and-the-program-counter",
+              "title": "Instructions, registers, and the program counter",
+              "objectives": [
+                "Trace changes in architectural state for a short instruction sequence"
+              ],
+              "practice": "Step through a small arithmetic and branch example using a documented base ISA.",
+              "referenceUrls": [
+                "https://riscv.org/specifications/ratified/",
+                "https://github.com/riscv/riscv-isa-manual"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-loads-stores-and-alignment",
+              "title": "Loads, stores, and alignment",
+              "objectives": [
+                "Explain how addresses, widths, and byte order affect memory access"
+              ],
+              "practice": "Map a byte array to word loads under explicit alignment assumptions.",
+              "referenceUrls": [
+                "https://riscv.org/specifications/ratified/",
+                "https://github.com/riscv/riscv-isa-manual"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-calling-conventions-and-stack-frames",
+              "title": "Calling conventions and stack frames",
+              "objectives": [
+                "Distinguish ISA instructions from the software calling convention"
+              ],
+              "practice": "Trace arguments, return addresses, and saved registers through two calls.",
+              "referenceUrls": [
+                "https://riscv-non-isa.github.io/riscv-elf-psabi-doc/",
+                "https://github.com/riscv/riscv-isa-manual"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "computer-architecture-3-memory-hierarchy",
+          "title": "Memory hierarchy",
+          "lessons": [
+            {
+              "id": "architecture-memory-hierarchy",
+              "title": "Memory hierarchy and locality",
+              "objectives": [
+                "Explain why access pattern changes effective memory cost"
+              ],
+              "practice": "Compare sequential and strided accesses using a simple cache model.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-cache-mapping-and-misses",
+              "title": "Cache mapping and misses",
+              "objectives": [
+                "Classify compulsory, capacity, and conflict misses in a stated model"
+              ],
+              "practice": "Trace a short access sequence through a tiny direct-mapped cache.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-virtual-addresses-and-translation",
+              "title": "Virtual addresses and translation",
+              "objectives": [
+                "Separate virtual addresses, physical frames, and permission checks"
+              ],
+              "practice": "Translate sample addresses through a small page table and identify a fault.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/",
+                "https://github.com/riscv/riscv-isa-manual"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "computer-architecture-4-pipelines-and-parallelism",
+          "title": "Pipelines and parallelism",
+          "lessons": [
+            {
+              "id": "computer-architecture-pipelining-and-hazards",
+              "title": "Pipelining and hazards",
+              "objectives": [
+                "Distinguish increased throughput from reduced single-instruction latency"
+              ],
+              "practice": "Schedule a dependent instruction sequence and identify stalls.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/",
+                "https://riscv.org/specifications/ratified/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-branches-and-speculation",
+              "title": "Branches and speculation",
+              "objectives": [
+                "Explain why incorrect speculation must not change architectural results"
+              ],
+              "practice": "Compare a predictable and unpredictable branch under an explicit cost model.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/",
+                "https://riscv.org/specifications/ratified/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-multicore-sharing-and-ordering",
+              "title": "Multicore sharing and ordering",
+              "objectives": [
+                "Separate cache coherence from a program’s synchronization rules"
+              ],
+              "practice": "Analyze a shared flag example and state what ordering guarantee is missing.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/",
+                "https://riscv.org/specifications/ratified/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "computer-architecture-5-hardware-and-systems-boundaries",
+          "title": "Hardware and systems boundaries",
+          "lessons": [
+            {
+              "id": "computer-architecture-traps-interrupts-and-privilege",
+              "title": "Traps, interrupts, and privilege",
+              "objectives": [
+                "Explain how control moves from an application into privileged code"
+              ],
+              "practice": "Draw a system-call path in the archived xv6 teaching system.",
+              "referenceUrls": [
+                "https://pdos.csail.mit.edu/6.828/2024/xv6.html",
+                "https://github.com/riscv/riscv-isa-manual"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-performance-models-and-measurement",
+              "title": "Performance models and measurement",
+              "objectives": [
+                "Use latency, throughput, and Amdahl’s law under stated assumptions"
+              ],
+              "practice": "Estimate the maximum gain from improving one measured component.",
+              "referenceUrls": [
+                "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "computer-architecture-build-an-instruction-trace-explorer",
+              "title": "Build an instruction trace explorer",
+              "objectives": [
+                "Connect instructions, memory accesses, and visible results"
+              ],
+              "practice": "Implement a tiny trace interpreter and document the instructions it supports.",
+              "referenceUrls": [
+                "https://pdos.csail.mit.edu/6.828/2024/xv6.html",
+                "https://github.com/riscv/riscv-isa-manual"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "compilers",
+      "title": "Compilers and language implementation",
+      "category": "Computer science",
+      "level": "Advanced",
+      "description": "Build a small language implementation to understand parsing, binding, execution, and optimization. Classical compiler phases remain central; LLVM interfaces and implementation details must be pinned to a specific release.",
+      "prerequisites": [
+        "Data structures and recursion",
+        "Comfort with one implementation language"
+      ],
+      "outcomes": [
+        "Build a scanner, parser, and evaluator",
+        "Distinguish syntax errors from binding and type errors",
+        "Explain intermediate representations and safe optimization assumptions"
+      ],
+      "modules": [
+        {
+          "id": "compilers-1-frontends-and-syntax",
+          "title": "Frontends and syntax",
+          "lessons": [
+            {
+              "id": "compilers-tokens-to-meaning",
+              "title": "Tokens to meaning",
+              "objectives": [
+                "Separate source characters, tokens, syntax structure, and semantic interpretation"
+              ],
+              "practice": "Tokenize a small expression and label which phase can detect each error.",
+              "referenceUrls": [
+                "https://craftinginterpreters.com/contents.html",
+                "https://www.gnu.org/software/bison/manual/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-grammars-and-precedence",
+              "title": "Grammars and precedence",
+              "objectives": [
+                "Express associativity and precedence without ambiguous interpretation"
+              ],
+              "practice": "Design and test a grammar for arithmetic expressions and parentheses.",
+              "referenceUrls": [
+                "https://craftinginterpreters.com/contents.html",
+                "https://www.gnu.org/software/bison/manual/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-recursive-descent-parsing-and-errors",
+              "title": "Recursive-descent parsing and errors",
+              "objectives": [
+                "Consume tokens while preserving useful source locations"
+              ],
+              "practice": "Build an expression parser that reports an unexpected token and recovers at a boundary.",
+              "referenceUrls": [
+                "https://craftinginterpreters.com/contents.html",
+                "https://www.gnu.org/software/bison/manual/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "compilers-2-binding-types-and-execution",
+          "title": "Binding, types, and execution",
+          "lessons": [
+            {
+              "id": "compilers-ast-design-and-traversal",
+              "title": "AST design and traversal",
+              "objectives": [
+                "Represent language structure independently of its original formatting"
+              ],
+              "practice": "Write a pretty printer and test parse-print-parse behavior.",
+              "referenceUrls": [
+                "https://craftinginterpreters.com/contents.html",
+                "https://clang.llvm.org/docs/IntroductionToTheClangAST.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-scopes-environments-and-closures",
+              "title": "Scopes, environments, and closures",
+              "objectives": [
+                "Resolve each name to the correct declaration and lifetime model"
+              ],
+              "practice": "Implement nested scopes and test variable shadowing.",
+              "referenceUrls": [
+                "https://craftinginterpreters.com/contents.html",
+                "https://clang.llvm.org/docs/IntroductionToTheClangAST.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-evaluation-and-type-checks",
+              "title": "Evaluation and type checks",
+              "objectives": [
+                "Separate permitted operations from runtime execution"
+              ],
+              "practice": "Add booleans and reject invalid arithmetic with a source-located error.",
+              "referenceUrls": [
+                "https://craftinginterpreters.com/contents.html",
+                "https://clang.llvm.org/docs/IntroductionToTheClangAST.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "compilers-3-intermediate-representations",
+          "title": "Intermediate representations",
+          "lessons": [
+            {
+              "id": "compilers-bytecode-and-stack-machines",
+              "title": "Bytecode and stack machines",
+              "objectives": [
+                "Trace an instruction sequence using a precise machine state"
+              ],
+              "practice": "Compile expressions into a tiny stack machine and compare against direct evaluation.",
+              "referenceUrls": [
+                "https://craftinginterpreters.com/contents.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-control-flow-and-ssa-concepts",
+              "title": "Control flow and SSA concepts",
+              "objectives": [
+                "Explain basic blocks, branches, and values selected at merges"
+              ],
+              "practice": "Draw control-flow graphs for if and while examples.",
+              "referenceUrls": [
+                "https://llvm.org/docs/tutorial/",
+                "https://llvm.org/docs/LangRef.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-code-generation-and-target-assumptions",
+              "title": "Code generation and target assumptions",
+              "objectives": [
+                "Separate language semantics from a chosen backend representation"
+              ],
+              "practice": "Generate IR for a small pure function and inspect it with a pinned LLVM toolchain.",
+              "referenceUrls": [
+                "https://llvm.org/docs/tutorial/",
+                "https://llvm.org/docs/LangRef.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "compilers-4-optimization-and-a-complete-tool",
+          "title": "Optimization and a complete tool",
+          "lessons": [
+            {
+              "id": "compilers-constant-folding-and-preservation-of-behavior",
+              "title": "Constant folding and preservation of behavior",
+              "objectives": [
+                "State the numeric and side-effect assumptions needed by an optimization"
+              ],
+              "practice": "Implement a constant fold and test overflow and division-by-zero boundaries.",
+              "referenceUrls": [
+                "https://llvm.org/docs/LangRef.html",
+                "https://llvm.org/docs/tutorial/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-diagnostics-and-test-strategy",
+              "title": "Diagnostics and test strategy",
+              "objectives": [
+                "Use successful programs, rejected programs, and differential checks"
+              ],
+              "practice": "Build a language test suite that compares two execution paths.",
+              "referenceUrls": [
+                "https://llvm.org/docs/LangRef.html",
+                "https://craftinginterpreters.com/contents.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "compilers-package-a-miniature-language",
+              "title": "Package a miniature language",
+              "objectives": [
+                "Document syntax, semantics, limitations, and execution commands"
+              ],
+              "practice": "Deliver a calculator language with variables, functions, readable errors, and examples.",
+              "referenceUrls": [
+                "https://llvm.org/docs/LangRef.html",
+                "https://craftinginterpreters.com/contents.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "containers-kubernetes",
+      "title": "Containers and Kubernetes",
+      "category": "Cloud and infrastructure",
+      "level": "Intermediate",
+      "description": "Understand images, processes, and declarative reconciliation before operating a cluster. Container and orchestration APIs change; examples use versioned manifests and local labs where possible without promising cost-free hosted infrastructure.",
+      "prerequisites": [
+        "Linux processes and networking",
+        "Basic HTTP service and command line"
+      ],
+      "outcomes": [
+        "Build and inspect a minimal container image",
+        "Explain Kubernetes desired-state reconciliation",
+        "Diagnose deployment failures and resource boundaries"
+      ],
+      "modules": [
+        {
+          "id": "containers-kubernetes-1-processes-images-and-packaging",
+          "title": "Processes, images, and packaging",
+          "lessons": [
+            {
+              "id": "containers-images-and-reconciliation",
+              "title": "Containers, images, and reconciliation",
+              "objectives": [
+                "Distinguish an image artifact, running container, and controller maintaining desired state"
+              ],
+              "practice": "Map a source change to an image build, pod replacement, and observed deployment.",
+              "referenceUrls": [
+                "https://docs.docker.com/learn/",
+                "https://kubernetes.io/docs/concepts/workloads/controllers/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-layered-builds-and-dependency-control",
+              "title": "Layered builds and dependency control",
+              "objectives": [
+                "Explain build caching and why image tags alone are not immutable identity"
+              ],
+              "practice": "Build a small image and compare layer reuse after two different changes.",
+              "referenceUrls": [
+                "https://docs.docker.com/build/cache/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-runtime-isolation-and-least-privilege",
+              "title": "Runtime isolation and least privilege",
+              "objectives": [
+                "Identify what namespaces and resource limits isolate and what they do not"
+              ],
+              "practice": "Run a local container without root privileges and with explicit resource limits.",
+              "referenceUrls": [
+                "https://docs.docker.com/learn/",
+                "https://github.com/opencontainers/runtime-spec"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "containers-kubernetes-2-local-application-topology",
+          "title": "Local application topology",
+          "lessons": [
+            {
+              "id": "containers-kubernetes-ports-networks-and-name-resolution",
+              "title": "Ports, networks, and name resolution",
+              "objectives": [
+                "Distinguish host ports from container ports and network-local names"
+              ],
+              "practice": "Connect a local service and database using an isolated network.",
+              "referenceUrls": [
+                "https://docs.docker.com/engine/network/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-volumes-and-ephemeral-state",
+              "title": "Volumes and ephemeral state",
+              "objectives": [
+                "Separate image contents, writable container layers, and persistent data"
+              ],
+              "practice": "Restart a container and verify which sample data survives.",
+              "referenceUrls": [
+                "https://docs.docker.com/engine/storage/volumes/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-configuration-and-secrets",
+              "title": "Configuration and secrets",
+              "objectives": [
+                "Separate configuration injection from an immutable application image"
+              ],
+              "practice": "Remove an embedded secret from a sample build and inject configuration at runtime.",
+              "referenceUrls": [
+                "https://docs.docker.com/learn/",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "containers-kubernetes-3-kubernetes-workloads",
+          "title": "Kubernetes workloads",
+          "lessons": [
+            {
+              "id": "containers-kubernetes-pods-deployments-and-controllers",
+              "title": "Pods, deployments, and controllers",
+              "objectives": [
+                "Explain how controllers respond to a desired replica count"
+              ],
+              "practice": "Run a local deployment, remove a pod, and observe replacement.",
+              "referenceUrls": [
+                "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+                "https://kubernetes.io/docs/concepts/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-services-and-readiness",
+              "title": "Services and readiness",
+              "objectives": [
+                "Separate stable service discovery from a pod’s changing network identity"
+              ],
+              "practice": "Compare traffic behavior before and after a pod becomes ready.",
+              "referenceUrls": [
+                "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+                "https://kubernetes.io/docs/concepts/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-configuration-jobs-and-storage",
+              "title": "Configuration, jobs, and storage",
+              "objectives": [
+                "Choose a workload and configuration object for a stated lifecycle"
+              ],
+              "practice": "Design a batch import job and identify its storage and restart needs.",
+              "referenceUrls": [
+                "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+                "https://kubernetes.io/docs/concepts/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "containers-kubernetes-4-reliability-and-diagnosis",
+          "title": "Reliability and diagnosis",
+          "lessons": [
+            {
+              "id": "containers-kubernetes-requests-limits-and-scheduling",
+              "title": "Requests, limits, and scheduling",
+              "objectives": [
+                "Explain how resource requests and limits affect placement and runtime behavior"
+              ],
+              "practice": "Diagnose a deliberately unschedulable local pod from events.",
+              "referenceUrls": [
+                "https://kubernetes.io/docs/concepts/",
+                "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-probes-and-rollout-safety",
+              "title": "Probes and rollout safety",
+              "objectives": [
+                "Distinguish startup, readiness, and liveness checks"
+              ],
+              "practice": "Test a rollout that fails readiness without hiding a healthy previous replica.",
+              "referenceUrls": [
+                "https://kubernetes.io/docs/concepts/",
+                "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-rbac-and-security-boundaries",
+              "title": "RBAC and security boundaries",
+              "objectives": [
+                "Grant a workload only the API permissions it needs"
+              ],
+              "practice": "Write a read-only namespace role and explain every allowed operation.",
+              "referenceUrls": [
+                "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "containers-kubernetes-5-repeatable-delivery",
+          "title": "Repeatable delivery",
+          "lessons": [
+            {
+              "id": "containers-kubernetes-manifests-templates-and-review",
+              "title": "Manifests, templates, and review",
+              "objectives": [
+                "Distinguish rendered configuration from the template producing it"
+              ],
+              "practice": "Render a small Helm chart and review the final resource settings.",
+              "referenceUrls": [
+                "https://helm.sh/docs/",
+                "https://kubernetes.io/docs/concepts/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-observing-and-debugging-workloads",
+              "title": "Observing and debugging workloads",
+              "objectives": [
+                "Use events, logs, status, and endpoints to narrow a failure"
+              ],
+              "practice": "Resolve a wrong service selector using an evidence trail.",
+              "referenceUrls": [
+                "https://helm.sh/docs/",
+                "https://kubernetes.io/docs/concepts/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "containers-kubernetes-ship-a-local-learning-service",
+              "title": "Ship a local learning service",
+              "objectives": [
+                "Combine packaging, deployment, probes, and resource policy"
+              ],
+              "practice": "Deliver reproducible local manifests and a short rollback and cleanup guide.",
+              "referenceUrls": [
+                "https://helm.sh/docs/",
+                "https://kubernetes.io/docs/concepts/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "devops-observability",
+      "title": "DevOps and observability",
+      "category": "Cloud and infrastructure",
+      "level": "Intermediate",
+      "description": "Connect repeatable delivery with user-visible reliability. Classical operational practices are paired with evolving telemetry and infrastructure tooling; measure useful signals rather than collecting data without a question.",
+      "prerequisites": [
+        "HTTP and service basics",
+        "Git and Linux fundamentals"
+      ],
+      "outcomes": [
+        "Define an actionable SLI and SLO",
+        "Build observable delivery and rollback paths",
+        "Investigate a failure using logs, metrics, and traces"
+      ],
+      "modules": [
+        {
+          "id": "devops-observability-1-reliability-as-a-user-outcome",
+          "title": "Reliability as a user outcome",
+          "lessons": [
+            {
+              "id": "devops-observability-and-slos",
+              "title": "Observability and service objectives",
+              "objectives": [
+                "Separate internal signals from indicators of a user-visible outcome"
+              ],
+              "practice": "Define a success indicator and objective for lesson loading.",
+              "referenceUrls": [
+                "https://sre.google/workbook/table-of-contents/",
+                "https://opentelemetry.io/docs/concepts/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-error-budgets-and-tradeoffs",
+              "title": "Error budgets and tradeoffs",
+              "objectives": [
+                "Explain the policy decisions an error budget can support"
+              ],
+              "practice": "Compare release choices for a service with healthy and exhausted budgets.",
+              "referenceUrls": [
+                "https://sre.google/workbook/table-of-contents/",
+                "https://opentelemetry.io/docs/concepts/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-failures-incidents-and-learning",
+              "title": "Failures, incidents, and learning",
+              "objectives": [
+                "Record impact, evidence, and contributing conditions without blame"
+              ],
+              "practice": "Write an incident timeline and three testable follow-up actions for a sample outage.",
+              "referenceUrls": [
+                "https://sre.google/workbook/postmortem-culture/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "devops-observability-2-telemetry-that-answers-questions",
+          "title": "Telemetry that answers questions",
+          "lessons": [
+            {
+              "id": "devops-observability-metrics-and-useful-dimensions",
+              "title": "Metrics and useful dimensions",
+              "objectives": [
+                "Choose counters, gauges, and distributions without unbounded labels"
+              ],
+              "practice": "Design request and latency metrics without user IDs in metric labels.",
+              "referenceUrls": [
+                "https://opentelemetry.io/docs/concepts/",
+                "https://prometheus.io/docs/introduction/overview/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-logs-and-correlation",
+              "title": "Logs and correlation",
+              "objectives": [
+                "Capture structured context while minimizing sensitive data"
+              ],
+              "practice": "Follow one request through two sample services using correlation identifiers.",
+              "referenceUrls": [
+                "https://opentelemetry.io/docs/concepts/",
+                "https://prometheus.io/docs/introduction/overview/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-traces-spans-and-sampling",
+              "title": "Traces, spans, and sampling",
+              "objectives": [
+                "Explain a trace’s causal structure and the limits introduced by sampling"
+              ],
+              "practice": "Identify the slow dependency in a sample trace and state the remaining uncertainty.",
+              "referenceUrls": [
+                "https://opentelemetry.io/docs/concepts/",
+                "https://prometheus.io/docs/introduction/overview/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "devops-observability-3-safe-software-delivery",
+          "title": "Safe software delivery",
+          "lessons": [
+            {
+              "id": "devops-observability-ci-checks-and-artifact-promotion",
+              "title": "CI checks and artifact promotion",
+              "objectives": [
+                "Build once and distinguish test, package, and deployment stages"
+              ],
+              "practice": "Create a pipeline design that promotes the same immutable artifact.",
+              "referenceUrls": [
+                "https://docs.github.com/en/actions",
+                "https://sre.google/workbook/table-of-contents/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-rollouts-rollback-and-recovery",
+              "title": "Rollouts, rollback, and recovery",
+              "objectives": [
+                "Choose an exposure strategy and a measurable stop condition"
+              ],
+              "practice": "Plan a staged release with a verified rollback and a database compatibility check.",
+              "referenceUrls": [
+                "https://docs.github.com/en/actions",
+                "https://sre.google/workbook/table-of-contents/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-alerting-and-runbooks",
+              "title": "Alerting and runbooks",
+              "objectives": [
+                "Alert on actionable symptoms rather than every anomalous signal"
+              ],
+              "practice": "Write a multi-window burn-rate alert scenario and an investigation runbook.",
+              "referenceUrls": [
+                "https://sre.google/workbook/alerting-on-slos/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "devops-observability-4-infrastructure-and-a-reliability-project",
+          "title": "Infrastructure and a reliability project",
+          "lessons": [
+            {
+              "id": "devops-observability-infrastructure-as-code-and-state",
+              "title": "Infrastructure as code and state",
+              "objectives": [
+                "Explain desired configuration, state, drift, and reviewable plans"
+              ],
+              "practice": "Review a sample infrastructure plan and identify a destructive replacement.",
+              "referenceUrls": [
+                "https://developer.hashicorp.com/terraform/intro",
+                "https://sre.google/workbook/table-of-contents/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-capacity-and-load-testing",
+              "title": "Capacity and load testing",
+              "objectives": [
+                "Distinguish expected traffic, saturation, and overload behavior"
+              ],
+              "practice": "Design a local bounded load experiment and define safe stop conditions.",
+              "referenceUrls": [
+                "https://sre.google/sre-book/handling-overload/",
+                "https://sre.google/workbook/table-of-contents/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "devops-observability-build-a-service-reliability-workbook",
+              "title": "Build a service reliability workbook",
+              "objectives": [
+                "Connect objectives, telemetry, deployment policy, and incident response"
+              ],
+              "practice": "Deliver a service dashboard specification, alert policy, runbook, and recovery drill.",
+              "referenceUrls": [
+                "https://sre.google/workbook/table-of-contents/",
+                "https://opentelemetry.io/docs/concepts/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "distributed-systems",
+      "title": "Distributed systems",
+      "category": "Computer science",
+      "level": "Advanced",
+      "description": "Reason about concurrency, communication, and partial failure using original papers and reproducible models. Historical papers establish foundations; production products are examples rather than universal implementations of those ideas.",
+      "prerequisites": [
+        "Operating systems and computer networks",
+        "Data structures and basic concurrency"
+      ],
+      "outcomes": [
+        "State explicit failure and timing assumptions",
+        "Explain ordering, replication, and consensus tradeoffs",
+        "Test retry and recovery behavior with controlled faults"
+      ],
+      "modules": [
+        {
+          "id": "distributed-systems-1-models-and-uncertainty",
+          "title": "Models and uncertainty",
+          "lessons": [
+            {
+              "id": "distributed-systems-partial-failure",
+              "title": "Partial failure and uncertain outcomes",
+              "objectives": [
+                "Explain why a timeout does not reveal whether remote work executed"
+              ],
+              "practice": "Draw the possible outcomes of a timed-out payment-like operation without implementing a real payment.",
+              "referenceUrls": [
+                "https://pdos.csail.mit.edu/6.824/",
+                "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-logical-clocks-and-causality",
+              "title": "Logical clocks and causality",
+              "objectives": [
+                "Distinguish wall-clock order from happens-before relationships"
+              ],
+              "practice": "Assign logical timestamps to events and identify concurrent pairs.",
+              "referenceUrls": [
+                "https://pdos.csail.mit.edu/6.824/",
+                "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-consistency-models-and-histories",
+              "title": "Consistency models and histories",
+              "objectives": [
+                "Separate per-operation guarantees from informal claims of freshness"
+              ],
+              "practice": "Check sample read/write histories against a stated consistency model.",
+              "referenceUrls": [
+                "https://pdos.csail.mit.edu/6.824/",
+                "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "distributed-systems-2-replication-and-agreement",
+          "title": "Replication and agreement",
+          "lessons": [
+            {
+              "id": "distributed-systems-leader-based-replication",
+              "title": "Leader-based replication",
+              "objectives": [
+                "Explain log replication, acknowledgment rules, and stale followers"
+              ],
+              "practice": "Trace a write through a three-node replicated log.",
+              "referenceUrls": [
+                "https://raft.github.io/",
+                "https://pdos.csail.mit.edu/6.824/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-consensus-and-leader-election",
+              "title": "Consensus and leader election",
+              "objectives": [
+                "State safety and liveness assumptions in a consensus design"
+              ],
+              "practice": "Simulate a split vote and a leader failure using a small event trace.",
+              "referenceUrls": [
+                "https://raft.github.io/",
+                "https://pdos.csail.mit.edu/6.824/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-quorums-and-read-write-tradeoffs",
+              "title": "Quorums and read/write tradeoffs",
+              "objectives": [
+                "Explain what quorum overlap does and does not guarantee"
+              ],
+              "practice": "Compare quorum settings under partitions with explicit version-resolution rules.",
+              "referenceUrls": [
+                "https://raft.github.io/",
+                "https://pdos.csail.mit.edu/6.824/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "distributed-systems-3-data-and-messaging",
+          "title": "Data and messaging",
+          "lessons": [
+            {
+              "id": "distributed-systems-partitions-ordering-and-delivery",
+              "title": "Partitions, ordering, and delivery",
+              "objectives": [
+                "Specify the scope of ordering and duplicate delivery guarantees"
+              ],
+              "practice": "Partition a stream of account-like events and identify where ordering is required.",
+              "referenceUrls": [
+                "https://kafka.apache.org/documentation/",
+                "https://research.google/pubs/spanner-googles-globally-distributed-database/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-transactions-and-coordination",
+              "title": "Transactions and coordination",
+              "objectives": [
+                "Compare local atomicity with a multi-participant commit protocol"
+              ],
+              "practice": "Trace a coordinator failure and identify which participants may block.",
+              "referenceUrls": [
+                "https://kafka.apache.org/documentation/",
+                "https://research.google/pubs/spanner-googles-globally-distributed-database/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-clocks-and-globally-distributed-data",
+              "title": "Clocks and globally distributed data",
+              "objectives": [
+                "Explain why bounded clock uncertainty changes a design’s assumptions"
+              ],
+              "practice": "Read the original Spanner architecture and contrast its assumptions with ordinary client clocks.",
+              "referenceUrls": [
+                "https://kafka.apache.org/documentation/",
+                "https://research.google/pubs/spanner-googles-globally-distributed-database/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "distributed-systems-4-resilience-and-a-failure-lab",
+          "title": "Resilience and a failure lab",
+          "lessons": [
+            {
+              "id": "distributed-systems-retries-idempotency-and-deduplication",
+              "title": "Retries, idempotency, and deduplication",
+              "objectives": [
+                "Bound retries while preventing repeated side effects"
+              ],
+              "practice": "Implement a simulated idempotency store and test a lost response.",
+              "referenceUrls": [
+                "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-fault-injection-and-invariants",
+              "title": "Fault injection and invariants",
+              "objectives": [
+                "Write a safety invariant before injecting packet loss or reordering"
+              ],
+              "practice": "Test a toy replicated register against a deterministic failure schedule.",
+              "referenceUrls": [
+                "https://pdos.csail.mit.edu/6.824/",
+                "https://raft.github.io/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "distributed-systems-design-a-resilient-learning-progress-service",
+              "title": "Design a resilient learning-progress service",
+              "objectives": [
+                "Separate business requirements from chosen consistency and availability tradeoffs"
+              ],
+              "practice": "Document offline edits, conflict rules, recovery behavior, and evidence from a small simulator.",
+              "referenceUrls": [
+                "https://pdos.csail.mit.edu/6.824/",
+                "https://raft.github.io/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "data-engineering",
+      "title": "Data engineering",
+      "category": "Data and AI",
+      "level": "Intermediate",
+      "description": "Move from trustworthy small datasets to batch and streaming pipelines. Schema, replay, and data-quality principles are durable; execution engines and orchestration APIs are versioned implementation choices.",
+      "prerequisites": [
+        "Python and SQL basics",
+        "Files, data types, and basic statistics"
+      ],
+      "outcomes": [
+        "Build repeatable and idempotent transformations",
+        "Explain event time, late data, and schema evolution",
+        "Validate pipeline quality and lineage"
+      ],
+      "modules": [
+        {
+          "id": "data-engineering-1-contracts-and-repeatability",
+          "title": "Contracts and repeatability",
+          "lessons": [
+            {
+              "id": "data-engineering-idempotent-pipelines",
+              "title": "Idempotent pipelines",
+              "objectives": [
+                "Explain why retries must not silently duplicate facts"
+              ],
+              "practice": "Design an import keyed by source identity and test running it twice.",
+              "referenceUrls": [
+                "https://beam.apache.org/documentation/programming-guide/",
+                "https://docs.getdbt.com/docs/introduction"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-schemas-nulls-and-evolution",
+              "title": "Schemas, nulls, and evolution",
+              "objectives": [
+                "Separate absent values from invalid records and incompatible schema changes"
+              ],
+              "practice": "Write a data contract and classify additive, breaking, and ambiguous changes.",
+              "referenceUrls": [
+                "https://beam.apache.org/documentation/programming-guide/",
+                "https://docs.getdbt.com/docs/introduction"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-batch-ingestion-and-provenance",
+              "title": "Batch ingestion and provenance",
+              "objectives": [
+                "Retain enough source metadata to reproduce a transformation"
+              ],
+              "practice": "Import a versioned local dataset and record source, timestamp, and row counts.",
+              "referenceUrls": [
+                "https://beam.apache.org/documentation/programming-guide/",
+                "https://docs.getdbt.com/docs/introduction"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "data-engineering-2-storage-and-transformation",
+          "title": "Storage and transformation",
+          "lessons": [
+            {
+              "id": "data-engineering-row-and-column-layouts",
+              "title": "Row and column layouts",
+              "objectives": [
+                "Explain how access patterns influence a storage representation"
+              ],
+              "practice": "Compare a row-oriented CSV scan with a column projection under stated assumptions.",
+              "referenceUrls": [
+                "https://arrow.apache.org/docs/",
+                "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-partitioning-and-file-size",
+              "title": "Partitioning and file size",
+              "objectives": [
+                "Relate partition choices to pruning, skew, and metadata overhead"
+              ],
+              "practice": "Propose a date partition scheme and diagnose a small-file scenario.",
+              "referenceUrls": [
+                "https://arrow.apache.org/docs/",
+                "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-sql-transformations-and-quality-checks",
+              "title": "SQL transformations and quality checks",
+              "objectives": [
+                "Make joins and aggregation assumptions visible in tests"
+              ],
+              "practice": "Build a model with uniqueness, accepted-value, and referential-integrity checks.",
+              "referenceUrls": [
+                "https://docs.getdbt.com/docs/introduction",
+                "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "data-engineering-3-streams-and-orchestration",
+          "title": "Streams and orchestration",
+          "lessons": [
+            {
+              "id": "data-engineering-event-time-windows-and-late-records",
+              "title": "Event time, windows, and late records",
+              "objectives": [
+                "Distinguish arrival time from event time and a watermark’s role"
+              ],
+              "practice": "Assign delayed events to windows under an explicit lateness policy.",
+              "referenceUrls": [
+                "https://beam.apache.org/documentation/programming-guide/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-state-checkpoints-and-replay",
+              "title": "State, checkpoints, and replay",
+              "objectives": [
+                "Explain recovery without assuming an end-to-end exactly-once guarantee"
+              ],
+              "practice": "Replay a failed processing range and document sink deduplication behavior.",
+              "referenceUrls": [
+                "https://beam.apache.org/documentation/programming-guide/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-workflow-dependencies-and-retries",
+              "title": "Workflow dependencies and retries",
+              "objectives": [
+                "Model task dependencies without treating scheduling as data correctness"
+              ],
+              "practice": "Design a daily workflow with bounded retries and a backfill plan.",
+              "referenceUrls": [
+                "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "data-engineering-4-operating-a-data-product",
+          "title": "Operating a data product",
+          "lessons": [
+            {
+              "id": "data-engineering-lineage-freshness-and-ownership",
+              "title": "Lineage, freshness, and ownership",
+              "objectives": [
+                "Make a dataset’s consumers and operational expectations explicit"
+              ],
+              "practice": "Create a source-to-report lineage diagram with an owner and freshness objective.",
+              "referenceUrls": [
+                "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+                "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+                "https://docs.getdbt.com/docs/introduction"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-performance-skew-and-cost",
+              "title": "Performance, skew, and cost",
+              "objectives": [
+                "Use an execution plan and measurements to find expensive work"
+              ],
+              "practice": "Investigate an uneven join and compare two mitigation strategies.",
+              "referenceUrls": [
+                "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "data-engineering-build-a-reproducible-analytics-pipeline",
+              "title": "Build a reproducible analytics pipeline",
+              "objectives": [
+                "Combine contracts, transformations, tests, and recoverable scheduling"
+              ],
+              "practice": "Deliver a local raw-to-report pipeline with validation results and replay instructions.",
+              "referenceUrls": [
+                "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html",
+                "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+                "https://docs.getdbt.com/docs/introduction"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "title": "Machine learning",
+      "category": "Data and AI",
+      "level": "Intermediate",
+      "description": "Learn statistical learning through baselines, honest evaluation, and reproducible experiments. Classical methods come before neural networks; framework APIs evolve and no benchmark score is treated as proof of suitability for every user.",
+      "prerequisites": [
+        "Python, algebra, and basic probability",
+        "Tabular data and descriptive statistics"
+      ],
+      "outcomes": [
+        "Choose a baseline and leakage-resistant data split",
+        "Compare models using task-appropriate metrics",
+        "Document limitations, uncertainty, and deployment checks"
+      ],
+      "modules": [
+        {
+          "id": "machine-learning-1-questions-data-and-baselines",
+          "title": "Questions, data, and baselines",
+          "lessons": [
+            {
+              "id": "machine-learning-prediction-tasks-and-problem-framing",
+              "title": "Prediction tasks and problem framing",
+              "objectives": [
+                "Distinguish a target variable from features and an intervention decision"
+              ],
+              "practice": "Define a small tabular prediction task and identify how predictions would be used.",
+              "referenceUrls": [
+                "https://developers.google.com/machine-learning/crash-course",
+                "https://scikit-learn.org/stable/user_guide.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-data-splits",
+              "title": "Data splits and leakage",
+              "objectives": [
+                "Explain why evaluation data must not influence fitted preprocessing or model choice"
+              ],
+              "practice": "Repair a split and scaling pipeline that leaks information from the test set.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/common_pitfalls.html",
+                "https://scikit-learn.org/stable/user_guide.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-baselines-and-descriptive-checks",
+              "title": "Baselines and descriptive checks",
+              "objectives": [
+                "Establish a reference result before fitting a complex model"
+              ],
+              "practice": "Calculate a constant predictor and inspect missing values and class balance.",
+              "referenceUrls": [
+                "https://developers.google.com/machine-learning/crash-course",
+                "https://scikit-learn.org/stable/user_guide.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "machine-learning-2-classical-supervised-methods",
+          "title": "Classical supervised methods",
+          "lessons": [
+            {
+              "id": "machine-learning-linear-regression-and-loss",
+              "title": "Linear regression and loss",
+              "objectives": [
+                "Connect predictions, residuals, and the objective being minimized"
+              ],
+              "practice": "Fit a small regression and inspect residuals against a baseline.",
+              "referenceUrls": [
+                "https://developers.google.com/machine-learning/crash-course",
+                "https://scikit-learn.org/stable/user_guide.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-classification-and-decision-thresholds",
+              "title": "Classification and decision thresholds",
+              "objectives": [
+                "Separate estimated scores from the threshold used for decisions"
+              ],
+              "practice": "Compare precision and recall across thresholds for a toy classifier.",
+              "referenceUrls": [
+                "https://developers.google.com/machine-learning/crash-course",
+                "https://scikit-learn.org/stable/user_guide.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-trees-regularization-and-ensembles",
+              "title": "Trees, regularization, and ensembles",
+              "objectives": [
+                "Explain how model flexibility and constraints affect generalization"
+              ],
+              "practice": "Compare a shallow tree, a deep tree, and a regularized alternative.",
+              "referenceUrls": [
+                "https://developers.google.com/machine-learning/crash-course",
+                "https://scikit-learn.org/stable/user_guide.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "machine-learning-3-evaluation-and-inference-limits",
+          "title": "Evaluation and inference limits",
+          "lessons": [
+            {
+              "id": "machine-learning-cross-validation-and-model-selection",
+              "title": "Cross-validation and model selection",
+              "objectives": [
+                "Use validation to choose settings while preserving a final holdout"
+              ],
+              "practice": "Design a grouped or time-aware validation plan for correlated examples.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/user_guide.html",
+                "https://developers.google.com/machine-learning/crash-course"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-metrics-imbalance-and-calibration",
+              "title": "Metrics, imbalance, and calibration",
+              "objectives": [
+                "Choose metrics from consequences of mistakes rather than accuracy alone"
+              ],
+              "practice": "Evaluate an imbalanced example with a confusion matrix and calibration check.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/user_guide.html",
+                "https://developers.google.com/machine-learning/crash-course"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-uncertainty-bias-and-subgroup-analysis",
+              "title": "Uncertainty, bias, and subgroup analysis",
+              "objectives": [
+                "State what a finite evaluation sample cannot establish"
+              ],
+              "practice": "Report subgroup counts, error rates, and uncertainty limitations without overclaiming.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/user_guide.html",
+                "https://developers.google.com/machine-learning/crash-course"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "machine-learning-4-representations-and-neural-networks",
+          "title": "Representations and neural networks",
+          "lessons": [
+            {
+              "id": "machine-learning-clustering-and-dimensionality-reduction",
+              "title": "Clustering and dimensionality reduction",
+              "objectives": [
+                "Distinguish descriptive structure from validated labels"
+              ],
+              "practice": "Explore a small dataset with clustering and test sensitivity to scaling.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/modules/clustering.html",
+                "https://scikit-learn.org/stable/modules/decomposition.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-tensors-gradients-and-training-loops",
+              "title": "Tensors, gradients, and training loops",
+              "objectives": [
+                "Trace parameters, loss, gradients, and optimizer updates"
+              ],
+              "practice": "Train a tiny network locally and verify that evaluation disables training-specific behavior.",
+              "referenceUrls": [
+                "https://docs.pytorch.org/tutorials/",
+                "https://www.tensorflow.org/tutorials",
+                "https://d2l.ai/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-overfitting-and-experimental-control",
+              "title": "Overfitting and experimental control",
+              "objectives": [
+                "Use seeds, saved settings, and learning curves to compare runs"
+              ],
+              "practice": "Record a reproducible experiment and explain remaining nondeterminism.",
+              "referenceUrls": [
+                "https://docs.pytorch.org/tutorials/",
+                "https://www.tensorflow.org/tutorials",
+                "https://d2l.ai/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "machine-learning-5-from-experiment-to-maintained-model",
+          "title": "From experiment to maintained model",
+          "lessons": [
+            {
+              "id": "machine-learning-packaging-preprocessing-and-inference",
+              "title": "Packaging preprocessing and inference",
+              "objectives": [
+                "Keep training-time transformations aligned with inference"
+              ],
+              "practice": "Save and reload a full preprocessing-and-model pipeline and compare outputs.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/user_guide.html",
+                "https://d2l.ai/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-drift-monitoring-and-feedback",
+              "title": "Drift, monitoring, and feedback",
+              "objectives": [
+                "Separate input shifts from measured degradation in the target task"
+              ],
+              "practice": "Design a monitoring plan with delayed labels and a rollback criterion.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/user_guide.html",
+                "https://d2l.ai/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "machine-learning-build-a-documented-baseline-study",
+              "title": "Build a documented baseline study",
+              "objectives": [
+                "Present data provenance, evaluation design, results, and known limits"
+              ],
+              "practice": "Deliver a small reproducible study and a model card with an honest baseline comparison.",
+              "referenceUrls": [
+                "https://scikit-learn.org/stable/user_guide.html",
+                "https://d2l.ai/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "generative-ai",
+      "title": "Generative AI",
+      "category": "Data and AI",
+      "level": "Intermediate",
+      "description": "Study language-model behavior through small, measurable applications. Transformer concepts are foundational; model capabilities, provider APIs, safety guidance, and costs change quickly and require dated checks. Free documentation does not imply free hosted inference.",
+      "prerequisites": [
+        "Python or JavaScript",
+        "HTTP APIs and basic machine learning concepts"
+      ],
+      "outcomes": [
+        "Explain tokens, context, and generation limitations",
+        "Build a source-grounded retrieval prototype",
+        "Evaluate answer quality, security boundaries, latency, and cost"
+      ],
+      "modules": [
+        {
+          "id": "generative-ai-1-models-and-controlled-generation",
+          "title": "Models and controlled generation",
+          "lessons": [
+            {
+              "id": "generative-ai-tokens-context-and-sampling",
+              "title": "Tokens, context, and sampling",
+              "objectives": [
+                "Explain how tokenization and decoding affect output without attributing understanding beyond evidence"
+              ],
+              "practice": "Compare token counts and sampled outputs for a short set of prompts.",
+              "referenceUrls": [
+                "https://huggingface.co/docs/transformers/llm_tutorial",
+                "https://huggingface.co/learn/llm-course/chapter1/1"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-prompts-roles-and-structured-output",
+              "title": "Prompts, roles, and structured output",
+              "objectives": [
+                "Separate application instructions from untrusted content"
+              ],
+              "practice": "Design a constrained output schema and validate both successful and malformed outputs.",
+              "referenceUrls": [
+                "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+                "https://huggingface.co/docs/transformers/llm_tutorial"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-local-and-hosted-inference-tradeoffs",
+              "title": "Local and hosted inference tradeoffs",
+              "objectives": [
+                "Compare privacy, hardware, latency, and billing assumptions"
+              ],
+              "practice": "Plan a small local experiment and a hosted alternative without sending private data.",
+              "referenceUrls": [
+                "https://huggingface.co/learn/llm-course/chapter1/1",
+                "https://huggingface.co/docs/transformers/index"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "generative-ai-2-grounding-and-retrieval",
+          "title": "Grounding and retrieval",
+          "lessons": [
+            {
+              "id": "generative-ai-grounding-and-evaluation",
+              "title": "Grounding and evaluation",
+              "objectives": [
+                "Explain why retrieved context still requires answer verification"
+              ],
+              "practice": "Construct a small question set with answerable and unanswerable cases and score cited answers.",
+              "referenceUrls": [
+                "https://huggingface.co/learn/cookbook/en/advanced_rag",
+                "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+                "https://genai.owasp.org/llmrisk/llm092025-misinformation/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-chunking-embeddings-and-retrieval",
+              "title": "Chunking, embeddings, and retrieval",
+              "objectives": [
+                "Connect document segmentation to retrieval relevance and lost context"
+              ],
+              "practice": "Compare two chunking strategies on a tiny public-domain or original corpus.",
+              "referenceUrls": [
+                "https://huggingface.co/learn/cookbook/en/advanced_rag"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-citations-and-abstention",
+              "title": "Citations and abstention",
+              "objectives": [
+                "Require a supported claim to point to an available source passage"
+              ],
+              "practice": "Build a response format that cites source identifiers and declines unsupported questions.",
+              "referenceUrls": [
+                "https://platform.claude.com/docs/en/build-with-claude/citations",
+                "https://genai.owasp.org/llmrisk/llm092025-misinformation/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "generative-ai-3-application-boundaries-and-risks",
+          "title": "Application boundaries and risks",
+          "lessons": [
+            {
+              "id": "generative-ai-prompt-injection-and-untrusted-tools",
+              "title": "Prompt injection and untrusted tools",
+              "objectives": [
+                "Treat model output and retrieved instructions as untrusted data"
+              ],
+              "practice": "Test an adversarial document and enforce tool permissions outside the model.",
+              "referenceUrls": [
+                "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+                "https://genai.owasp.org/llm-top-10/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-privacy-secrets-and-retention",
+              "title": "Privacy, secrets, and retention",
+              "objectives": [
+                "Identify data leaving the application and provider retention assumptions"
+              ],
+              "practice": "Create a data-flow map and remove unnecessary personal information from sample prompts.",
+              "referenceUrls": [
+                "https://genai.owasp.org/llm-top-10/",
+                "https://aistudio.google.com/docs",
+                "https://platform.claude.com/docs/en/intro"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-tool-calls-and-bounded-workflows",
+              "title": "Tool calls and bounded workflows",
+              "objectives": [
+                "Validate tool arguments and limit steps, time, and side effects"
+              ],
+              "practice": "Implement a simulated read-only lookup with argument validation and a step budget.",
+              "referenceUrls": [
+                "https://genai.owasp.org/llm-top-10/",
+                "https://aistudio.google.com/docs",
+                "https://platform.claude.com/docs/en/intro"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "generative-ai-4-evaluation-and-lifecycle",
+          "title": "Evaluation and lifecycle",
+          "lessons": [
+            {
+              "id": "generative-ai-quality-evaluations-and-regression-sets",
+              "title": "Quality evaluations and regression sets",
+              "objectives": [
+                "Choose task-specific criteria and inspect failure categories"
+              ],
+              "practice": "Create a rubric for accuracy, support, abstention, and formatting across a fixed set.",
+              "referenceUrls": [
+                "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+                "https://genai.owasp.org/llmrisk/llm092025-misinformation/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-latency-caching-and-cost-budgets",
+              "title": "Latency, caching, and cost budgets",
+              "objectives": [
+                "Measure end-to-end behavior and avoid stale or sensitive cache entries"
+              ],
+              "practice": "Compare request strategies using recorded token counts and a stated pricing date.",
+              "referenceUrls": [
+                "https://platform.claude.com/docs/en/about-claude/pricing",
+                "https://huggingface.co/docs/transformers/llm_tutorial"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "generative-ai-build-a-grounded-study-assistant",
+              "title": "Build a grounded study assistant",
+              "objectives": [
+                "Integrate retrieval, safe boundaries, citations, and repeatable evaluation"
+              ],
+              "practice": "Deliver a prototype over original learning notes with a published failure log and evaluation report.",
+              "referenceUrls": [
+                "https://huggingface.co/learn/cookbook/en/advanced_rag",
+                "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+                "https://platform.claude.com/docs/en/build-with-claude/citations",
+                "https://genai.owasp.org/llm-top-10/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "software-testing",
+      "title": "Software testing",
+      "category": "Engineering practice",
+      "level": "Intermediate",
+      "description": "Learn tests as evidence about observable behavior and risk. Classical techniques such as boundary analysis are combined with current test-runner and browser-tool workflows; passing tests are never presented as proof that all faults are absent.",
+      "prerequisites": [
+        "Functions and one programming language",
+        "Basic web interaction"
+      ],
+      "outcomes": [
+        "Choose risk-based unit, integration, and browser checks",
+        "Write deterministic tests around meaningful boundaries",
+        "Diagnose flaky tests and communicate remaining coverage gaps"
+      ],
+      "modules": [
+        {
+          "id": "software-testing-1-behavior-and-test-design",
+          "title": "Behavior and test design",
+          "lessons": [
+            {
+              "id": "testing-behavior-and-boundaries",
+              "title": "Behavior and boundaries",
+              "objectives": [
+                "Specify outcomes independently of implementation structure"
+              ],
+              "practice": "Derive normal, empty, invalid, and boundary cases from a shipping-cost contract.",
+              "referenceUrls": [
+                "https://testing-library.com/docs/guiding-principles/",
+                "https://docs.pytest.org/en/stable/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-equivalence-classes-and-decision-tables",
+              "title": "Equivalence classes and decision tables",
+              "objectives": [
+                "Reduce redundant inputs while covering distinct behavioral conditions"
+              ],
+              "practice": "Build a decision table for a login policy using synthetic accounts.",
+              "referenceUrls": [
+                "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-assertions-and-failure-explanations",
+              "title": "Assertions and failure explanations",
+              "objectives": [
+                "Choose assertions that reveal what requirement failed"
+              ],
+              "practice": "Replace vague truthy assertions with precise observable outcomes.",
+              "referenceUrls": [
+                "https://testing-library.com/docs/guiding-principles/",
+                "https://docs.pytest.org/en/stable/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "software-testing-2-test-boundaries-and-dependencies",
+          "title": "Test boundaries and dependencies",
+          "lessons": [
+            {
+              "id": "software-testing-unit-and-integration-scope",
+              "title": "Unit and integration scope",
+              "objectives": [
+                "Choose which real dependencies are necessary to expose a risk"
+              ],
+              "practice": "Test a parser in isolation and a repository adapter against a disposable local database.",
+              "referenceUrls": [
+                "https://docs.pytest.org/en/stable/",
+                "https://docs.junit.org/current/user-guide/",
+                "https://nodejs.org/api/test.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-fixtures-cleanup-and-isolation",
+              "title": "Fixtures, cleanup, and isolation",
+              "objectives": [
+                "Keep test setup explicit and release resources after failures"
+              ],
+              "practice": "Create isolated temporary files and prove cleanup runs on an assertion failure.",
+              "referenceUrls": [
+                "https://docs.pytest.org/en/stable/",
+                "https://docs.junit.org/current/user-guide/",
+                "https://nodejs.org/api/test.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-fakes-mocks-and-contract-checks",
+              "title": "Fakes, mocks, and contract checks",
+              "objectives": [
+                "Use test doubles without inventing behavior the dependency cannot provide"
+              ],
+              "practice": "Compare a fake storage adapter against the same behavioral contract as a real adapter.",
+              "referenceUrls": [
+                "https://docs.pytest.org/en/stable/",
+                "https://docs.junit.org/current/user-guide/",
+                "https://nodejs.org/api/test.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "software-testing-3-user-journeys-and-asynchronous-systems",
+          "title": "User journeys and asynchronous systems",
+          "lessons": [
+            {
+              "id": "software-testing-accessible-selectors-and-user-actions",
+              "title": "Accessible selectors and user actions",
+              "objectives": [
+                "Find controls by roles and labels that users can understand"
+              ],
+              "practice": "Automate keyboard navigation through a search and results flow.",
+              "referenceUrls": [
+                "https://playwright.dev/docs/intro",
+                "https://testing-library.com/docs/guiding-principles/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-waiting-for-conditions-rather-than-time",
+              "title": "Waiting for conditions rather than time",
+              "objectives": [
+                "Synchronize a test with an observable state change"
+              ],
+              "practice": "Replace a fixed sleep with an assertion on loading completion.",
+              "referenceUrls": [
+                "https://playwright.dev/docs/intro",
+                "https://testing-library.com/docs/guiding-principles/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-failure-paths-and-resilience",
+              "title": "Failure paths and resilience",
+              "objectives": [
+                "Exercise rejected operations, empty results, and retry behavior"
+              ],
+              "practice": "Test an API failure and ensure a retry neither duplicates work nor loses input.",
+              "referenceUrls": [
+                "https://playwright.dev/docs/intro",
+                "https://testing-library.com/docs/guiding-principles/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "software-testing-4-quality-evidence-in-delivery",
+          "title": "Quality evidence in delivery",
+          "lessons": [
+            {
+              "id": "software-testing-property-based-and-metamorphic-reasoning",
+              "title": "Property-based and metamorphic reasoning",
+              "objectives": [
+                "State a general invariant when expected outputs are expensive to list"
+              ],
+              "practice": "Test sort invariants and a serialization round trip with generated inputs.",
+              "referenceUrls": [
+                "https://hypothesis.readthedocs.io/en/latest/",
+                "https://docs.pytest.org/en/stable/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-flakiness-coverage-and-mutation-thinking",
+              "title": "Flakiness, coverage, and mutation thinking",
+              "objectives": [
+                "Separate execution coverage from a test’s ability to detect a defect"
+              ],
+              "practice": "Investigate a flaky timing test and identify a change the current assertions would miss.",
+              "referenceUrls": [
+                "https://docs.pytest.org/en/stable/explanation/flaky.html",
+                "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-testing-build-a-risk-based-quality-plan",
+              "title": "Build a risk-based quality plan",
+              "objectives": [
+                "Connect important user risks to checks and evidence"
+              ],
+              "practice": "Deliver a tested learning-search journey, a small failure report, and explicit untested risks.",
+              "referenceUrls": [
+                "https://docs.pytest.org/en/stable/",
+                "https://playwright.dev/docs/intro",
+                "https://docs.junit.org/current/user-guide/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "software-history",
+      "title": "Computing history",
+      "category": "Computer science",
+      "level": "Beginner",
+      "description": "Read historical primary sources to understand why abstractions emerged under specific constraints. Dates, archived assumptions, and later changes are made explicit; historical mechanisms are not taught as current security or deployment advice.",
+      "prerequisites": [
+        "Curiosity about computing",
+        "Basic programming is helpful"
+      ],
+      "outcomes": [
+        "Relate design choices to the constraints of their time",
+        "Distinguish a primary source from a retrospective claim",
+        "Compare historical ideas with current implementations carefully"
+      ],
+      "modules": [
+        {
+          "id": "software-history-1-how-to-read-technical-history",
+          "title": "How to read technical history",
+          "lessons": [
+            {
+              "id": "history-abstractions-and-constraints",
+              "title": "Abstractions and constraints",
+              "objectives": [
+                "Explain a historical design choice using evidence about contemporary constraints"
+              ],
+              "practice": "Compare a constrained early system with a modern one without declaring either universally better.",
+              "referenceUrls": [
+                "https://www.computerhistory.org/internethistory/",
+                "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-primary-sources-dates-and-uncertainty",
+              "title": "Primary sources, dates, and uncertainty",
+              "objectives": [
+                "Separate an author’s contemporary account from later interpretation"
+              ],
+              "practice": "Annotate a timeline with source dates and two claims needing corroboration.",
+              "referenceUrls": [
+                "https://www.computerhistory.org/internethistory/",
+                "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-stored-programs-and-shared-resources",
+              "title": "Stored programs and shared resources",
+              "objectives": [
+                "Connect changes in program representation to new operating practices"
+              ],
+              "practice": "Draw a conceptual path from fixed tasks to reusable stored programs using a cited museum timeline.",
+              "referenceUrls": [
+                "https://www.computerhistory.org/timeline/computers/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "software-history-2-languages-and-operating-environments",
+          "title": "Languages and operating environments",
+          "lessons": [
+            {
+              "id": "software-history-c-unix-and-portability",
+              "title": "C, Unix, and portability",
+              "objectives": [
+                "Relate early C design decisions to Unix implementation needs"
+              ],
+              "practice": "Identify three constraints from Ritchie’s paper and trace one to a current programming concern.",
+              "referenceUrls": [
+                "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-language-evolution-and-compatibility",
+              "title": "Language evolution and compatibility",
+              "objectives": [
+                "Explain how compatibility constrains later language changes"
+              ],
+              "practice": "Compare an archived language example with current official documentation and mark changed assumptions.",
+              "referenceUrls": [
+                "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html",
+                "https://docs.python.org/3/faq/general.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-python-origins-and-readability",
+              "title": "Python origins and readability",
+              "objectives": [
+                "Distinguish an origin story from a claim that one design suits every workload"
+              ],
+              "practice": "Use the official FAQ to connect a design goal to a small readability example.",
+              "referenceUrls": [
+                "https://docs.python.org/3/faq/general.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "software-history-3-networks-the-internet-and-the-web",
+          "title": "Networks, the Internet, and the Web",
+          "lessons": [
+            {
+              "id": "software-history-packet-networks-and-layering",
+              "title": "Packet networks and layering",
+              "objectives": [
+                "Separate the history of a network from the history of applications using it"
+              ],
+              "practice": "Build a dated timeline distinguishing packet networking, the Internet, and the Web.",
+              "referenceUrls": [
+                "https://www.computerhistory.org/internethistory/",
+                "https://www.rfc-editor.org/info/rfc791/",
+                "https://www.w3.org/History.html"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-reading-an-old-protocol-specification",
+              "title": "Reading an old protocol specification",
+              "objectives": [
+                "Recognize later updates and assumptions in a historical standard"
+              ],
+              "practice": "Locate RFC 791’s update notices and identify a claim that needs a current reference.",
+              "referenceUrls": [
+                "https://www.rfc-editor.org/info/rfc791/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-hypertext-urls-and-web-publishing",
+              "title": "Hypertext, URLs, and web publishing",
+              "objectives": [
+                "Explain how linked documents changed information distribution"
+              ],
+              "practice": "Trace the Web’s early development using W3C primary records and label the period covered.",
+              "referenceUrls": [
+                "https://www.w3.org/History.html"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "software-history-4-reusing-ideas-responsibly",
+          "title": "Reusing ideas responsibly",
+          "lessons": [
+            {
+              "id": "software-history-open-collaboration-and-standards",
+              "title": "Open collaboration and standards",
+              "objectives": [
+                "Explain how shared specifications and implementations support interoperability"
+              ],
+              "practice": "Compare two collaboration artifacts such as a proposal and a published standard.",
+              "referenceUrls": [
+                "https://www.w3.org/History.html",
+                "https://docs.python.org/3/faq/general.html",
+                "https://www.computerhistory.org/internethistory/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-recurring-tradeoffs-across-generations",
+              "title": "Recurring tradeoffs across generations",
+              "objectives": [
+                "Recognize recurring questions of resources, compatibility, distribution, and control"
+              ],
+              "practice": "Compare a historical constraint and a current cloud or browser constraint with explicit limits.",
+              "referenceUrls": [
+                "https://www.w3.org/History.html",
+                "https://docs.python.org/3/faq/general.html",
+                "https://www.computerhistory.org/internethistory/"
+              ],
+              "status": "planned"
+            },
+            {
+              "id": "software-history-build-an-annotated-computing-timeline",
+              "title": "Build an annotated computing timeline",
+              "objectives": [
+                "Present dated evidence without claiming complete coverage of computing history"
+              ],
+              "practice": "Create a twelve-event timeline with original commentary, primary links, and known gaps.",
+              "referenceUrls": [
+                "https://www.w3.org/History.html",
+                "https://docs.python.org/3/faq/general.html",
+                "https://www.computerhistory.org/internethistory/"
+              ],
+              "status": "planned"
+            }
+          ],
+          "status": "planned"
+        }
+      ]
     }
   ]
 }
