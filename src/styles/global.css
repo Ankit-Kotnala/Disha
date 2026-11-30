@@ -32,7 +32,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .skip-link:focus { transform: translateY(0); }
 
 /* Global navigation */
-.site-header { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .97); border-bottom: 1px solid var(--line); }
+.site-header { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .97); }
 .header-inner { display: flex; align-items: center; gap: 34px; min-height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; flex: 0 0 auto; font-size: 18px; font-weight: 770; letter-spacing: -.045em; white-space: nowrap; }
 .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; color: #fff; background: var(--accent); font-size: 15px; font-weight: 800; letter-spacing: -.04em; }

@@ -12,13 +12,13 @@ const searchText = `${path.title} ${path.category} ${path.level} ${path.skills.j
   <div class="course-index" aria-hidden="true">&#123; &#125;</div>
   <div class="course-main">
     <div class="course-label"><span>{path.category}</span><span aria-hidden="true">/</span><span>{path.level}</span></div>
-    <h3><a href={siteUrl(`/paths/${path.slug}/`)}>{path.title}</a></h3>
+    <h3><a href={siteUrl(`/paths/${path.slug}/`)} data-learning-transition={path.title}>{path.title}</a></h3>
     {!compact && <p class="path-description">{path.description}</p>}
     <div class="skill-tags">{path.skills.slice(0, compact ? 4 : 5).map((skill) => <span>{skill}</span>)}</div>
     <div data-path-progress data-path-slug={path.slug} data-lesson-slugs={path.lessonSlugs.join(",")} hidden></div>
   </div>
   <div class="course-facts"><StatusBadge status={path.status} /><span>{path.duration}</span></div>
-  <a href={siteUrl(`/paths/${path.slug}/`)} class="course-open" aria-label={`${path.status === "complete" ? "View" : "Preview"} ${path.title}`}><span>{path.status === "complete" ? "View course" : "Preview"}</span></a>
+  <a href={siteUrl(`/paths/${path.slug}/`)} class="course-open" data-learning-transition={path.title} aria-label={`${path.status === "complete" ? "View" : "Preview"} ${path.title}`}><span>{path.status === "complete" ? "View course" : "Preview"}</span></a>
 </article>
 
 <script>

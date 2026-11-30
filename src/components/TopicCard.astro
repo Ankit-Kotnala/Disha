@@ -11,7 +11,7 @@ const external = !topic.pathSlug && Boolean(topic.resource);
 const searchText = [topic.name, topic.category, topic.description].join(" ").toLowerCase();
 ---
 <article class="library-result topic-result" data-filter-card data-search={searchText} data-title={topic.name} data-category={topic.category} data-status={topic.status} data-level={topic.level}>
-  <a class="library-result-link" href={siteUrl(href)} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+  <a class="library-result-link" href={siteUrl(href)} data-learning-transition={topic.pathSlug ? topic.name : undefined} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
     <div class="topic-result-area"><span>{topic.category}</span><span>{topic.level}</span></div>
     <div class="topic-result-copy"><h2>{topic.name}</h2><p class="library-result-description">{topic.description}</p></div>
     <div class="topic-result-end"><span>{external ? "External resource" : statusLabels[topic.status]}</span></div>

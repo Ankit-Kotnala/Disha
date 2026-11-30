@@ -116,6 +116,10 @@ if (form && input && clear && results && list && noResults && completionTip && p
         option.tabIndex = -1;
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
+        option.dataset.searchTitle = entry.title;
+        if (!entry.external && /\/(?:paths|learn)\//.test(new URL(option.href).pathname)) {
+          option.dataset.learningTransition = entry.title;
+        }
         if (!entry.external) {
           option.addEventListener("click", (event) => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -227,6 +231,18 @@ if (form && input && clear && results && list && noResults && completionTip && p
       } else if (event.key === "Enter" && !results.hidden && active >= 0) {
         event.preventDefault();
         options[active]?.click();
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      if (composing) return;
+      const query = input.value.trim().toLocaleLowerCase();
+      const exact = options.find((option) =>
+        option.dataset.learningTransition && option.dataset.searchTitle?.toLocaleLowerCase() === query
+      );
+      if (exact) {
+        event.preventDefault();
+        exact.click();
       }
     });
 

@@ -1,3 +1,27 @@
+.learning-loader {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #29475e;
+  background: rgba(235, 245, 252, .94);
+  text-align: center;
+}
+
+.learning-loader-title { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; letter-spacing: -.025em; }
+.learning-loader-detail { margin: 9px 0 24px; color: #456579; font-size: .95rem; }
+.learning-loader-progress { display: block; width: 132px; height: 2px; overflow: hidden; background: rgba(49, 95, 128, .2); }
+.learning-loader-progress::after { display: block; width: 40%; height: 100%; background: #315f80; content: ""; animation: learning-loader-move 1s ease-in-out infinite; }
+
+@keyframes learning-loader-move {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition {
     background: linear-gradient(135deg, #e9ebe4, #cfd8d1);
@@ -46,6 +70,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .learning-loader-progress::after { animation: none; }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
