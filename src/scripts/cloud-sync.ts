@@ -40,11 +40,11 @@ export class RequestError extends Error {
   constructor(public status: number) { super("Account request failed"); }
 }
 
-async function request<T>(path: string, options: { method?: string; token?: string; body?: unknown } = {}): Promise<T> {
+async function request<T>(path: string, options: { method?: string; token?: string; body?: unknown; timeoutMs?: number } = {}): Promise<T> {
   const origin = apiOrigin();
   if (!origin) throw new RequestError(0);
   const abort = new AbortController();
-  const timeout = window.setTimeout(() => abort.abort(), 12000);
+  const timeout = window.setTimeout(() => abort.abort(), options.timeoutMs ?? 12000);
   try {
     const response = await fetch(origin + path, {
       method: options.method ?? "GET",
@@ -115,7 +115,7 @@ export function signInWithEmail(email: string, password: string): Promise<void> 
 }
 
 export async function requestEmailLink(action: "email-register" | "email-reset-request", email: string): Promise<void> {
-  await request("/api/auth", { method: "POST", body: { action, email } });
+  await request("/api/auth", { method: "POST", body: { action, email }, timeoutMs: 32000 });
 }
 
 export function completeEmailRegistration(token: string, password: string): Promise<void> {
