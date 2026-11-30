@@ -20,7 +20,7 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((item) => item.s
   </div>
   <div class="lesson-workspace">
     <aside class="lesson-rail" aria-label="Course lessons">
-      <a class="lesson-rail-course" href={siteUrl(`/paths/${path.slug}/`)}><span class="rail-back" aria-hidden="true">&#123;&#125;</span><span><small>COURSE</small><strong>{path.title}</strong></span></a>
+      <a class="lesson-rail-course" href={siteUrl(`/paths/${path.slug}/`)}><span class="rail-back" aria-hidden="true">←</span><span><small>COURSE</small><strong>{path.title}</strong></span></a>
       <div class="lesson-rail-progress"><span>{pathLessons.length} {pathLessons.length === 1 ? "lesson" : "lessons"}</span><span>{path.duration}</span></div>
       <ol class="lesson-rail-list">
         {pathLessons.map((item, itemIndex) => <li class:list={["lesson-rail-item", { "is-current": item.slug === lesson.slug }]}>
@@ -32,6 +32,19 @@ const pathLessons = path.lessonSlugs.map((slug) => lessons.find((item) => item.s
       </ol>
       <a class="lesson-rail-project" href={siteUrl(`/projects/${path.projectSlug}/`)}><small>{path.status === "preview" ? "PROJECT PREVIEW" : "AFTER THE COURSE"}</small><strong>{path.status === "preview" ? "Explore the idea" : "Build the project"}</strong></a>
     </aside>
+
+    <details class="lesson-mobile-navigation">
+      <summary><span>Course contents</span><span>Lesson {index + 1} of {pathLessons.length}</span></summary>
+      <a class="lesson-mobile-overview" href={siteUrl(`/paths/${path.slug}/`)}>← Course overview</a>
+      <ol class="lesson-rail-list">
+        {pathLessons.map((item, itemIndex) => <li class:list={["lesson-rail-item", { "is-current": item.slug === lesson.slug }]}>
+          <a href={siteUrl(`/learn/${item.slug}/`)} aria-current={item.slug === lesson.slug ? "step" : undefined}>
+            <span class="rail-step-number" data-lesson-status={item.slug} data-step={String(itemIndex + 1).padStart(2, "0")}>{String(itemIndex + 1).padStart(2, "0")}</span>
+            <span class="rail-step-copy"><strong>{item.title}</strong><small>{item.duration}</small></span>
+          </a>
+        </li>)}
+      </ol>
+    </details>
 
     <article class="lesson-reading" data-lesson data-lesson-slug={lesson.slug} data-lesson-path-slug={path.slug} data-answer-index={lesson.check?.answer} data-answer-feedback={lesson.check?.feedback}>
       <div class="lesson-heading-row">
