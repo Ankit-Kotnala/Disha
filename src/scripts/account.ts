@@ -79,7 +79,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
   const mountGoogle = () => {
     if (!accountConfigured || !button || googleMounted) return;
     googleMounted = true;
-    if (message) message.textContent = "Loading Google sign-in…";
+    if (message) message.textContent = "";
     void loadGoogle().then(() => {
       if (signal.aborted || !window.google?.accounts.id) return;
       window.google.accounts.id.initialize({
@@ -111,6 +111,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
       if (message) message.textContent = "";
     }).catch(() => {
       googleMounted = false;
+      button.replaceChildren();
       if (!signal.aborted && message) message.textContent = "Google sign-in couldn’t load. Check your connection and try again.";
     });
   };
