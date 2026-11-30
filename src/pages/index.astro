@@ -11,10 +11,7 @@ const suggestionIndex = searchEntries.map(({ title, type, context, href, externa
 const introTopics = ["Python", "JavaScript", "Databases & SQL"].filter((title) =>
   searchEntries.some((entry) => entry.type === "Topic" && entry.title === title)
 );
-const promptPhrases = [
-  "Search what you want to learn",
-  ...(introTopics.length === 3 ? introTopics.map((title) => `Search ${title}`) : []),
-];
+const searchPrompt = "Search what you want to learn";
 // Do not let content containing "</script>" escape the JSON script element.
 const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 ---
@@ -75,30 +72,26 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       <form class="landing-search" action={siteUrl("/search/")} method="get" role="search">
         <span class="landing-surface-origin" transition:name="learning-surface" aria-hidden="true"></span>
         <div class="landing-search-line">
-          <label class="visually-hidden" for="landing-query">Search what you want to learn</label>
+          <label class="visually-hidden" for="landing-query">{searchPrompt}</label>
           <div class="landing-input-wrap">
             <input
               id="landing-query"
               class="landing-search-input"
               type="search"
               name="q"
-              placeholder="Search what you want to learn"
+              placeholder={searchPrompt}
               enterkeyhint="search"
               autocapitalize="off"
               autocomplete="off"
               spellcheck="false"
             />
-            <span class="landing-prompt" aria-hidden="true" data-rotating={introTopics.length === 3 || undefined}>
-              {promptPhrases.map((phrase) => {
-                const words = phrase.split(" ");
-                return (
-                  <span class="landing-prompt-text">
-                    {words.map((word, index) => (
-                      <span class="landing-prompt-word" style={`--word-index: ${index}`}>{word}{index < words.length - 1 ? "\u00a0" : ""}</span>
-                    ))}
-                  </span>
-                );
-              })}
+            <span class="landing-prompt" aria-hidden="true">
+              <span class="landing-prompt-text">
+                {Array.from(searchPrompt).map((character, index) => character === " "
+                  ? "\u00a0"
+                  : <span class="landing-prompt-key" style={`--key-index: ${index}`}>{character}</span>
+                )}
+              </span>
             </span>
           </div>
           <button class="landing-search-clear" type="button" aria-label="Clear search" hidden>
@@ -525,19 +518,12 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
       white-space: nowrap;
     }
 
-    .landing-prompt-word {
+    .landing-prompt-key {
       display: inline-block;
-      animation: prompt-dance 6s cubic-bezier(.4, 0, .2, 1) infinite;
-      animation-delay: calc(var(--word-index) * 70ms);
+      transform-origin: center top;
+      animation: prompt-keypress 5s cubic-bezier(.35, 0, .25, 1) infinite;
+      animation-delay: calc(var(--key-index) * 55ms);
     }
-
-    .landing-prompt[data-rotating] .landing-prompt-text {
-      animation: prompt-cycle 24s linear infinite;
-    }
-
-    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(2) { animation-delay: -18s; }
-    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(3) { animation-delay: -12s; }
-    .landing-prompt[data-rotating] .landing-prompt-text:nth-child(4) { animation-delay: -6s; }
 
     .landing::before {
       animation: ambient-drift 24s ease-in-out infinite alternate;
@@ -582,18 +568,10 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     to { transform: translate3d(2%, 2%, 0) scale(1.06); }
   }
 
-  @keyframes prompt-cycle {
-    0%, 20% { opacity: 1; transform: translateY(0); }
-    24%, 96% { opacity: 0; transform: translateY(-6px); }
-    97% { opacity: 0; transform: translateY(6px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes prompt-dance {
-    0%, 18%, 100% { transform: translateY(0) rotate(0); }
-    5% { transform: translateY(-4px) rotate(-1deg); }
-    10% { transform: translateY(1px) rotate(.4deg); }
-    14% { transform: translateY(-1px) rotate(0); }
+  @keyframes prompt-keypress {
+    0%, 12%, 100% { transform: translateY(0) scaleY(1); }
+    4% { transform: translateY(3px) scaleY(.96); }
+    8% { transform: translateY(-1px) scaleY(1.01); }
   }
 
   @keyframes intro-appear {
