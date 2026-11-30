@@ -41,7 +41,7 @@ Show code in copyable blocks. Do not promise that a code block runs in the brows
 
 Core explanations, practice prompts, references, progress, and original PDF guides remain readable without payment. Sign-in adds account sync. AWS reading is free; a cloud-provider resource is not automatically free. Any future live cloud lab must explain account requirements, potential charges, cleanup steps, and a local or conceptual alternative before a learner starts it.
 
-Study guides are concise original revision aids, not replacements for full courses. The repository keeps their editable source and reproducible generator. PDF links use the GitHub Pages base path and are served as static files.
+Study books provide a substantial first pass through eight subjects. They include connected explanations, original diagrams, code and worked examples, exercises with solutions, assessments, glossaries, primary references, and selected video links. Each states its scope and version assumptions. The repository keeps editable structured sources and a reproducible PDF/HTML generator; source and artifact checks run before publication. PDF links preserve the GitHub Pages base path and remain static files. See [the authoring prompt](deep-study-guide-brief.md) and [book production instructions](../../study-guides/README.md).
 
 Third-party books remain at their author/publisher URLs unless explicit distribution permission and attribution requirements have been checked. The resource registry records rights separately for each title. Free-to-read, open-source, noncommercial-only, and public-domain are different states. In particular, OSTEP's authors request that instructors link their chapters instead of copying them locally. Original OpenLearning material follows `CONTENT_LICENSE.md`; that license does not relicense external books.
 
@@ -69,6 +69,7 @@ The importer creates only these collections in `openlearning`:
 - `learning_lesson_drafts`
 - `learning_resources`
 - `learning_study_guides`
+- `learning_study_books`
 - `learning_questions`
 - `learning_imports`
 

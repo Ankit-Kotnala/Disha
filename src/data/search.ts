@@ -3,6 +3,7 @@ import { curriculumCourses, starterChapters, studyGuides } from './library';
 
 // Keep the full search page and the landing-page suggestions in sync as the library grows.
 export const searchEntries = [
+  {title:'Study guides',description:'Illustrated technology books with worked examples, exercises, solutions, and video references.',type:'Library',href:'/study-guides/',context:'Read online or download PDF',external:false,search:'study guides pdf books illustrated diagrams offline download notes'},
   ...lessons.map((lesson) => ({
     title: lesson.title,
     description: lesson.summary,

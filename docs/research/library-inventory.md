@@ -6,14 +6,14 @@ Reference counts per subject include shared resources. The totals row counts dis
 
 | Subject | Modules | Planned topics | Starter chapters | MCQs | References | Study guide |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Python and practical programming | 6 | 20 | 3 | 6 | 9 | [PDF · 4 pages](../../public/study-guides/python-study-guide.pdf) |
-| Java foundations | 7 | 20 | 3 | 6 | 6 | [PDF · 4 pages](../../public/study-guides/java-study-guide.pdf) |
-| Modern C++ foundations | 7 | 20 | 3 | 6 | 5 | [PDF · 4 pages](../../public/study-guides/cpp-study-guide.pdf) |
-| AWS cloud foundations | 5 | 20 | 2 | 6 | 10 | [PDF · 4 pages](../../public/study-guides/aws-study-guide.pdf) |
-| System design fundamentals | 5 | 20 | 2 | 6 | 15 | [PDF · 4 pages](../../public/study-guides/system-design-study-guide.pdf) |
-| Object-oriented design | 5 | 18 | 2 | 6 | 7 | [PDF · 4 pages](../../public/study-guides/oop-study-guide.pdf) |
-| Computer networks | 5 | 20 | 2 | 6 | 7 | [PDF · 4 pages](../../public/study-guides/computer-networks-study-guide.pdf) |
-| Operating systems | 5 | 19 | 2 | 6 | 5 | [PDF · 4 pages](../../public/study-guides/operating-systems-study-guide.pdf) |
+| Python and practical programming | 6 | 20 | 3 | 6 | 9 | [PDF · 88 pages](../../public/study-guides/python-study-guide.pdf) |
+| Java foundations | 7 | 20 | 3 | 6 | 6 | [PDF · 94 pages](../../public/study-guides/java-study-guide.pdf) |
+| Modern C++ foundations | 7 | 20 | 3 | 6 | 5 | [PDF · 72 pages](../../public/study-guides/cpp-study-guide.pdf) |
+| AWS cloud foundations | 5 | 20 | 2 | 6 | 10 | [PDF · 80 pages](../../public/study-guides/aws-study-guide.pdf) |
+| System design fundamentals | 5 | 20 | 2 | 6 | 15 | [PDF · 79 pages](../../public/study-guides/system-design-study-guide.pdf) |
+| Object-oriented design | 5 | 18 | 2 | 6 | 7 | [PDF · 76 pages](../../public/study-guides/oop-study-guide.pdf) |
+| Computer networks | 5 | 20 | 2 | 6 | 7 | [PDF · 80 pages](../../public/study-guides/computer-networks-study-guide.pdf) |
+| Operating systems | 5 | 19 | 2 | 6 | 5 | [PDF · 80 pages](../../public/study-guides/operating-systems-study-guide.pdf) |
 | Data structures and algorithms | 6 | 21 | 1 | 6 | 3 | Planned |
 | SQL and relational databases | 7 | 20 | 1 | 6 | 6 | Planned |
 | Git and Linux workflow | 7 | 19 | 1 | 6 | 8 | Planned |

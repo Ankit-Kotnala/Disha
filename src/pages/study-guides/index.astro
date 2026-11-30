@@ -1,0 +1,41 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import StudyGuideCard from '../../components/StudyGuideCard.astro';
+import { studyGuides, curriculumCourses } from '../../data/library';
+import { siteUrl } from '../../utils/paths';
+const titleFor = (courseId: string) => curriculumCourses.find(course => course.id === courseId)?.title ?? courseId;
+---
+
+<SiteLayout title="Study guides · OpenLearning" description="Read illustrated technology study guides online or download the PDFs. Learn with clear explanations, examples, exercises, solutions, and primary references.">
+  <section class="library-page shell guide-library" data-filter-page data-filter-match="words" data-filter-sort="relevance">
+    <div class="library-heading">
+      <p class="library-kicker">The library <span aria-hidden="true">/</span> Study guides</p>
+      <h1>Stay with a subject.</h1>
+      <p>Work through a connected explanation, from the first mental model to a practical application. Read online or keep a PDF for focused, offline study.</p>
+    </div>
+    <p class="guide-scope">These guides provide a substantial first pass through each subject’s foundations, with diagrams, worked examples, exercises and explained answers. Each guide states its scope and version assumptions; advanced specialisms continue through linked references and the subject library.</p>
+    <form class="library-search-line" role="search" action={siteUrl('/study-guides/')} method="get">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5"/><path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="guides-query">Search study guides</label>
+      <input id="guides-query" name="q" type="search" data-filter-search placeholder="Search a subject or concept" autocomplete="off" />
+      <button type="submit">Search</button>
+    </form>
+    <div class="library-filters">
+      <label><span>Subject</span><select data-filter-category aria-label="Filter study guides by subject"><option value="all">All subjects</option>{studyGuides.map(guide => <option value={guide.courseId}>{titleFor(guide.courseId)}</option>)}</select></label>
+      <span data-filter-count role="status" aria-live="polite">{studyGuides.length} results</span>
+    </div>
+    <div class="guide-library-list">{studyGuides.map(guide => <StudyGuideCard guide={guide} courseTitle={titleFor(guide.courseId)} headingLevel="h2" showCourseLink filterable />)}</div>
+    <div class="library-empty" data-filter-empty hidden><h2>No matching guides.</h2><p>Try a subject name or clear your filters.</p><button type="button" data-filter-clear>Clear filters</button></div>
+    <p class="guide-library-note">Original OpenLearning explanations are available under CC BY-SA 4.0; original code uses MIT. External reading and video links retain their own terms. You can suggest clearer explanations or corrections through each guide’s source.</p>
+  </section>
+  <script>import '../../scripts/filters';</script>
+</SiteLayout>
+
+<style>
+  .guide-scope { max-width: 80ch; margin: 22px 0 0; color: #526c5a; font-size: .9375rem; line-height: 1.8; }
+  .guide-library .library-filters label { flex: 1 1 260px; min-width: 0; max-width: 520px; }
+  .guide-library .library-filters label > span { flex-shrink: 0; }
+  .guide-library .library-filters select { flex: 1 1 auto; width: 0; min-width: 0; }
+  .guide-library-list { display: grid; gap: 24px; margin-top: 8px; }
+  .guide-library-note { max-width: 82ch; margin: 30px 0 0; color: #5f7564; font-size: .875rem; line-height: 1.8; }
+</style>

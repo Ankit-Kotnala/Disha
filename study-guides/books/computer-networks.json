@@ -1,0 +1,2112 @@
+{
+  "courseId": "computer-networks",
+  "subject": "Computer networks",
+  "title": "Computer networks, explained from the packet up",
+  "subtitle": "A practical foundation with diagrams, calculations, local labs, and complete answers",
+  "description": "A substantial original guide to local links, addressing, routing, DNS, transports, TLS, HTTP, socket programming, performance, and troubleshooting.",
+  "audience": "Learners who can read small programs and want to understand what happens between an application and a network service.",
+  "prerequisites": [
+    "Basic command-line navigation",
+    "Ability to run a short Python 3 program",
+    "Arithmetic with bits, bytes, and powers of two; explained when used"
+  ],
+  "outcomes": [
+    "Trace a request across layers without confusing network and application success",
+    "Calculate subnet ranges, serialization delay, and nominal in-flight capacity",
+    "Write and test a bounded loopback protocol",
+    "Diagnose failures by evidence and stage",
+    "Explain the limits of encryption, retries, caches, and transport guarantees"
+  ],
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "scopeNotes": [
+    "Core Python examples target Python 3.11+ standard-library APIs. Command output depends on operating system and installed versions.",
+    "This is an in-depth foundations guide and local practice workbook, not a complete treatment of routing operations, wireless engineering, or cryptography.",
+    "RFCs retain their publication dates; consult updates and errata. Historical DNS and IPv4 documents are used for core models, not claimed as the newest complete specifications.",
+    "Labs bind to loopback or use documentation addresses. No paid infrastructure or third-party scanning is required.",
+    "University course links lead to authorized course resources and may change by edition. External books, videos, and standards remain at their original hosts."
+  ],
+  "chapters": [
+    {
+      "id": "packets-and-layers",
+      "title": "Follow one message through the network",
+      "summary": "Start with a concrete message, then separate the jobs needed to carry it.",
+      "objectives": [
+        "Explain packets, protocols, and encapsulation",
+        "Distinguish application, transport, Internet, and link responsibilities"
+      ],
+      "sections": [
+        {
+          "heading": "A network is a set of cooperating promises",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Imagine sending the text \"next lesson please\" from a browser to a learning service. The text is not placed directly onto a wire as a meaningful request. The application encodes a message, the operating system supplies communication services, and the network interface turns bits into signals. Intermediate devices forward units of data according to rules. A protocol is one such set of rules: participants must agree on meaning, format, ordering, and what to do when an event is missing or invalid."
+            },
+            {
+              "type": "paragraph",
+              "text": "A packet is a bounded unit handled by some network layer. The word is often used loosely, so name the layer when precision matters. An Ethernet frame carries link-layer information; an IP datagram carries network addressing; a TCP segment carries part of a transport byte stream. A user-visible file may travel in many packets. Different packets can be delayed, dropped, duplicated, or delivered out of order. Applications must choose what final result counts as success."
+            },
+            {
+              "type": "analogy",
+              "title": "A parcel inside several envelopes",
+              "text": "The application message is like the item being delivered. Each layer adds an envelope with information useful to that layer: a street address is not the same as a room number. The receiving side removes and interprets these envelopes in reverse order.",
+              "limit": "Real headers are bytes with defined formats; they are not physical envelopes. A router usually changes the link envelope while forwarding the IP packet, and middleboxes can complicate a clean layering model."
+            }
+          ],
+          "referenceIds": [
+            "rfc1122"
+          ]
+        },
+        {
+          "heading": "Use layers to ask better questions",
+          "blocks": [
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "Four useful responsibilities",
+              "alt": "The application defines meaning, transport connects application endpoints, IP forwards between networks, and a link moves frames to a local next hop.",
+              "nodes": [
+                {
+                  "label": "Application",
+                  "detail": "HTTP request, JSON body, or your own framed message"
+                },
+                {
+                  "label": "Transport",
+                  "detail": "TCP byte stream, UDP datagrams, or QUIC streams"
+                },
+                {
+                  "label": "Internet",
+                  "detail": "IP addressing and forwarding across networks"
+                },
+                {
+                  "label": "Link",
+                  "detail": "Ethernet or Wi-Fi delivery to a local next hop"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Layering is a debugging tool, not a claim that the implementation fits four perfect boxes. If a hostname cannot be resolved, changing the JSON parser is unlikely to help. If TCP connects and the server returns HTTP 403, basic delivery worked and the next question concerns policy or application identity. Every observation narrows the search only as far as the observation supports. A successful ping does not prove that a particular HTTPS endpoint works."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Encoding turns text into bytes",
+              "source": "message = \"learn café\"\npayload = message.encode(\"utf-8\")\nprint(len(message), len(payload))\nprint(payload.decode(\"utf-8\"))",
+              "output": "10 11\nlearn café"
+            },
+            {
+              "type": "paragraph",
+              "text": "The example counts characters and encoded bytes separately. This matters when a protocol declares a byte length: the receiver must read the declared number of bytes before decoding the text. UTF-8 uses more than one byte for some characters. Packet headers, files, and sockets operate on bytes, while the program often wants strings. Mixing those units can truncate messages even when both machines use the same human language."
+            }
+          ],
+          "referenceIds": [
+            "python-socket",
+            "rfc1122"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "layers-1",
+          "prompt": "A browser receives a valid HTTP 404 response. Which parts of the path definitely worked, and what remains uncertain?",
+          "hint": "A response is stronger evidence than a successful local Wi-Fi connection.",
+          "solution": "The browser reached an HTTP-speaking endpoint and received a parseable response. If this was HTTPS with normal validation, the TLS exchange also succeeded with the authenticated endpoint. The requested resource was not found there. The response does not prove that the intended application route, deployment version, or backend data is correct; a proxy can generate the response."
+        },
+        {
+          "id": "layers-2",
+          "prompt": "Why is the byte length of \"learn café\" different from its character count, and where would this cause a bug?",
+          "hint": "Inspect UTF-8 encoding rather than assuming one character per byte.",
+          "solution": "There are ten characters, but é occupies two UTF-8 bytes, making eleven bytes. A sender that declares a length of ten and then writes eleven bytes leaves a byte behind for the next message. A receiver that decodes arbitrary packet fragments can also split a multibyte character. Frame bytes first, then decode a complete payload."
+        }
+      ],
+      "recap": [
+        "Name the layer before interpreting an observation.",
+        "Protocols define failure handling as well as message formats."
+      ]
+    },
+    {
+      "id": "latency-and-capacity",
+      "title": "Calculate delay, throughput, and queues",
+      "summary": "Make performance explanations numerical instead of calling every problem \"slow Internet\".",
+      "objectives": [
+        "Separate transmission, propagation, queueing, and processing delay",
+        "Calculate serialization time and bandwidth-delay product"
+      ],
+      "sections": [
+        {
+          "heading": "Four delays hide inside one journey",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Transmission delay is the time needed to put a packet onto a link. If the packet contains L bits and the link sends R bits per second, the serialization time is L/R seconds. Propagation delay is the time the signal takes to travel through the medium. Processing delay includes work such as inspecting headers. Queueing delay is waiting behind other traffic. These quantities can coexist: a packet may wait much longer for its turn than it takes to transmit."
+            },
+            {
+              "type": "paragraph",
+              "text": "Throughput is the useful data rate actually achieved over an interval. Link capacity is only an upper bound on that rate. Protocol headers, acknowledgments, loss recovery, application pauses, and competing traffic consume time or bandwidth. A fast local Wi-Fi connection cannot remove a slow distant bottleneck. Latency is elapsed delay for an operation; bandwidth is capacity per time. Increasing one does not automatically improve the other."
+            },
+            {
+              "type": "example",
+              "title": "A 1,500-byte packet on a 10-Mbit/s link",
+              "steps": [
+                "Convert bytes to bits: 1,500 × 8 = 12,000 bits.",
+                "Divide by 10,000,000 bits per second: 0.0012 seconds.",
+                "Convert seconds to milliseconds: 1.2 ms. Add propagation, queueing, and processing separately; the 1.2 ms is only serialization."
+              ],
+              "result": "A packet can have a small transmission time and still experience a large end-to-end delay."
+            }
+          ],
+          "referenceIds": [
+            "mit-net"
+          ]
+        },
+        {
+          "heading": "How much data must be in flight?",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Round-trip time, or RTT, measures a trip to another endpoint and back for a particular exchange. A sender that waits for an acknowledgment after every tiny chunk can spend most of its time idle. The bandwidth-delay product estimates the data volume needed in flight to fill a path: rate multiplied by RTT. It is a model, not a guaranteed buffer size. Available capacity, congestion control, receive windows, and changing paths affect the real result."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A packet can wait before it moves",
+              "alt": "The total observation includes a sender queue, serialization on the bottleneck link, propagation, and receiver processing; measuring only the link rate misses waiting.",
+              "nodes": [
+                {
+                  "label": "Sender queue",
+                  "detail": "Wait for earlier packets"
+                },
+                {
+                  "label": "Bottleneck link",
+                  "detail": "Spend L/R seconds transmitting"
+                },
+                {
+                  "label": "Path",
+                  "detail": "Signals propagate and routers forward"
+                },
+                {
+                  "label": "Receiver",
+                  "detail": "Process the request and form a reply"
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Keep the units visible",
+              "source": "rate_bits_per_second = 100_000_000\nrtt_seconds = 0.040\nin_flight_bytes = rate_bits_per_second * rtt_seconds / 8\nprint(int(in_flight_bytes))",
+              "output": "500000"
+            },
+            {
+              "type": "paragraph",
+              "text": "A 100-Mbit/s path with 40-ms RTT has a nominal product of 500,000 bytes. A single 1,000-byte request is nowhere near that volume, so its completion is often dominated by round trips and server work rather than transfer capacity. Conversely, a large download needs enough in-flight data to sustain throughput. Before optimizing, state which workload you mean: a small interactive request and a multi-gigabyte transfer are different experiments."
+            },
+            {
+              "type": "analogy",
+              "title": "A road with a long travel time",
+              "text": "Road width resembles capacity; travel time resembles latency. Cars already on a long road resemble data in flight. A wider road helps sustained flow, but a single car does not arrive instantly.",
+              "limit": "Packets share buffers and adapt their sending rates, and network routes can change. Traffic models are explanations, not exact predictions of every queue."
+            }
+          ],
+          "referenceIds": [
+            "rfc5681",
+            "mit-net"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "delay-1",
+          "prompt": "A 2,000-byte message crosses a 2-Mbit/s bottleneck with no other overhead. Calculate serialization delay.",
+          "hint": "Multiply bytes by eight, then divide by bits per second.",
+          "solution": "The message is 16,000 bits. Dividing by 2,000,000 gives 0.008 seconds, or 8 ms. This excludes propagation and any response. If the application waits for a reply, add the relevant forward and reverse delays and server processing rather than calling 8 ms the full request latency."
+        },
+        {
+          "id": "delay-2",
+          "prompt": "A service has 20-ms median latency but 800-ms p99 latency. Why might adding link bandwidth fail to help?",
+          "hint": "The slowest requests can be waiting for a shared resource.",
+          "solution": "A long tail may come from queueing, pauses, slow dependencies, retransmissions, or expensive requests. More link capacity helps only if transmission or network queueing is the limiting cause. Measure time in stages and correlate tails with load before changing capacity. Averages alone hide the users experiencing the 800-ms responses."
+        }
+      ],
+      "recap": [
+        "Write units next to every performance number.",
+        "Tail latency and queueing deserve separate attention."
+      ]
+    },
+    {
+      "id": "local-links",
+      "title": "Understand local delivery: Ethernet, Wi-Fi, switches, and ARP",
+      "summary": "Explain the next hop before thinking about the entire Internet.",
+      "objectives": [
+        "Distinguish a MAC address from an IP address",
+        "Trace same-subnet and routed delivery"
+      ],
+      "sections": [
+        {
+          "heading": "A frame reaches a local neighbor",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An IP destination describes where a packet is headed across networks. A link-layer destination describes who should receive the frame on the current local link. For a remote Internet destination, a laptop commonly sends the first frame to its router, not to the remote server’s hardware address. The router removes that frame, makes a forwarding decision, and creates a new frame for the next link. The IP destination can stay the same while link-layer addresses change repeatedly."
+            },
+            {
+              "type": "paragraph",
+              "text": "An Ethernet switch learns which source MAC addresses arrive on which ports. It uses that forwarding information to avoid sending every known unicast frame everywhere. Broadcast and unknown-destination behavior differ from a known unicast. Switch forwarding is not the same job as routing between IP networks. A home box can contain a switch, Wi-Fi access point, router, firewall, and address translator in one case, which is why the roles are often confused."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A remote destination starts with a local next hop",
+              "alt": "The laptop sends a local frame to its gateway; the gateway forwards the enclosed IP packet and uses a different frame on its outgoing link.",
+              "nodes": [
+                {
+                  "label": "Laptop",
+                  "detail": "IP destination is a remote service"
+                },
+                {
+                  "label": "Local frame",
+                  "detail": "Link destination is the default gateway"
+                },
+                {
+                  "label": "Router",
+                  "detail": "Choose an outgoing interface and next hop"
+                },
+                {
+                  "label": "New frame",
+                  "detail": "Carry the packet across the next link"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "rfc826",
+            "rfc1812"
+          ]
+        },
+        {
+          "heading": "Discovering a neighbor and sharing a medium",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "For IPv4 on an Ethernet-like network, ARP can discover the link-layer address associated with a local next-hop IP address. A host first checks its neighbor information and may broadcast a query when needed. ARP is local; routers do not forward that broadcast across the Internet. IPv6 uses Neighbor Discovery instead of ARP. A stale neighbor entry or duplicated address can cause delivery problems that look mysterious if you inspect only the application."
+            },
+            {
+              "type": "paragraph",
+              "text": "Wi-Fi shares radio airtime. Distance, interference, contention, and retransmissions can reduce useful throughput even when the displayed signal indicator looks acceptable. Wired full-duplex Ethernet and a shared wireless channel have different contention behavior. Ethernet frame checks detect many corruptions, but they are not cryptographic authentication. A device on the same local network should not automatically be trusted with application secrets."
+            },
+            {
+              "type": "code",
+              "language": "shell",
+              "caption": "Inspect local neighbor information without changing it",
+              "source": "# Linux: ip neigh\n# macOS: arp -an\n# Output varies; look for a gateway IP, interface, and MAC address.\n# Do not copy another machine’s neighbor table as your own configuration.",
+              "output": "Representative entry: 192.168.1.1 ... aa:bb:cc:dd:ee:ff"
+            },
+            {
+              "type": "analogy",
+              "title": "A building reception desk",
+              "text": "The gateway resembles the reception desk that accepts an envelope for another building. You need the local desk’s location first; you do not need to know the remote room’s door hardware.",
+              "limit": "MAC addresses are not reliable personal identities. They can change or be spoofed, and the actual forwarding rules depend on the link and network design."
+            }
+          ],
+          "referenceIds": [
+            "rfc826",
+            "rfc4861"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "link-1",
+          "prompt": "Your laptop sends a packet to a server outside its subnet. Whose MAC address normally appears as the destination of the first Ethernet frame?",
+          "hint": "Separate the IP destination from the link destination.",
+          "solution": "The first frame normally names the local default gateway’s MAC address. Its IP payload still names the remote server. A gateway, tunnel, or special configuration can alter the exact path, but the key rule is that the frame names a reachable next hop on that link rather than a hardware address carried unchanged across the Internet."
+        },
+        {
+          "id": "link-2",
+          "prompt": "Why can moving closer to a Wi-Fi access point improve throughput without changing the Internet subscription?",
+          "hint": "Consider radio errors and shared airtime.",
+          "solution": "A better radio path can reduce retransmissions and allow more efficient transmission rates. Other clients still share airtime, and the upstream link may remain a bottleneck. Measure both local-link behavior and end-to-end throughput; the improvement is evidence about part of the path, not proof that every distant service will be faster."
+        }
+      ],
+      "recap": [
+        "Frames handle a link; IP packets cross networks.",
+        "Learn the roles inside an all-in-one home router."
+      ]
+    },
+    {
+      "id": "ip-addresses-and-subnets",
+      "title": "Read IPv4, IPv6, and CIDR without guessing",
+      "summary": "Use prefix lengths to reason about address ranges and route matches.",
+      "objectives": [
+        "Calculate a small IPv4 subnet",
+        "Recognize IPv6 representation and loopback"
+      ],
+      "sections": [
+        {
+          "heading": "An address belongs to an interface context",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An IPv4 address contains 32 bits. Dotted decimal is a convenient way to write four groups of eight bits, not four unrelated numbers. CIDR writes a prefix length after a slash. In 192.0.2.64/26, the first 26 bits identify the prefix and the remaining six bits vary, giving 64 addresses. A subnet describes an address range; it does not by itself grant permission to communicate. Routing and policy still matter."
+            },
+            {
+              "type": "paragraph",
+              "text": "A conventional broadcast-capable IPv4 /26 subnet reserves the all-zero host value as the network address and the all-one host value as the broadcast address. That leaves 62 ordinary host addresses. Do not blindly apply \"subtract two\" to every prefix: /31 point-to-point links and /32 host routes have different interpretations. The addresses in 192.0.2.0/24 are documentation examples here, not a suggested production allocation."
+            },
+            {
+              "type": "example",
+              "title": "Work out 192.0.2.64/26",
+              "steps": [
+                "Thirty-two minus twenty-six leaves six variable bits, so the block contains 2⁶ = 64 addresses.",
+                "The range begins at .64 and ends at .127. Conventional host addresses are .65 through .126.",
+                "The address .100 is inside this range, while .130 is in the next block. The boundary is determined by prefix bits, not by the last digit looking similar."
+              ],
+              "result": "Range arithmetic makes route and subnet discussions checkable."
+            }
+          ],
+          "referenceIds": [
+            "rfc4632",
+            "rfc3021"
+          ]
+        },
+        {
+          "heading": "Use a parser and learn IPv6 separately",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Check a documentation subnet",
+              "source": "from ipaddress import ip_network, ip_address\nnetwork = ip_network(\"192.0.2.64/26\")\nprint(network.num_addresses)\nprint(network.broadcast_address)\nprint(ip_address(\"192.0.2.100\") in network)",
+              "output": "64\n192.0.2.127\nTrue"
+            },
+            {
+              "type": "paragraph",
+              "text": "IPv6 uses 128-bit addresses written in hexadecimal groups. A run of zero groups can be compressed once with a double colon, and leading zeros in groups may be omitted. The documentation prefix 2001:db8::/32 is useful in examples. IPv6 does not use IPv4-style broadcast. Link-local addresses have local-link scope, so the interface can be necessary to interpret an address correctly. Do not treat every address string as a globally reachable endpoint."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Purpose",
+                "IPv4 example",
+                "IPv6 example"
+              ],
+              "rows": [
+                [
+                  "Loopback on this machine",
+                  "127.0.0.1",
+                  "::1"
+                ],
+                [
+                  "Documentation",
+                  "192.0.2.10",
+                  "2001:db8::10"
+                ],
+                [
+                  "Address length",
+                  "32 bits",
+                  "128 bits"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Private addressing and translation often appear together, but they are distinct ideas. An address can be locally meaningful without being globally routable. NAT changes addressing information as traffic crosses a boundary and maintains state for many common arrangements. It is not equivalent to an application authorization policy. When a service binds only to 127.0.0.1, it is intended for local access; binding to every interface can expose it to a much larger audience."
+            }
+          ],
+          "referenceIds": [
+            "python-ip",
+            "rfc4291",
+            "rfc3849"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ip-1",
+          "prompt": "Find the address count, network address, and conventional broadcast address for 198.51.100.128/27.",
+          "hint": "A /27 has five variable bits.",
+          "solution": "The block contains 32 addresses. It starts at 198.51.100.128 and ends at 198.51.100.159, which is the broadcast address for a conventional broadcast-capable subnet. Ordinary hosts are .129–.158. The next /27 starts at .160. Explain the special context before applying host-count rules to /31 or /32."
+        },
+        {
+          "id": "ip-2",
+          "prompt": "Why should a local practice server bind to 127.0.0.1 rather than 0.0.0.0 by default?",
+          "hint": "The binding determines which local destination addresses can accept connections.",
+          "solution": "Loopback keeps this exercise reachable from the same machine rather than every configured network interface. Binding to 0.0.0.0 accepts IPv4 connections directed at any local interface, subject to firewall rules. This is useful when deliberately sharing a service, but it is an unnecessary exposure for a personal lab."
+        }
+      ],
+      "recap": [
+        "A prefix is a range of bits, not a visual naming convention.",
+        "Loopback, local scope, routing, and permission are different concepts."
+      ]
+    },
+    {
+      "id": "routing-and-mtu",
+      "title": "Follow routes, hop limits, and packet size",
+      "summary": "Learn why a reachable destination can still fail for larger traffic.",
+      "objectives": [
+        "Apply longest-prefix matching",
+        "Explain MTU, fragmentation boundaries, and ICMP evidence"
+      ],
+      "sections": [
+        {
+          "heading": "Forward one hop with a routing table",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A router does not need a complete turn-by-turn itinerary for each packet. It consults forwarding information and selects an outgoing interface and next hop. When multiple prefixes match a destination, the most specific applicable prefix normally wins: this is longest-prefix matching. A default route is the least-specific fallback. Routing protocols and administrative configuration determine how forwarding information is learned; the lookup is the per-packet action using that information."
+            },
+            {
+              "type": "paragraph",
+              "text": "Consider routes for 0.0.0.0/0, 10.0.0.0/8, and 10.20.0.0/16. A destination 10.20.4.9 matches all three, but /16 is more specific than /8 or /0. This does not mean the longest printed address wins. It is the number of matching prefix bits. A missing return route can break a conversation even when the forward packet reaches its destination. Packet journeys must work in both directions for request-response applications."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Choose the most specific matching route",
+              "source": "from ipaddress import ip_network, ip_address\nroutes = [ip_network(x) for x in\n          [\"0.0.0.0/0\", \"10.0.0.0/8\", \"10.20.0.0/16\"]]\ndestination = ip_address(\"10.20.4.9\")\nmatch = max((r for r in routes if destination in r),\n            key=lambda r: r.prefixlen)\nprint(match)",
+              "output": "10.20.0.0/16"
+            }
+          ],
+          "referenceIds": [
+            "rfc1812",
+            "python-ip"
+          ]
+        },
+        {
+          "heading": "Bound loops and respect the path’s packet size",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "IPv4 TTL and IPv6 Hop Limit limit how long a packet can circulate through forwarding loops by decreasing at routers. They are not estimates of remaining wall-clock seconds in ordinary forwarding. When the value runs out, a router may send an ICMP error. Traceroute-style tools exploit this behavior, but missing replies can also mean filtering or rate limiting. A star in a trace is an absence of a particular response, not a proof that the router stopped forwarding all traffic."
+            },
+            {
+              "type": "paragraph",
+              "text": "The maximum transmission unit, MTU, bounds the packet size that a link can carry without link-specific fragmentation. A path can include links with smaller limits than the sender expects. IPv6 routers do not fragment packets in transit; the source must adapt using the relevant mechanisms. In IPv4, fragmentation depends on packet flags and circumstances. Blocking all ICMP can interfere with useful error reporting, including packet-size discovery. A TCP connection that opens but stalls on larger transfers deserves investigation beyond DNS."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Large-packet trouble after a successful connection",
+              "alt": "A small handshake fits, a larger packet exceeds a later link limit, and useful error feedback allows the sender to reduce its packet size.",
+              "nodes": [
+                {
+                  "label": "Small exchange",
+                  "detail": "Connection appears healthy"
+                },
+                {
+                  "label": "Large packet",
+                  "detail": "A smaller-MTU link cannot carry it"
+                },
+                {
+                  "label": "Size feedback",
+                  "detail": "Network can report the constraint"
+                },
+                {
+                  "label": "Sender adapts",
+                  "detail": "Send suitably sized packets"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "A route trace is one measurement",
+              "text": "Paths can change and forward/reverse routes can differ. Combine traces with endpoint logs, packet sizes, and application timing instead of treating one trace as a complete map."
+            }
+          ],
+          "referenceIds": [
+            "rfc8200",
+            "rfc1191",
+            "rfc4443"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "route-1",
+          "prompt": "Which route wins for 10.20.4.9 if /0, 10.0.0.0/8, and 10.20.0.0/16 are present? Would /24 for 10.20.4.0 change the answer?",
+          "hint": "Compare prefix lengths among routes that actually contain the destination.",
+          "solution": "The /16 wins initially. If 10.20.4.0/24 is available and applicable, it becomes the most specific match and wins. An unrelated /28 would not win simply because 28 is larger; the destination must fall inside the prefix first."
+        },
+        {
+          "id": "route-2",
+          "prompt": "A site resolves and a TCP handshake succeeds, but a larger response repeatedly stalls. Name two hypotheses and a discriminating test.",
+          "hint": "Test one variable, including packet-size assumptions.",
+          "solution": "One hypothesis is an MTU/size-discovery problem; another is server delay or loss under load. Compare small and larger responses on an owned endpoint and inspect endpoint timing and permitted packet/error observations. Repeating DNS queries would not distinguish these well because resolution already succeeded. Do not disable all firewall protections to test a vague suspicion."
+        }
+      ],
+      "recap": [
+        "Route matching needs both membership and prefix length.",
+        "Successful small packets do not prove large transfers work."
+      ]
+    },
+    {
+      "id": "dns-resolution",
+      "title": "Resolve names and understand caching",
+      "summary": "Trace where an address answer comes from and why different learners can see different answers.",
+      "objectives": [
+        "Distinguish a recursive resolver from an authoritative server",
+        "Explain TTL, record types, and cached negative answers"
+      ],
+      "sections": [
+        {
+          "heading": "A name is a lookup key, not a machine",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "DNS maps names to typed resource records. An A record supplies IPv4 address data, an AAAA record supplies IPv6 address data, and a CNAME points to another name. The same name can have multiple records, and different services need different record types. A URL includes more than a DNS name: the scheme, port, path, and query are interpreted elsewhere. DNS does not know whether a requested course page exists inside a web application."
+            },
+            {
+              "type": "paragraph",
+              "text": "A typical application asks a local resolver interface, which may use caches and then a recursive DNS service. On a cache miss, the recursive resolver follows delegations toward the authoritative servers for the relevant zone. Root and top-level-domain servers direct the search; they do not usually store every host’s final address. The authoritative server serves the zone’s data, while the recursive resolver does work on a client’s behalf. Keeping these roles separate explains why changing one local setting may affect only some users."
+            },
+            {
+              "type": "diagram",
+              "layout": "sequence",
+              "title": "A simplified uncached lookup",
+              "alt": "The client asks a recursive resolver. That resolver follows delegations and returns the final answer; real caches can remove many of these exchanges.",
+              "actors": [
+                "Client",
+                "Recursive resolver",
+                "Authoritative service"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "label": "Ask for the A/AAAA records"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "label": "Follow delegations, then ask the zone"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "label": "Return records and TTLs"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "label": "Return an answer; keep permitted cache entries"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "rfc1034",
+            "rfc1035"
+          ]
+        },
+        {
+          "heading": "Caches make time part of the answer",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A TTL describes how long a cached record may be reused according to DNS rules. It is not a promise that every client will forget an old address at the same wall-clock instant. A resolver may have cached the previous value shortly before a change. Applications and operating systems can have additional caching behavior. Negative answers can also be cached. This is why a recent deployment should be checked from the authoritative source and from the resolver actually used by the failing client."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Ask the operating system about local address candidates",
+              "source": "import socket\nanswers = socket.getaddrinfo(\"localhost\", 8000,\n                             type=socket.SOCK_STREAM)\nfamilies = sorted({\"IPv6\" if a[0] == socket.AF_INET6 else \"IPv4\"\n                   for a in answers})\nprint(families)",
+              "output": "Typical: ['IPv4', 'IPv6']; available families vary by host configuration."
+            },
+            {
+              "type": "paragraph",
+              "text": "The local example avoids relying on an external DNS service, but localhost may be supplied by local configuration rather than a network DNS query. That distinction is part of the lesson: an API result does not prove which cache or source supplied it. When diagnosing a real name, record the name, record type, resolver, returned values, TTL information, and time. Do not paste credentials from a URL query into a public troubleshooting report."
+            },
+            {
+              "type": "analogy",
+              "title": "An address notebook with expiry dates",
+              "text": "A recursive resolver resembles a helpful librarian who can consult a hierarchy of catalogs and keep dated notes for future visitors. A cached note saves repeated work until its allowed lifetime expires.",
+              "limit": "DNS is distributed protocol machinery, not one central book. Signed DNS data, encrypted resolver transport, and HTTPS server identity solve different trust problems."
+            }
+          ],
+          "referenceIds": [
+            "python-socket",
+            "rfc2308"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "dns-1",
+          "prompt": "The authoritative A record changed five minutes ago, but one user still reaches an old address. Explain a plausible cause and useful evidence.",
+          "hint": "Look at when that user’s recursive resolver cached its answer.",
+          "solution": "The user’s resolver may have a still-valid old cached record, or the application may cache its own address choice. Compare the authoritative response and the affected resolver’s response for the same record type, with timestamps and TTLs. Also check AAAA records because an IPv6-capable client may choose a different address family. A changed A record alone does not describe every connection path."
+        },
+        {
+          "id": "dns-2",
+          "prompt": "Why does a successful DNS lookup not prove the HTTPS service is healthy?",
+          "hint": "List the remaining stages after address selection.",
+          "solution": "The client must still reach an address and port, establish the transport and TLS connection, validate server identity, send a request, and receive a useful application response. DNS can succeed for a stopped service or a misconfigured certificate. Test each stage rather than replacing the DNS configuration after every failed page load."
+        }
+      ],
+      "recap": [
+        "DNS answers have type, source, and time.",
+        "Resolution, encrypted transport, and application health are separate checks."
+      ]
+    },
+    {
+      "id": "udp-and-message-boundaries",
+      "title": "Choose UDP and define application messages",
+      "summary": "Keep datagrams, delivery guarantees, and your own protocol contract distinct.",
+      "objectives": [
+        "Explain what UDP does and does not supply",
+        "Design bounded message handling and detect truncation risks"
+      ],
+      "sections": [
+        {
+          "heading": "UDP supplies datagrams, not reliable delivery",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "UDP exposes message-oriented datagrams between endpoints identified using IP addresses and ports. A receiving application reads one datagram at a time rather than a continuous byte stream. UDP itself does not retransmit a lost message, reorder application messages, or guarantee that any receiver exists. Those omissions can be useful when an application wants fresh data instead of delayed old data, but they move responsibility into the design of the application protocol."
+            },
+            {
+              "type": "paragraph",
+              "text": "A port number helps an operating system select a local communication endpoint. It is not a process identifier or a permanent personal identity. A server often uses a known port while a client receives a temporary local port. Different transport protocols have distinct port spaces. The combination of addresses, ports, and protocol helps distinguish conversations; NAT and other middleboxes may rewrite some values along the path."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A bounded UDP echo on loopback",
+              "source": "import socket\nwith socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:\n    server.bind((\"127.0.0.1\", 0))\n    server.settimeout(1.0)\n    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:\n        client.settimeout(1.0)\n        client.sendto(b\"lesson?\", server.getsockname())\n        data, peer = server.recvfrom(1024)\n        server.sendto(data.upper(), peer)\n        reply, _ = client.recvfrom(1024)\n        print(reply.decode(\"ascii\"))",
+              "output": "LESSON?"
+            }
+          ],
+          "referenceIds": [
+            "rfc768",
+            "python-socket"
+          ]
+        },
+        {
+          "heading": "Freshness, retries, and congestion still need design",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Suppose a classroom activity sends a cursor position ten times per second. If one update is lost, a newer update can make the old one irrelevant. Compare that with recording an assessment submission: losing the only message silently is unacceptable. The choice depends on the required application result. Adding a retry timer does not automatically make a UDP design correct. A late original and a retry can both arrive, so request identity, duplicate handling, and bounded retries may be necessary."
+            },
+            {
+              "type": "paragraph",
+              "text": "Large datagrams can require fragmentation and may be dropped more often when one fragment is lost. Receive buffers also impose bounds: an application that supplies a buffer too small for a datagram risks losing the remainder rather than reading it on the next call as if it were TCP. Platform APIs provide different ways to observe truncation. Define maximum message size deliberately and reject invalid lengths. An unbounded parser gives a remote sender control over memory consumption."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A datagram application must define missing behavior",
+              "alt": "UDP carries a datagram, while the application separately decides whether to discard stale updates, retry important work, and detect duplicates.",
+              "nodes": [
+                {
+                  "label": "Application decision",
+                  "detail": "Is freshness or eventual completion required?"
+                },
+                {
+                  "label": "Datagram send",
+                  "detail": "An individual message enters the network"
+                },
+                {
+                  "label": "Possible outcomes",
+                  "detail": "Arrival, loss, duplication, reordering, or delay"
+                },
+                {
+                  "label": "Application response",
+                  "detail": "Apply sequence checks, bounded retry, or discard policy"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "UDP is not a permission to send without restraint",
+              "text": "An application still needs a sending rate and congestion-aware behavior suitable for its environment. A local echo exercise does not justify uncontrolled Internet traffic."
+            }
+          ],
+          "referenceIds": [
+            "rfc8085",
+            "python-socket"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "udp-1",
+          "prompt": "You retry an assessment submission after a UDP timeout. Why might the server record two submissions?",
+          "hint": "A missing reply does not prove a missing request.",
+          "solution": "The first submission may have reached the server and its acknowledgment may have been lost. The retry can then reach the server as a second request. Include an application request identifier and specify duplicate handling, or use a suitable existing reliable protocol with application-level idempotency. Transport reliability alone still cannot decide business semantics."
+        },
+        {
+          "id": "udp-2",
+          "prompt": "For live pointer positions, should an old delayed update always be applied after a new one?",
+          "hint": "Decide what makes an update useful.",
+          "solution": "Usually no: attach an ordering or generation value and ignore stale positions so the pointer does not jump backward in time. This is a freshness policy, not a UDP guarantee. Wraparound, clock assumptions, reconnection, and the identity of the update source need explicit treatment in a real protocol."
+        }
+      ],
+      "recap": [
+        "Datagrams preserve messages; applications define useful outcomes.",
+        "Bound size, rate, retries, and duplicate handling."
+      ]
+    },
+    {
+      "id": "tcp-streams",
+      "title": "Understand TCP as a reliable byte stream",
+      "summary": "Use sequence numbers and windows without mistaking a connection for a completed operation.",
+      "objectives": [
+        "Explain stream framing, acknowledgments, and retransmission",
+        "Separate flow control from congestion control"
+      ],
+      "sections": [
+        {
+          "heading": "A connection orders bytes, not your objects",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "TCP presents an ordered byte stream to applications. It detects missing stream data and retransmits according to its mechanisms, hiding many network irregularities from the reader. It does not preserve the boundaries of send calls. Two writes may arrive in one read; one write may require several reads. A correct application protocol therefore needs a way to find messages: a fixed length, a length prefix, a delimiter with clear escaping, or another defined format."
+            },
+            {
+              "type": "paragraph",
+              "text": "A common TCP connection setup exchanges SYN, SYN-ACK, and ACK, establishing state and initial sequence information. After setup, sequence numbers identify positions in the byte stream and acknowledgments communicate received progress. An acknowledgment from the remote TCP stack does not prove that the remote application committed data to a database or even finished interpreting it. Application success needs an application-level response with defined meaning."
+            },
+            {
+              "type": "diagram",
+              "layout": "sequence",
+              "title": "Setup and application meaning are separate",
+              "alt": "A simplified TCP handshake precedes the request and response. The final application response is the evidence about application work, not the handshake itself.",
+              "actors": [
+                "Client",
+                "Server"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "label": "SYN: establish sequence state"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "label": "SYN-ACK"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "label": "ACK, then application request bytes"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "label": "Application response after its defined work"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "rfc9293"
+          ]
+        },
+        {
+          "heading": "Two windows protect different resources",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Flow control protects a receiver from more data than it can currently accept. Congestion control adjusts sending to conditions in the network. A receiver can have plenty of memory while the path is congested; a path can be quiet while the application is not draining its receive buffer. The sender must respect both kinds of constraints. A large configured buffer cannot magically repair packet loss, an overloaded service, or a slow reader."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A parser must accumulate a complete framed message",
+              "source": "buffer = b\"\"\nchunks = [b\"HEL\", b\"LO\\nNE\", b\"XT\\n\"]\nmessages = []\nfor chunk in chunks:\n    buffer += chunk\n    while b\"\\n\" in buffer:\n        message, buffer = buffer.split(b\"\\n\", 1)\n        messages.append(message.decode(\"ascii\"))\nprint(messages)\nprint(buffer)",
+              "output": "['HELLO', 'NEXT']\nb''"
+            },
+            {
+              "type": "paragraph",
+              "text": "This parser demonstrates stream boundaries without opening a connection. It is incomplete as a network service until it also limits buffer size, decides what EOF means, and defines encoding and error handling. A malicious or mistaken peer could otherwise send bytes forever without a newline. A zero-length recv result indicates the peer has orderly closed its sending side; it is not an empty application message. Treat partial data at EOF according to your framing rules."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Mechanism",
+                "Protects or supplies",
+                "Does not establish"
+              ],
+              "rows": [
+                [
+                  "TCP ordering",
+                  "Byte-stream order",
+                  "JSON/message boundaries"
+                ],
+                [
+                  "Receive window",
+                  "Receiver capacity",
+                  "Network capacity"
+                ],
+                [
+                  "Congestion control",
+                  "Path sharing and overload response",
+                  "Business-level completion"
+                ]
+              ]
+            }
+          ],
+          "referenceIds": [
+            "rfc9293",
+            "rfc5681",
+            "python-socket"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "tcp-1",
+          "prompt": "A client calls sendall twice and the server calls recv once. How many application messages will recv return?",
+          "hint": "A TCP read returns available stream bytes up to a limit.",
+          "solution": "There is no guaranteed message count. It may return part of the first message, exactly one, both, or another available prefix. The application must frame and accumulate data. Tests should feed the same logical messages through different chunk boundaries so correctness does not depend on a fortunate local packet layout."
+        },
+        {
+          "id": "tcp-2",
+          "prompt": "A payment request was sent, then the connection failed before the client saw a response. Did the payment happen?",
+          "hint": "Transport failure can leave the application result unknown.",
+          "solution": "The result is uncertain. The server may never have received the request, may be processing it, or may have completed it before the response was lost. Reconciliation or an application idempotency key is needed before retrying blindly. TCP’s reliable byte delivery does not provide exactly-once business operations across a broken connection."
+        }
+      ],
+      "recap": [
+        "A stream needs an application framing rule.",
+        "Network acknowledgment is not business confirmation."
+      ]
+    },
+    {
+      "id": "tls-and-identity",
+      "title": "Use TLS for confidentiality and server identity",
+      "summary": "Know what HTTPS protects and which decisions still belong to the application.",
+      "objectives": [
+        "Explain certificate and hostname validation",
+        "Distinguish encryption, authentication, and authorization"
+      ],
+      "sections": [
+        {
+          "heading": "Encryption needs an authenticated peer",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Without protection, an observer on a relevant part of a network path may be able to read or modify application traffic. TLS establishes protected communication using negotiated cryptographic parameters and keys. In common HTTPS use, the client also validates the server’s certificate chain and the hostname it intended to reach. Encrypting a conversation with the wrong peer does not solve impersonation, so validation is part of the security property rather than an optional inconvenience."
+            },
+            {
+              "type": "paragraph",
+              "text": "A certificate connects an identity claim and a public key under a trust model. The browser or client checks relevant conditions such as names, trust chain, and validity. The exact validation policy and revocation behavior depend on the client and environment. Do not solve a certificate error by permanently disabling checks. An unexpected certificate can indicate a hostname error, missing local trust configuration, interception, or an actual attack; investigate the specific evidence."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Trust before sensitive application data",
+              "alt": "The client checks the intended name and certificate while keys are established, then uses the protected connection for application messages.",
+              "nodes": [
+                {
+                  "label": "Intended name",
+                  "detail": "The user or application chooses a hostname"
+                },
+                {
+                  "label": "Handshake and identity",
+                  "detail": "Negotiate keys and validate the server identity"
+                },
+                {
+                  "label": "Protected records",
+                  "detail": "Detect tampering and conceal content on the TLS link"
+                },
+                {
+                  "label": "Application policy",
+                  "detail": "Check the signed-in user and allowed operation"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "rfc8446",
+            "python-ssl"
+          ]
+        },
+        {
+          "heading": "A secure channel has a defined boundary",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "TLS does not make the application’s content truthful, remove server vulnerabilities, or grant a user permission to access a course account. Authentication asks who is participating under some identity system. Authorization asks which operation that identity may perform on which resource. If a reverse proxy terminates TLS, traffic behind that proxy needs its own appropriate protection and trust design. Describe the endpoints of each protected connection instead of drawing one padlock over an entire distributed system."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Create a validating client context",
+              "source": "import ssl\ncontext = ssl.create_default_context()\nprint(context.check_hostname)\nprint(context.verify_mode == ssl.CERT_REQUIRED)",
+              "output": "True\nTrue"
+            },
+            {
+              "type": "paragraph",
+              "text": "The example constructs a normal validating context without connecting to a remote host. A full client must wrap a connected socket with the intended server_hostname and handle errors. SNI commonly carries a hostname indication so a shared server can choose configuration; it is not the same thing as certificate validation. Some metadata can remain visible outside encrypted application content. This guide does not teach you to build cryptographic primitives; use maintained libraries and their documented defaults."
+            },
+            {
+              "type": "analogy",
+              "title": "A sealed conversation with a checked receptionist",
+              "text": "TLS resembles checking that you reached the expected organization before using a private conversation channel. The organization must still verify your account and decide what you may do.",
+              "limit": "Certificates do not tell you whether an organization is honest or whether its database access checks are correct. Security properties have named endpoints, assumptions, and limits."
+            }
+          ],
+          "referenceIds": [
+            "python-ssl",
+            "rfc9110"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "tls-1",
+          "prompt": "An API is reachable only over HTTPS, but changing /users/12 to /users/13 reveals another learner’s data. Which control failed?",
+          "hint": "The channel can be secure while the requested operation is forbidden.",
+          "solution": "The application’s object-level authorization failed. TLS protects the communication channel and can authenticate the server, but the service must still check whether the signed-in account may access user 13. Server-side access checks must not rely on the UI hiding a link."
+        },
+        {
+          "id": "tls-2",
+          "prompt": "A certificate is valid for api.example.test but the client requests courses.example.test. Why should a normal client reject a mismatch?",
+          "hint": "The name chosen by the client is part of the identity being checked.",
+          "solution": "A valid chain alone does not establish that the peer is authorized for the intended hostname. Accepting any trusted certificate would allow an unrelated certificate holder to impersonate other names. Correct the endpoint or deploy an appropriate certificate; do not remove hostname validation to make the error disappear."
+        }
+      ],
+      "recap": [
+        "Protect the channel and validate the intended peer.",
+        "Authorization remains an application responsibility."
+      ]
+    },
+    {
+      "id": "http-and-web",
+      "title": "Read HTTP requests, responses, caches, and versions",
+      "summary": "Connect browser behavior to explicit application-layer semantics.",
+      "objectives": [
+        "Interpret methods, status codes, headers, and bodies",
+        "Compare HTTP semantics with transport-version changes"
+      ],
+      "sections": [
+        {
+          "heading": "A request is a deliberate operation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "HTTP defines request and response semantics: a method, a target, fields, and optional content. GET requests a representation. POST asks a resource to process supplied content under its defined behavior. PUT generally creates or replaces the state of a target resource according to the service contract. Method names carry shared semantics that clients, caches, and intermediaries can use. Choosing POST for every action loses useful meaning, while calling an operation GET does not make a harmful implementation safe."
+            },
+            {
+              "type": "paragraph",
+              "text": "Status codes are grouped signals, not complete diagnoses. A 2xx response indicates a successful class of result under the method; 3xx concerns redirection; 4xx indicates a client-side request or policy condition; 5xx indicates a server-side failure to fulfill the request. Read the specific code and relevant fields. A 401 response concerns authentication requirements; 403 commonly indicates refusal under policy. Returning a success status with an error buried in text makes automated handling harder."
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "caption": "A small HTTP/1.1 exchange",
+              "source": "GET /lessons/python HTTP/1.1\r\nHost: localhost:8000\r\nAccept: application/json\r\n\r\n\nHTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 17\r\n\r\n{\"title\":\"Loops\"}",
+              "output": "The JSON body is 17 ASCII bytes. CRLF separates HTTP/1.1 header lines."
+            },
+            {
+              "type": "paragraph",
+              "text": "The written exchange is a reading aid, not a production HTTP parser. Framing, duplicate fields, intermediaries, and malformed inputs have security consequences. Use a maintained HTTP implementation rather than improvising a parser from this example. Header names and representation bytes are different layers of interpretation; a declared media type tells the recipient how the application intends the content to be read."
+            }
+          ],
+          "referenceIds": [
+            "rfc9110",
+            "rfc9112"
+          ]
+        },
+        {
+          "heading": "Reuse changes performance and freshness",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A cache can reuse an allowed stored response instead of contacting the origin for every request. Freshness rules decide when reuse is permitted without validation; validators such as ETags can support conditional requests. Cache identity and variation matter: content for one signed-in user must not accidentally become another user’s public response. \"Cache it\" is incomplete advice until you state the key, lifetime, invalidation behavior, privacy rules, and the cost of stale data."
+            },
+            {
+              "type": "paragraph",
+              "text": "HTTP/2 multiplexes streams over a connection with binary framing, while HTTP/3 maps HTTP semantics onto QUIC. These versions change transport behavior without redefining GET as a different business operation. Multiplexing reduces some application-level head-of-line blocking patterns, but shared resources and congestion still exist. QUIC’s streams do not guarantee zero latency or prevent all loss-related delay. Measure a real workload rather than treating a protocol version label as a performance promise."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A cache decision needs a policy",
+              "alt": "A request maps to a cache key, freshness decides whether reuse is allowed, and stale entries can require validation with the origin.",
+              "nodes": [
+                {
+                  "label": "Request identity",
+                  "detail": "Method, target, and relevant variation"
+                },
+                {
+                  "label": "Stored response",
+                  "detail": "Was this representation allowed to be stored?"
+                },
+                {
+                  "label": "Freshness check",
+                  "detail": "Can it be reused now under its policy?"
+                },
+                {
+                  "label": "Reuse or validate",
+                  "detail": "Return allowed content or contact the origin"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "rfc9111",
+            "rfc9113",
+            "rfc9114",
+            "rfc9000"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "http-1",
+          "prompt": "A GET response depends on the signed-in learner. Why is a cache keyed only by URL risky?",
+          "hint": "Two users can request the same URL but be entitled to different content.",
+          "solution": "The cache can return one learner’s private representation to another. The service must deliberately define storage and variation rules and avoid public reuse where inappropriate. Authentication alone does not automatically configure every cache correctly. Test two accounts against the same route and inspect the actual cache behavior, not only application code."
+        },
+        {
+          "id": "http-2",
+          "prompt": "Does moving from HTTP/1.1 to HTTP/3 automatically make an expensive database query fast?",
+          "hint": "Separate transport waiting from application computation.",
+          "solution": "No. HTTP/3 changes the transport mapping and connection behavior, while the slow database query remains application work. Profile DNS, connection setup, TLS, server processing, and transfer separately. A protocol upgrade may help particular loss or concurrency workloads, but it cannot eliminate unrelated computation."
+        }
+      ],
+      "recap": [
+        "HTTP methods and statuses communicate a reusable contract.",
+        "Every cache requires correctness and privacy rules."
+      ]
+    },
+    {
+      "id": "socket-programming",
+      "title": "Build a bounded TCP protocol on localhost",
+      "summary": "Turn stream rules into runnable application behavior.",
+      "objectives": [
+        "Implement bounded line framing",
+        "Handle timeouts, EOF, and resource cleanup"
+      ],
+      "sections": [
+        {
+          "heading": "Define the contract before writing the loop",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Our small protocol accepts one ASCII request line ending with a newline. The maximum line length is 64 bytes including the delimiter. The valid request is PING, and the successful response is PONG followed by a newline. These choices are intentionally small so that every boundary can be tested. A real application would normally use an existing protocol, but building one bounded toy protocol reveals responsibilities that higher-level libraries handle for you."
+            },
+            {
+              "type": "paragraph",
+              "text": "A server first binds an address, listens for connections, and accepts one. The accepted socket represents a connection; the listening socket remains responsible for new arrivals. Using context managers closes both resources even when an exception occurs. Timeouts limit how long a blocking operation can wait in this exercise, but a per-call timeout is not a complete end-to-end deadline: a peer that continually sends a trickle can keep making partial progress. Stronger production bounds include an overall monotonic deadline."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Read one bounded line from a connected socket",
+              "source": "def read_line(sock, limit=64):\n    data = bytearray()\n    while len(data) < limit:\n        part = sock.recv(1)\n        if not part:\n            raise EOFError(\"connection closed before newline\")\n        data.extend(part)\n        if part == b\"\\n\":\n            return bytes(data[:-1])\n    raise ValueError(\"line exceeds limit\")",
+              "output": "read_line returns the bytes before newline, or raises an explicit framing error."
+            },
+            {
+              "type": "paragraph",
+              "text": "Reading one byte at a time is easy to reason about but inefficient for large traffic. Production parsers usually read chunks into a bounded buffer and preserve bytes after a delimiter for the next message. Do not optimize away correctness: first define what happens for an exact-limit line, multiple messages in one read, invalid encoding, and EOF halfway through a request. Every accepted length should have one unambiguous meaning."
+            }
+          ],
+          "referenceIds": [
+            "python-socket"
+          ]
+        },
+        {
+          "heading": "Use an isolated local exchange",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Run one complete client/server exchange",
+              "source": "import socket\nfrom threading import Thread\n\ndef serve(listener):\n    with listener:\n        conn, _ = listener.accept()\n        with conn:\n            conn.settimeout(1)\n            request = read_line(conn)\n            conn.sendall(b\"PONG\\n\" if request == b\"PING\"\n                         else b\"ERROR\\n\")\n\nlistener = socket.socket()\nlistener.bind((\"127.0.0.1\", 0))\nlistener.listen(1)\nlistener.settimeout(2)\naddress = listener.getsockname()\nworker = Thread(target=serve, args=(listener,))\nworker.start()\nwith socket.create_connection(address, timeout=1) as client:\n    client.sendall(b\"PING\\n\")\n    print(read_line(client).decode(\"ascii\"))\nworker.join(timeout=3)\nassert not worker.is_alive()",
+              "output": "PONG; define read_line from the preceding example in the same file."
+            },
+            {
+              "type": "paragraph",
+              "text": "Port zero asks the operating system to choose an available local port, which avoids hard-coding a port that another program may already use. The client reads the actual bound address and connects only after listen is called. The thread is present to let both sides of the exchange run in one process for the lab. It is not a scalability recommendation. A server accepting untrusted clients needs further concurrency limits, deadlines, error responses, logging, and application authorization."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Know the deliberate simplification",
+              "text": "The sample handles one request on one connection and then exits. It is not an Internet-ready daemon, a secure remote administration tool, or a replacement for an HTTP library."
+            }
+          ],
+          "referenceIds": [
+            "python-socket"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "socket-1",
+          "prompt": "What happens when a client sends PING without a newline and closes? Explain the intended error.",
+          "hint": "An orderly transport close is different from a complete application frame.",
+          "solution": "read_line raises EOFError because the protocol requires a newline delimiter and the peer closed before providing it. Treating the accumulated bytes as a valid request would silently change the protocol. A production service can log the framing failure without logging secrets and close the connection according to its policy."
+        },
+        {
+          "id": "socket-2",
+          "prompt": "Improve the reader’s tests before making it faster. Which boundaries should be covered?",
+          "hint": "Test the maximum size, missing delimiter, extra bytes, and split reads.",
+          "solution": "Cover an empty line, a valid PING line, a delimiter exactly at the 64-byte bound, 64 bytes without a delimiter, EOF before a delimiter, invalid ASCII at the decoding boundary, and multiple frames arriving together. Use a fake socket returning chosen chunks for deterministic parser tests, then use the loopback exchange for integration. The byte-at-a-time reader deliberately leaves following bytes for later reads."
+        }
+      ],
+      "recap": [
+        "A protocol needs limits and an EOF policy.",
+        "Close resources and distinguish a toy lab from a deployed service."
+      ]
+    },
+    {
+      "id": "network-safety",
+      "title": "Design network trust and observability deliberately",
+      "summary": "Keep identities, permissions, boundaries, and evidence visible.",
+      "objectives": [
+        "Separate network access from application permission",
+        "Choose useful logs and timeout/retry policies"
+      ],
+      "sections": [
+        {
+          "heading": "A reachable service is not automatically an authorized service",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A firewall can restrict which traffic is allowed through a boundary based on configured rules. It cannot by itself decide every business permission inside an allowed application session. An organization may allow HTTPS to a service, while the service must still reject one learner reading another learner’s records. Similarly, a private address does not prove that the caller is trustworthy. Shared networks, compromised hosts, and misconfigured routes make implicit trust fragile."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use layers of controls with named responsibilities: bind the service to the intended interfaces, restrict network access where appropriate, authenticate the caller, authorize each operation, validate input, bound resource use, and record useful outcomes. These controls support each other. The goal is not to stack decorative security products; it is to make each unwanted outcome harder and to know which control would detect or prevent it."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Trust checks at different boundaries",
+              "alt": "Network reachability permits a connection, authentication establishes a caller identity, authorization permits a resource operation, and validation bounds what the operation may consume.",
+              "nodes": [
+                {
+                  "label": "Reachability",
+                  "detail": "Can this source connect to the intended port?"
+                },
+                {
+                  "label": "Authentication",
+                  "detail": "Which caller identity is established?"
+                },
+                {
+                  "label": "Authorization",
+                  "detail": "May that identity act on this resource?"
+                },
+                {
+                  "label": "Validation and limits",
+                  "detail": "Is the input valid and is work bounded?"
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A small retry budget calculation",
+              "source": "attempt_seconds = 0.8\nbackoffs = [0.1, 0.2]\nattempts = 3\nworst_case = attempts * attempt_seconds + sum(backoffs)\nprint(round(worst_case, 1))",
+              "output": "2.7"
+            }
+          ],
+          "referenceIds": [
+            "rfc8446",
+            "rfc9110"
+          ]
+        },
+        {
+          "heading": "Evidence should explain stages without leaking secrets",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Record a request identifier, the operation, stage timings, outcome class, and bounded diagnostic context. Separate name resolution, connection establishment, TLS, server response wait, and body transfer where your client exposes them. A single \"request failed\" line hides too many causes. Do not place session cookies, passwords, authorization tokens, or full sensitive payloads into logs. An observability feature that creates a new secret archive can make a failure more expensive."
+            },
+            {
+              "type": "paragraph",
+              "text": "Timeouts and retries are a resource budget. If three attempts each consume up to 0.8 seconds and backoffs total 0.3 seconds, the modeled budget is 2.7 seconds before other overhead. Check this against the caller’s deadline. Randomized backoff can reduce synchronized retry waves, but retries should be bounded and appropriate for the operation. If a timed-out request may already have changed state, use an application contract that supports reconciliation or safe duplicate handling."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Observation",
+                "Useful next question",
+                "Unsupported leap"
+              ],
+              "rows": [
+                [
+                  "Connection refused",
+                  "Is a listener running at that address/port?",
+                  "The password is wrong"
+                ],
+                [
+                  "TLS name mismatch",
+                  "Is the endpoint/certificate name correct?",
+                  "Disable validation forever"
+                ],
+                [
+                  "HTTP 403",
+                  "Which application policy refused access?",
+                  "The network is down"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Troubleshooting should preserve evidence before changing several controls at once. Record the failing endpoint, client environment, exact time, and reproducible steps. Change one variable, predict the observation, and compare. If the result contradicts the hypothesis, update the hypothesis instead of inventing a story that protects it. Good network engineering is disciplined uncertainty management, especially when multiple teams own different stages."
+            }
+          ],
+          "referenceIds": [
+            "curl-man",
+            "rfc9110"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "safety-1",
+          "prompt": "Why is a successful TCP connection an insufficient authorization check for a progress-update API?",
+          "hint": "The transport endpoint does not encode ownership of a learner record.",
+          "solution": "It proves only that a connection reached a listener. The API must authenticate the caller and verify ownership or an explicit permission for the target progress record. Requests can be crafted outside the website UI. Enforce the check on the service handling the update, including every alternate route to the same data."
+        },
+        {
+          "id": "safety-2",
+          "prompt": "Your caller has a two-second deadline. Is the demonstrated 2.7-second retry budget acceptable?",
+          "hint": "Budget includes all attempts, waits, and overhead.",
+          "solution": "No. The retry policy can outlive the caller’s useful deadline before adding DNS or other overhead. Reduce attempts or per-attempt time, pass the remaining deadline downward, and stop work when it is no longer useful. Retrying faster without considering operation safety can also duplicate side effects or overload the dependency."
+        }
+      ],
+      "recap": [
+        "Name the security boundary and the protected outcome.",
+        "Measure failure stages and keep retries inside a total budget."
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Diagnose by narrowing the failing stage",
+      "summary": "Use repeatable local experiments instead of random configuration changes.",
+      "objectives": [
+        "Build an evidence-first troubleshooting checklist",
+        "Read curl timing and distinguish local from remote failures"
+      ],
+      "sections": [
+        {
+          "heading": "Start with a small known service",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Create a temporary directory containing one harmless text file, then run Python’s built-in HTTP server bound to loopback. This gives you a known endpoint whose behavior you control. Run the server in its own terminal so you can see request logs and stop it with Control-C. Do not serve a directory containing secrets or source environment files. The exercise is about observing HTTP and process boundaries, not exposing your computer to other machines."
+            },
+            {
+              "type": "code",
+              "language": "shell",
+              "caption": "Local HTTP lab, terminal one",
+              "source": "mkdir -p /tmp/openlearning-network-lab\ncd /tmp/openlearning-network-lab\nprintf \"hello learner\\n\" > lesson.txt\npython3 -m http.server 8000 --bind 127.0.0.1",
+              "output": "A server starts on port 8000. If that port is busy, choose another and use it consistently."
+            },
+            {
+              "type": "code",
+              "language": "shell",
+              "caption": "Local HTTP lab, terminal two",
+              "source": "curl --connect-timeout 1 --max-time 3 -i \\\n  http://127.0.0.1:8000/lesson.txt",
+              "output": "Representative: HTTP/1.0 200 OK, response headers, then hello learner."
+            },
+            {
+              "type": "paragraph",
+              "text": "Request a missing file and compare the 404 response with the connection error after you stop the server. In the first case an HTTP service deliberately reports a missing target. In the second case no HTTP response may exist because the transport connection was not established. These are different failure classes, so they should not share one vague UI message or one remediation checklist."
+            }
+          ],
+          "referenceIds": [
+            "python-http",
+            "curl-man"
+          ]
+        },
+        {
+          "heading": "Ask a question that the next measurement can answer",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Use a sequence: confirm the endpoint string, resolve its name if needed, check the selected address and port, establish the transport, validate TLS when used, inspect the HTTP result, and finally inspect application data and dependencies. Not every tool observes every stage. Browser developer tools can show request timing and response metadata; curl can expose similar stages from a terminal. Local-hostname and direct-loopback tests can deliberately remove external DNS from an experiment."
+            },
+            {
+              "type": "code",
+              "language": "shell",
+              "caption": "Capture selected timing stages",
+              "source": "curl --silent --show-error --output /dev/null \\\n  --connect-timeout 1 --max-time 3 \\\n  --write-out \"connect=%{time_connect} first_byte=%{time_starttransfer} total=%{time_total}\\n\" \\\n  http://127.0.0.1:8000/lesson.txt",
+              "output": "Times vary. For this plain HTTP loopback test, TLS time is not part of the exchange."
+            },
+            {
+              "type": "paragraph",
+              "text": "Timing variables are cumulative measurements from the start of an operation, not independent durations that should all be added together. A large first-byte wait after a fast connection suggests a different investigation from a slow connect. Repeat a controlled number of times and examine variability. One unusually fast cached request and one cold request are not a fair comparison. Keep a short experiment log so that someone else can reproduce the conclusion."
+            },
+            {
+              "type": "example",
+              "title": "A useful incident note",
+              "steps": [
+                "State the exact failing URL without secret query data, the client, and the observation time.",
+                "Record whether the name resolved, whether transport/TLS succeeded, and the status or error class.",
+                "Compare with the known loopback service and change only one relevant variable.",
+                "Write the result and the next remaining uncertainty rather than declaring the entire network good or bad."
+              ],
+              "result": "A small honest report is more actionable than a screenshot plus the word \"broken\"."
+            }
+          ],
+          "referenceIds": [
+            "curl-man",
+            "mit-net"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "trouble-1",
+          "prompt": "Your local lab returns 404 for /missing.txt. Should you reset your router? Explain the next useful check.",
+          "hint": "You already received an application-layer response.",
+          "solution": "No. Inspect the requested path, filename, server working directory, and the files actually being served. The 404 is evidence that the HTTP server handled the request but did not find the target. Resetting a router changes unrelated state and destroys useful experimental control."
+        },
+        {
+          "id": "trouble-2",
+          "prompt": "The connection stage is consistently quick, but first-byte time grows with concurrent requests. What should you investigate?",
+          "hint": "Waiting can move into the service or its dependencies.",
+          "solution": "Investigate server queueing, worker limits, expensive handlers, and dependency wait time, while keeping loss and client behavior as alternatives to test. Compare stage timings and server-side observations under controlled concurrency. Do not infer that buying a faster access link will fix a server queue merely because the user perceives delay in a browser."
+        }
+      ],
+      "recap": [
+        "Compare failures at the same stage.",
+        "Keep timing definitions and experimental conditions explicit."
+      ]
+    },
+    {
+      "id": "network-capstone",
+      "title": "Capstone: make a local learning client predictable",
+      "summary": "Combine framing, deadlines, failure classification, and an experiment report.",
+      "objectives": [
+        "Build a tested local request-response protocol",
+        "Explain each guarantee and each deliberate limitation"
+      ],
+      "sections": [
+        {
+          "heading": "Specify behavior as testable cases",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Your capstone is a local service that receives a bounded line such as TOPIC python and returns one short response. Begin with a written contract: ASCII request encoding, newline delimiter, a maximum of 64 bytes including the delimiter, a two-second operation deadline, and a fixed set of allowed topic names. An unknown topic produces an explicit NOT_FOUND response. Invalid encoding or an overlong request is a protocol error. The server handles one connection at a time in the first version."
+            },
+            {
+              "type": "paragraph",
+              "text": "These limits are not arbitrary decoration. They let you predict memory use, decide when a request is complete, and distinguish an unknown course from a broken connection. Keep the course lookup as a pure function so it can be tested without networking. Keep parsing separate from transport. The client should report connect failure, timeout, incomplete frame, invalid response, and valid NOT_FOUND as different outcomes. Clear distinctions help a learner understand what action is useful next."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Start with the pure application behavior",
+              "source": "TOPICS = {\"python\": \"functions and collections\",\n          \"networks\": \"packets and protocols\"}\n\ndef reply_for(line):\n    parts = line.split(\" \")\n    if len(parts) != 2 or parts[0] != \"TOPIC\":\n        return \"BAD_REQUEST\"\n    topic = parts[1]\n    return \"OK \" + TOPICS[topic] if topic in TOPICS else \"NOT_FOUND\"\n\nassert reply_for(\"TOPIC python\") == \"OK functions and collections\"\nassert reply_for(\"TOPIC unknown\") == \"NOT_FOUND\"\nassert reply_for(\"python\") == \"BAD_REQUEST\"\nprint(\"application cases passed\")",
+              "output": "application cases passed"
+            },
+            {
+              "type": "paragraph",
+              "text": "Wire reply_for into the bounded reader and local server from the socket chapter. Decode only a complete request and encode the response before sendall. Give the listening socket and accepted connection bounded waits. For a true total deadline, calculate remaining time from a monotonic clock before each blocking call, rather than granting a fresh full timeout after every received byte. Document which guarantee your implementation actually enforces."
+            }
+          ],
+          "referenceIds": [
+            "python-socket",
+            "python-time"
+          ]
+        },
+        {
+          "heading": "Test the failure story, then write the report",
+          "blocks": [
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Keep responsibilities independently testable",
+              "alt": "A client transport obtains bytes, a framing parser finds one bounded request, the pure handler chooses a reply, and response framing carries it back.",
+              "nodes": [
+                {
+                  "label": "Client transport",
+                  "detail": "Connect, bound waiting, and classify failure"
+                },
+                {
+                  "label": "Request framing",
+                  "detail": "Find newline within the size limit"
+                },
+                {
+                  "label": "Pure handler",
+                  "detail": "Map a valid command to an application result"
+                },
+                {
+                  "label": "Response framing",
+                  "detail": "Encode one bounded, documented reply"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Test an ordinary topic, an unknown topic, a malformed command, an empty line, an exact-boundary line, a missing newline, and a peer that closes halfway through. Test the parser using different chunk boundaries so it does not depend on local scheduling. For integration, use a dynamically chosen loopback port and ensure worker threads exit even on failure. Do not leave background listeners running after the lab. A cleanup step is part of a reproducible experiment."
+            },
+            {
+              "type": "paragraph",
+              "text": "Your final report should include the protocol contract, a diagram, successful output, at least three deliberately triggered failures, and a table of expected versus observed behavior. Explain why this exercise lacks remote authentication, TLS termination, high-concurrency control, and durable storage. Those are planned extensions, not properties inherited from opening a socket. Compare the design with using an established HTTP server library and explain when the custom protocol would be the wrong engineering choice."
+            },
+            {
+              "type": "analogy",
+              "title": "A tiny service as a laboratory instrument",
+              "text": "A small protocol is like a transparent model engine: you can see every moving part and deliberately interrupt it. That makes it a strong learning tool even though a production vehicle needs many more systems.",
+              "limit": "The simplicity is a teaching constraint. Do not generalize a successful loopback demonstration into a claim about Internet security, scalability, or exactly-once processing."
+            }
+          ],
+          "referenceIds": [
+            "python-socket",
+            "mit-net"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "capstone-1",
+          "prompt": "Add a total deadline to repeated reads. Why is resetting a two-second timeout for every byte insufficient?",
+          "hint": "Imagine a peer sending one byte every second forever.",
+          "solution": "A per-read two-second timeout never expires if each next byte arrives after one second, so the whole operation can last indefinitely. Store deadline = monotonic() + budget, calculate remaining = deadline - monotonic() before each read, reject when it is nonpositive, and set the operation timeout to the remaining time. Test this with a controlled slow sender rather than an uncontrolled external service."
+        },
+        {
+          "id": "capstone-2",
+          "prompt": "Write acceptance criteria that distinguish a finished teaching lab from a production service.",
+          "hint": "List observable behaviors and explicitly excluded guarantees.",
+          "solution": "Accept the lab when all valid and invalid request cases have deterministic results, size/deadline limits are tested, resources close, and an experiment report reproduces the behavior. State that remote identity, authorization, encryption, persistence, and large-scale concurrency remain outside scope. A production design needs those requirements examined independently, plus maintained protocol libraries and operational monitoring."
+        }
+      ],
+      "recap": [
+        "Correctness includes the negative cases and cleanup.",
+        "A guarantee belongs in the contract only after it is implemented and tested."
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "id": "layers-check",
+      "question": "A complete HTTP 404 response is strongest evidence of what?",
+      "options": [
+        "The intended file exists",
+        "An HTTP endpoint answered the request",
+        "Every route on the Internet is healthy",
+        "The user is authorized for all files"
+      ],
+      "answerIndex": 1,
+      "explanation": "An HTTP response shows that an HTTP-speaking endpoint handled the exchange. The missing resource may be an application routing or deployment issue.",
+      "chapterId": "packets-and-layers"
+    },
+    {
+      "id": "serialization-check",
+      "question": "What is the serialization delay for 1,000 bytes on an 8-Mbit/s link, ignoring overhead?",
+      "options": [
+        "1 ms",
+        "8 ms",
+        "125 ms",
+        "1 second"
+      ],
+      "answerIndex": 0,
+      "explanation": "The message is 8,000 bits. Divide by 8,000,000 bits/s to obtain 0.001 s, or 1 ms.",
+      "chapterId": "latency-and-capacity"
+    },
+    {
+      "id": "gateway-check",
+      "question": "For a remote destination, the first local frame normally targets which link-layer address?",
+      "options": [
+        "The remote server’s unchanged MAC",
+        "Any broadcast address on Earth",
+        "The local next-hop gateway’s MAC",
+        "The DNS root’s MAC"
+      ],
+      "answerIndex": 2,
+      "explanation": "IP identifies the end destination while the current frame reaches a local next hop. Routers rebuild link framing as needed.",
+      "chapterId": "local-links"
+    },
+    {
+      "id": "cidr-check",
+      "question": "How many total IPv4 addresses are in a /27 block?",
+      "options": [
+        "27",
+        "30",
+        "64",
+        "32"
+      ],
+      "answerIndex": 3,
+      "explanation": "Five host bits remain, giving 2^5 = 32 total addresses. Conventional host assignment rules are a separate question.",
+      "chapterId": "ip-addresses-and-subnets"
+    },
+    {
+      "id": "route-check",
+      "question": "Which matching prefix normally wins a forwarding lookup?",
+      "options": [
+        "The most specific matching prefix",
+        "The oldest route regardless of prefix",
+        "The longest domain name",
+        "The route with the smallest printed address"
+      ],
+      "answerIndex": 0,
+      "explanation": "Longest-prefix matching chooses the matching route with the greatest prefix length, subject to the forwarding table’s applicable rules.",
+      "chapterId": "routing-and-mtu"
+    },
+    {
+      "id": "dns-check",
+      "question": "Why can one resolver still return an old record after an authoritative change?",
+      "options": [
+        "DNS permanently freezes records",
+        "The old cached record may still be within its permitted lifetime",
+        "TLS prevents changes",
+        "An A record controls every application cache"
+      ],
+      "answerIndex": 1,
+      "explanation": "Record TTL and cache timing can permit reuse. Application and OS caches, address-family choices, and negative caching may also matter.",
+      "chapterId": "dns-resolution"
+    },
+    {
+      "id": "udp-check",
+      "question": "Which property does UDP itself supply?",
+      "options": [
+        "Guaranteed delivery",
+        "Exactly-once processing",
+        "Datagram boundaries",
+        "Automatic business-level retries"
+      ],
+      "answerIndex": 2,
+      "explanation": "UDP is message-oriented. Reliability, ordering, duplicate handling, and useful application completion require additional design.",
+      "chapterId": "udp-and-message-boundaries"
+    },
+    {
+      "id": "tcp-check",
+      "question": "A TCP sender makes two writes. What can a receiver assume about read boundaries?",
+      "options": [
+        "Every read equals one write",
+        "Every read contains both writes",
+        "The second write is discarded",
+        "No write-to-read message-boundary correspondence is guaranteed"
+      ],
+      "answerIndex": 3,
+      "explanation": "TCP is a byte stream. The application must frame messages and tolerate splitting or coalescing.",
+      "chapterId": "tcp-streams"
+    },
+    {
+      "id": "tls-check",
+      "question": "HTTPS is working, but a user can access another account by changing an ID. What failed?",
+      "options": [
+        "Application authorization",
+        "Packet serialization",
+        "The IP address format",
+        "The definition of a port"
+      ],
+      "answerIndex": 0,
+      "explanation": "A protected channel does not decide resource ownership. The service must authorize each operation.",
+      "chapterId": "tls-and-identity"
+    },
+    {
+      "id": "http-check",
+      "question": "What is a necessary question before caching personalized responses?",
+      "options": [
+        "Can the cache ignore identity?",
+        "Which identity and variation rules keep representations separate?",
+        "Can every response live forever?",
+        "Can status codes be removed?"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cache keys, allowed storage, lifetime, and variation must preserve privacy and correctness.",
+      "chapterId": "http-and-web"
+    },
+    {
+      "id": "frame-check",
+      "question": "recv returns empty bytes while a required newline has not arrived. What does the reader know?",
+      "options": [
+        "A complete empty message arrived",
+        "The peer is guaranteed to retry",
+        "The sending side closed before this frame completed",
+        "The message is valid UTF-8"
+      ],
+      "answerIndex": 2,
+      "explanation": "An orderly TCP close does not complete an application frame that requires a delimiter. The reader should apply its explicit incomplete-frame policy.",
+      "chapterId": "socket-programming"
+    },
+    {
+      "id": "deadline-check",
+      "question": "Why does a fresh timeout for every received byte fail to impose a total deadline?",
+      "options": [
+        "Bytes cannot arrive slowly",
+        "Timeouts only work for DNS",
+        "TCP ignores clocks",
+        "A peer can keep each read below the timeout indefinitely"
+      ],
+      "answerIndex": 3,
+      "explanation": "A total deadline uses a monotonic end time and remaining budget; individual successful reads do not restart the overall budget.",
+      "chapterId": "network-capstone"
+    },
+    {
+      "id": "diagnosis-check",
+      "question": "A connection is quick but first-byte time rises under load. What is a useful next step?",
+      "options": [
+        "Measure server queueing and dependency work",
+        "Reset every router immediately",
+        "Assume DNS is always wrong",
+        "Disable certificate validation"
+      ],
+      "answerIndex": 0,
+      "explanation": "Stage-specific evidence suggests investigating service waiting or work while testing alternative causes. Random configuration changes do not isolate the bottleneck.",
+      "chapterId": "troubleshooting"
+    },
+    {
+      "id": "retry-check",
+      "question": "A request timed out before its response. What is the safest general conclusion about a side effect?",
+      "options": [
+        "It definitely never happened",
+        "Its outcome may be uncertain and needs reconciliation or a safe retry contract",
+        "It always happened twice",
+        "The transport can prove the database state"
+      ],
+      "answerIndex": 1,
+      "explanation": "A response can be lost after a side effect. Application identity, idempotency, or status reconciliation is needed.",
+      "chapterId": "network-safety"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Packet",
+      "definition": "A bounded unit of data handled by a network layer.",
+      "chapterId": "packets-and-layers"
+    },
+    {
+      "term": "Protocol",
+      "definition": "Rules for exchanging and interpreting messages, including abnormal cases.",
+      "chapterId": "packets-and-layers"
+    },
+    {
+      "term": "Encapsulation",
+      "definition": "Placing one layer’s data inside another layer’s formatted unit.",
+      "chapterId": "packets-and-layers"
+    },
+    {
+      "term": "Serialization delay",
+      "definition": "Time to transmit a unit’s bits at a given link rate.",
+      "chapterId": "latency-and-capacity"
+    },
+    {
+      "term": "Latency",
+      "definition": "Elapsed delay for an operation or journey.",
+      "chapterId": "latency-and-capacity"
+    },
+    {
+      "term": "Throughput",
+      "definition": "Useful data successfully transferred per unit time.",
+      "chapterId": "latency-and-capacity"
+    },
+    {
+      "term": "RTT",
+      "definition": "Round-trip time for a particular exchange.",
+      "chapterId": "latency-and-capacity"
+    },
+    {
+      "term": "Bandwidth-delay product",
+      "definition": "Rate multiplied by round-trip time, estimating in-flight volume.",
+      "chapterId": "latency-and-capacity"
+    },
+    {
+      "term": "MAC address",
+      "definition": "A link-layer address used on an applicable local network.",
+      "chapterId": "local-links"
+    },
+    {
+      "term": "Switch",
+      "definition": "A device that forwards link-layer frames according to learned or configured information.",
+      "chapterId": "local-links"
+    },
+    {
+      "term": "ARP",
+      "definition": "An IPv4 local-link protocol for resolving a next-hop IP address to link-layer information.",
+      "chapterId": "local-links"
+    },
+    {
+      "term": "CIDR",
+      "definition": "Classless addressing notation using a prefix and its bit length.",
+      "chapterId": "ip-addresses-and-subnets"
+    },
+    {
+      "term": "Subnet",
+      "definition": "A configured address-prefix range used in local network organization.",
+      "chapterId": "ip-addresses-and-subnets"
+    },
+    {
+      "term": "Loopback",
+      "definition": "A local host communication path such as 127.0.0.1 or ::1.",
+      "chapterId": "ip-addresses-and-subnets"
+    },
+    {
+      "term": "NAT",
+      "definition": "Translation of address information at a network boundary.",
+      "chapterId": "ip-addresses-and-subnets"
+    },
+    {
+      "term": "Route",
+      "definition": "Forwarding information associating destinations with an outgoing path or next hop.",
+      "chapterId": "routing-and-mtu"
+    },
+    {
+      "term": "MTU",
+      "definition": "Maximum transmission unit supported by a link without link-specific fragmentation.",
+      "chapterId": "routing-and-mtu"
+    },
+    {
+      "term": "ICMP",
+      "definition": "Internet control and error-reporting protocol family.",
+      "chapterId": "routing-and-mtu"
+    },
+    {
+      "term": "TTL",
+      "definition": "A context-dependent field: DNS cache lifetime or IPv4 hop-limiting value.",
+      "chapterId": "dns-resolution"
+    },
+    {
+      "term": "Recursive resolver",
+      "definition": "A DNS service that obtains answers on behalf of a requester.",
+      "chapterId": "dns-resolution"
+    },
+    {
+      "term": "Authoritative server",
+      "definition": "A DNS server serving authoritative data for a zone.",
+      "chapterId": "dns-resolution"
+    },
+    {
+      "term": "A record",
+      "definition": "A DNS record containing IPv4 address data.",
+      "chapterId": "dns-resolution"
+    },
+    {
+      "term": "AAAA record",
+      "definition": "A DNS record containing IPv6 address data.",
+      "chapterId": "dns-resolution"
+    },
+    {
+      "term": "UDP",
+      "definition": "Datagram-oriented transport without built-in delivery or ordering guarantees.",
+      "chapterId": "udp-and-message-boundaries"
+    },
+    {
+      "term": "Port",
+      "definition": "A transport-layer endpoint number within a protocol’s address space.",
+      "chapterId": "udp-and-message-boundaries"
+    },
+    {
+      "term": "TCP",
+      "definition": "An ordered reliable byte-stream transport with connection state.",
+      "chapterId": "tcp-streams"
+    },
+    {
+      "term": "Framing",
+      "definition": "The application rule that identifies complete messages within bytes.",
+      "chapterId": "tcp-streams"
+    },
+    {
+      "term": "Flow control",
+      "definition": "Regulation of sending according to receiver capacity.",
+      "chapterId": "tcp-streams"
+    },
+    {
+      "term": "Congestion control",
+      "definition": "Adjustment of sending in response to network conditions.",
+      "chapterId": "tcp-streams"
+    },
+    {
+      "term": "TLS",
+      "definition": "A protocol for protected communication with defined peer-authentication mechanisms.",
+      "chapterId": "tls-and-identity"
+    },
+    {
+      "term": "Certificate",
+      "definition": "A signed binding of identity-related information and a public key under a trust model.",
+      "chapterId": "tls-and-identity"
+    },
+    {
+      "term": "Authorization",
+      "definition": "A decision permitting a caller to perform an operation on a resource.",
+      "chapterId": "network-safety"
+    },
+    {
+      "term": "Cache validator",
+      "definition": "Metadata such as an ETag used to validate a stored representation.",
+      "chapterId": "http-and-web"
+    },
+    {
+      "term": "Deadline",
+      "definition": "An overall end time after which an operation is no longer allowed to keep waiting.",
+      "chapterId": "network-capstone"
+    },
+    {
+      "term": "Idempotency",
+      "definition": "A contract under which repetition has the intended same effect; details depend on the operation.",
+      "chapterId": "network-safety"
+    }
+  ],
+  "references": [
+    {
+      "id": "rfc1122",
+      "title": "RFC 1122: Internet host communication requirements",
+      "url": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Historical architectural foundation; consult updates and errata, not an exhaustive current implementation checklist."
+    },
+    {
+      "id": "rfc826",
+      "title": "RFC 826: Address Resolution Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc826.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Primary description of IPv4 address-to-link mapping on applicable local links."
+    },
+    {
+      "id": "rfc1812",
+      "title": "RFC 1812: IPv4 router requirements",
+      "url": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Router forwarding, TTL, and error behavior; check later updates for deployment details."
+    },
+    {
+      "id": "rfc4861",
+      "title": "RFC 4861: IPv6 Neighbor Discovery",
+      "url": "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Distinguishes IPv6 local neighbor discovery from IPv4 ARP."
+    },
+    {
+      "id": "rfc4632",
+      "title": "RFC 4632: Classless Inter-domain Routing",
+      "url": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Prefix aggregation and classless addressing background."
+    },
+    {
+      "id": "rfc3021",
+      "title": "RFC 3021: 31-bit prefixes on point-to-point links",
+      "url": "https://www.rfc-editor.org/rfc/rfc3021.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Explains a specific exception to a simplistic IPv4 host-count rule."
+    },
+    {
+      "id": "rfc4291",
+      "title": "RFC 4291: IPv6 addressing architecture",
+      "url": "https://www.rfc-editor.org/rfc/rfc4291.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "IPv6 address forms, types, and scope; consult updates."
+    },
+    {
+      "id": "rfc3849",
+      "title": "RFC 3849: IPv6 documentation prefix",
+      "url": "https://www.rfc-editor.org/rfc/rfc3849.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Why 2001:db8:: addresses are used in examples."
+    },
+    {
+      "id": "rfc8200",
+      "title": "RFC 8200: IPv6 specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Primary IPv6 forwarding and fragmentation model."
+    },
+    {
+      "id": "rfc1191",
+      "title": "RFC 1191: IPv4 Path MTU Discovery",
+      "url": "https://www.rfc-editor.org/rfc/rfc1191.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Packet-size feedback concepts; later work extends discovery techniques."
+    },
+    {
+      "id": "rfc4443",
+      "title": "RFC 4443: ICMPv6",
+      "url": "https://www.rfc-editor.org/rfc/rfc4443.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "IPv6 error reporting, including Packet Too Big."
+    },
+    {
+      "id": "rfc1034",
+      "title": "RFC 1034: DNS concepts and facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Historical primary DNS hierarchy and resolver model; later standards extend it."
+    },
+    {
+      "id": "rfc1035",
+      "title": "RFC 1035: DNS implementation and specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Record and message details; consult updates."
+    },
+    {
+      "id": "rfc2308",
+      "title": "RFC 2308: DNS negative caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc2308.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Why absence answers can remain cached."
+    },
+    {
+      "id": "rfc768",
+      "title": "RFC 768: UDP",
+      "url": "https://www.rfc-editor.org/rfc/rfc768.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "The core datagram transport definition."
+    },
+    {
+      "id": "rfc8085",
+      "title": "RFC 8085: UDP usage guidelines",
+      "url": "https://www.rfc-editor.org/rfc/rfc8085.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Application responsibilities, congestion considerations, and message sizing."
+    },
+    {
+      "id": "rfc9293",
+      "title": "RFC 9293: TCP",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9293",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "TCP byte-stream and connection specification, published 2022."
+    },
+    {
+      "id": "rfc5681",
+      "title": "RFC 5681: TCP congestion control",
+      "url": "https://www.rfc-editor.org/rfc/rfc5681.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Classic congestion-control concepts; modern deployments may use other specified algorithms."
+    },
+    {
+      "id": "rfc8446",
+      "title": "RFC 8446: TLS 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Protected-channel model and protocol details."
+    },
+    {
+      "id": "rfc9110",
+      "title": "RFC 9110: HTTP semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Method, field, response, and identity-related HTTP semantics."
+    },
+    {
+      "id": "rfc9111",
+      "title": "RFC 9111: HTTP caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Freshness, validation, storage, and cache variation."
+    },
+    {
+      "id": "rfc9112",
+      "title": "RFC 9112: HTTP/1.1",
+      "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Message framing details; use an established parser."
+    },
+    {
+      "id": "rfc9113",
+      "title": "RFC 9113: HTTP/2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9113.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "HTTP/2 framing and stream concepts."
+    },
+    {
+      "id": "rfc9114",
+      "title": "RFC 9114: HTTP/3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9114.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "How HTTP maps onto QUIC."
+    },
+    {
+      "id": "rfc9000",
+      "title": "RFC 9000: QUIC",
+      "url": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Transport streams, flow control, and migration concepts."
+    },
+    {
+      "id": "python-socket",
+      "title": "Python 3.11 socket reference",
+      "url": "https://docs.python.org/3.11/library/socket.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Socket operations and platform-specific details for the local labs."
+    },
+    {
+      "id": "python-ip",
+      "title": "Python 3.11 ipaddress reference",
+      "url": "https://docs.python.org/3.11/library/ipaddress.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Validate address arithmetic and prefix membership."
+    },
+    {
+      "id": "python-ssl",
+      "title": "Python 3.11 ssl reference",
+      "url": "https://docs.python.org/3.11/library/ssl.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Maintained TLS client contexts and validation behavior."
+    },
+    {
+      "id": "python-http",
+      "title": "Python 3.11 http.server reference",
+      "url": "https://docs.python.org/3.11/library/http.server.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "A local teaching server, explicitly not recommended as a production server."
+    },
+    {
+      "id": "python-time",
+      "title": "Python 3.11 time reference",
+      "url": "https://docs.python.org/3.11/library/time.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Monotonic timing for deadline calculations."
+    },
+    {
+      "id": "curl-man",
+      "title": "curl official manual",
+      "url": "https://curl.se/docs/manpage.html",
+      "provider": "curl project",
+      "kind": "docs",
+      "why": "Request options, error handling, and cumulative timing variables; options depend on installed version."
+    },
+    {
+      "id": "mit-net",
+      "title": "MIT Computer System Engineering, Spring 2018",
+      "url": "https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/",
+      "provider": "MIT OpenCourseWare",
+      "kind": "video-course",
+      "why": "Structured university networking and systems course with lecture material and activities."
+    },
+    {
+      "id": "stanford-net",
+      "title": "Stanford CS144 networking lectures",
+      "url": "https://cs144.github.io/",
+      "provider": "Stanford University",
+      "kind": "video-course",
+      "why": "Course lectures, resources, and hands-on Internet systems assignments; choose the stated course edition."
+    }
+  ]
+}

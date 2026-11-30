@@ -1,0 +1,2151 @@
+{
+  "courseId": "operating-systems",
+  "subject": "Operating systems",
+  "title": "Operating systems, from processes to persistence",
+  "subtitle": "An illustrated, practical foundation with safe local experiments and complete answers",
+  "description": "A substantial original guide to processes, scheduling, virtual memory, concurrency, files, crash behavior, I/O, isolation, and resource-aware programs.",
+  "audience": "Developers and students who can read small programs and want to reason clearly about the machine beneath them.",
+  "prerequisites": [
+    "Run Python 3 scripts and navigate a terminal",
+    "Read small functions, loops, and exceptions",
+    "Basic arithmetic; address calculations are worked step by step"
+  ],
+  "outcomes": [
+    "Explain process and thread lifecycles and their ownership responsibilities",
+    "Calculate teaching schedules and virtual-address translations",
+    "Find invariants, race conditions, circular waits, and correct waiting predicates",
+    "Distinguish file handles, buffered writes, atomic publication, and durability",
+    "Build a bounded local worker experiment and interpret its performance honestly"
+  ],
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "scopeNotes": [
+    "Most executable examples use Python 3.11+ standard-library APIs and temporary local files. Linux-specific semantics are labeled; macOS and Windows can differ.",
+    "Classic scheduling and paging examples are explicitly simplified teaching models, not claims about the exact policy of every current production kernel.",
+    "CPython 3.11 threading notes concern that interpreter configuration; they are not universal statements about all Python versions or all OS threads.",
+    "This guide teaches durable foundations and safe local experiments, not complete kernel implementation, hostile-code sandboxing, production storage protocols, or every real-time scheduling rule.",
+    "External books and MIT lecture videos remain linked at their authorized hosts. Original explanations and diagrams here are not copied textbook chapters."
+  ],
+  "chapters": [
+    {
+      "id": "os-mental-model",
+      "title": "Meet the operating system without memorizing a list",
+      "summary": "Explain why applications need protected access to shared hardware.",
+      "objectives": [
+        "Separate a program, process, kernel, and system call",
+        "Recognize abstraction, isolation, and resource-sharing tradeoffs"
+      ],
+      "sections": [
+        {
+          "heading": "The problem an operating system solves",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Several applications want the same finite machine at once. A music player needs timely audio, a browser needs memory and network access, and a file copy needs storage bandwidth. Letting each application control every device and every memory location directly would make accidental interference routine. An operating system coordinates access, supplies useful abstractions, and enforces boundaries. Its decisions affect correctness as well as performance: a fast program is not useful if it can silently overwrite another program’s memory."
+            },
+            {
+              "type": "paragraph",
+              "text": "The kernel is the privileged core responsible for mechanisms such as managing address spaces, scheduling execution, and handling device interactions. User-space programs run with more restricted access and ask for protected operations through system calls. A library function is not necessarily a system call: it may calculate entirely in user space, buffer several operations, or invoke multiple kernel services. When a program writes text, layers of language runtime, library buffering, kernel interfaces, and device handling can be involved."
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "A protected request for a resource",
+              "alt": "An application calls a library, the library may invoke a system call, and the kernel checks and performs privileged resource work before returning a result.",
+              "nodes": [
+                {
+                  "label": "Application",
+                  "detail": "Requests a useful operation"
+                },
+                {
+                  "label": "Runtime or library",
+                  "detail": "Encodes arguments and may buffer work"
+                },
+                {
+                  "label": "System-call boundary",
+                  "detail": "Enter the kernel through a controlled interface"
+                },
+                {
+                  "label": "Kernel and device",
+                  "detail": "Validate, schedule, perform, and report the result"
+                }
+              ]
+            },
+            {
+              "type": "analogy",
+              "title": "A shared workshop with a supervised tool desk",
+              "text": "Applications resemble people working at different benches. The tool desk allocates shared equipment and checks who may use it. Each person sees a convenient work area without owning the entire workshop.",
+              "limit": "The kernel does not manually approve every CPU instruction. Hardware protection and carefully designed interfaces enforce many boundaries automatically."
+            }
+          ],
+          "referenceIds": [
+            "xv6",
+            "mit-os"
+          ]
+        },
+        {
+          "heading": "Observe an abstraction before assuming its implementation",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Ask about this process",
+              "source": "import os\nimport platform\nprint(\"positive pid:\", os.getpid() > 0)\nprint(\"platform:\", platform.system())",
+              "output": "positive pid: True\nplatform: Darwin, Linux, or Windows, depending on the host"
+            },
+            {
+              "type": "paragraph",
+              "text": "A process identifier is a handle used to refer to a process in a particular context, not a permanent identity for the application’s whole lifetime across restarts. A filename similarly names an object through a namespace; it is not the physical storage location. Abstractions simplify work by hiding details, but troubleshooting sometimes requires you to look beneath them. Ask which layer owns the observed state, which guarantees are documented, and which details vary across systems."
+            },
+            {
+              "type": "paragraph",
+              "text": "This guide uses Unix-like terminology and portable Python for most experiments. Linux-specific tools and kernel mechanisms are labeled. macOS has many related interfaces but is not Linux, while Windows has different native process and I/O models. The small scheduling and memory simulators are teaching models; they do not claim to reproduce every policy of a current production kernel. That separation lets you learn durable ideas without mistaking one diagram for every real machine."
+            }
+          ],
+          "referenceIds": [
+            "python-os",
+            "ostep"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "intro-1",
+          "prompt": "Why might print(\"hello\") involve no immediate device write at that exact statement?",
+          "hint": "Consider buffering between the language and the device.",
+          "solution": "The language runtime or standard-I/O library can buffer output and combine it with later writes. The kernel can buffer or queue work further. A visible language call is not a one-to-one trace of device operations. To investigate timing, identify buffering layers and use documented flush or synchronization behavior rather than assuming the source line is a physical event."
+        },
+        {
+          "id": "intro-2",
+          "prompt": "A process reports a very large virtual address space. Does it necessarily own that much physical RAM?",
+          "hint": "An address space is an abstraction with mappings and permissions.",
+          "solution": "No. The address space can include unmapped gaps, shared mappings, reserved ranges, and pages not currently resident. Virtual size and resident memory measure different things. Interpret the specific operating system’s metrics and workload before concluding there is a leak or a shortage of physical memory."
+        }
+      ],
+      "recap": [
+        "Useful abstractions come with boundaries and costs.",
+        "A library call, system call, and device operation are different events."
+      ]
+    },
+    {
+      "id": "process-lifecycle",
+      "title": "Create, run, wait for, and clean up processes",
+      "summary": "Treat process lifecycle as a resource protocol rather than just starting a command.",
+      "objectives": [
+        "Distinguish fork, exec, exit, and wait",
+        "Launch a child safely and inspect its outcome"
+      ],
+      "sections": [
+        {
+          "heading": "A program becomes a running process",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A program is stored instructions and data in a form that can be loaded. A process is an executing instance with state: an address space, execution context, open resources, and identity information. Two processes can run the same program while keeping distinct private state. Conversely, a process can replace the program it runs. On Unix-like systems, fork and exec illustrate that separation: fork creates a child process, while an exec-family operation replaces the calling process’s program image."
+            },
+            {
+              "type": "paragraph",
+              "text": "After fork, parent and child continue from the fork result but receive different return values. Their private address spaces are logically separate, often implemented efficiently with copy-on-write until a write requires distinct pages. Some resources, such as references to open file descriptions, have sharing relationships that matter. Forking a multithreaded program has extra hazards because only the calling thread continues in the child while inherited lock state may reflect vanished threads. Prefer a documented high-level process API for ordinary tasks."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "The Unix-like process lifecycle",
+              "alt": "A parent starts a child, the child can replace its program, execution ends with an exit status, and the parent collects the result.",
+              "nodes": [
+                {
+                  "label": "Parent",
+                  "detail": "Create a child using an appropriate API"
+                },
+                {
+                  "label": "Child setup",
+                  "detail": "Prepare arguments and allowed resources"
+                },
+                {
+                  "label": "New program",
+                  "detail": "Execute its instructions"
+                },
+                {
+                  "label": "Exit and wait",
+                  "detail": "Release resources and collect termination status"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "fork-man",
+            "exec-man",
+            "wait-man"
+          ]
+        },
+        {
+          "heading": "Own the child until its result is collected",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Run a child without an intervening shell",
+              "source": "import subprocess\nimport sys\nresult = subprocess.run(\n    [sys.executable, \"-c\", \"print(6 * 7)\"],\n    capture_output=True, text=True, timeout=2, check=True)\nprint(result.stdout.strip())\nprint(result.returncode)",
+              "output": "42\n0"
+            },
+            {
+              "type": "paragraph",
+              "text": "Passing an argument list with shell=False avoids interpreting ordinary data as shell syntax. It does not make an unsafe invoked program safe; you must still choose the executable and arguments appropriately. Capture only bounded output in real services, because a child can produce more output than memory can hold. Use a timeout when the caller cannot wait indefinitely, and understand the API’s process-tree and platform-specific cancellation behavior."
+            },
+            {
+              "type": "paragraph",
+              "text": "When a child terminates, the parent should collect its status through wait or a higher-level equivalent. A Unix zombie retains a small termination record until it is reaped; it is not a running worker consuming CPU. An orphan is a different relationship involving the loss of the original parent. Do not treat every process-state label as a reason to send an uncatchable signal. First establish who owns the process and what cleanup contract should apply."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Do not paste untrusted text into shell commands",
+              "text": "Prefer a direct argument list. If a shell is truly required, understand quoting, expansions, and redirection, and keep untrusted input out of executable syntax."
+            }
+          ],
+          "referenceIds": [
+            "python-subprocess",
+            "wait-man"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "process-1",
+          "prompt": "Does a successful exec-family call normally return to execute the next line of the old program?",
+          "hint": "What does replacing the program image imply?",
+          "solution": "No. On success, the process runs the replacement program. An exec-family call returns to the old code only when it fails, with an error indication appropriate to the API. The PID can remain the same even though the program and address space changed, which is why process identity and program filename are not interchangeable."
+        },
+        {
+          "id": "process-2",
+          "prompt": "Why should a service avoid starting unlimited subprocesses for incoming requests?",
+          "hint": "Each child needs finite kernel and user-space resources.",
+          "solution": "Each child consumes scheduling capacity, memory, descriptors, and management overhead. Unlimited creation can exhaust the host or create severe queueing. Use a bounded worker model, admission policy, per-task limits, and a collection/cleanup path. A fast spawn benchmark does not show that unbounded process creation is operationally safe."
+        }
+      ],
+      "recap": [
+        "Starting a child also creates a cleanup responsibility.",
+        "Arguments are data only when they are kept out of shell syntax."
+      ]
+    },
+    {
+      "id": "threads-and-context",
+      "title": "Understand threads, states, and context switching",
+      "summary": "Explain concurrency without assuming simultaneous execution.",
+      "objectives": [
+        "Compare process isolation with thread sharing",
+        "Trace ready, running, and blocked states"
+      ],
+      "sections": [
+        {
+          "heading": "One process can contain several execution paths",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A thread is an execution context within a process. Threads commonly share the process’s address space and many resources while keeping their own stacks and register state. Sharing makes communication convenient but also creates opportunities for one thread to observe another’s unfinished update. Separate processes usually begin with stronger private-memory boundaries, although explicit shared memory and communication channels can cross them. The correct choice depends on failure containment, communication cost, and the work being performed."
+            },
+            {
+              "type": "paragraph",
+              "text": "Concurrency means multiple activities can make progress over overlapping periods. Parallelism means work actually executes at the same time on distinct execution resources. A single CPU core can interleave several runnable threads without executing all of them simultaneously. A thread can also block while waiting for I/O or synchronization. At that point another runnable thread can use CPU time. The distinction explains why concurrency can help an I/O-heavy application even when CPU parallel speedup is limited."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "State",
+                "Meaning in a simplified model",
+                "Typical next event"
+              ],
+              "rows": [
+                [
+                  "Ready",
+                  "Able to run but waiting for CPU time",
+                  "Scheduler dispatches it"
+                ],
+                [
+                  "Running",
+                  "Currently executing",
+                  "Preemption, block, or completion"
+                ],
+                [
+                  "Blocked",
+                  "Waiting for an event or condition",
+                  "I/O or synchronization makes it ready"
+                ]
+              ]
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "The state transitions matter more than a slogan",
+              "alt": "A runnable thread can be dispatched, block on an event, become ready again, and later finish; blocked time is different from CPU execution.",
+              "nodes": [
+                {
+                  "label": "Ready",
+                  "detail": "Waiting for a turn on a CPU"
+                },
+                {
+                  "label": "Running",
+                  "detail": "Executing instructions"
+                },
+                {
+                  "label": "Blocked",
+                  "detail": "Waiting for I/O or a condition"
+                },
+                {
+                  "label": "Ready again",
+                  "detail": "The event occurred; execution still needs scheduling"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "xv6",
+            "threading-doc"
+          ]
+        },
+        {
+          "heading": "A context switch is useful work with a cost",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A context switch saves enough execution state to resume one activity later and restores another’s state. The cost includes direct bookkeeping and possible indirect effects on caches and translation information. A switch is not inherently a mistake: without switching, one waiting or long-running activity could make the machine unresponsive. The engineering question is whether the amount of concurrency helps the workload enough to justify coordination and scheduling costs."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Join a bounded pair of threads",
+              "source": "from threading import Thread\nfrom queue import Queue\nresults = Queue()\ndef work(value):\n    results.put(value * value)\nthreads = [Thread(target=work, args=(x,)) for x in (2, 3)]\nfor thread in threads: thread.start()\nfor thread in threads: thread.join(timeout=2)\nassert all(not thread.is_alive() for thread in threads)\nprint(sorted(results.get() for _ in threads))",
+              "output": "[4, 9]"
+            },
+            {
+              "type": "paragraph",
+              "text": "The sorted result avoids claiming a fixed completion order. The queue supplies a documented coordination mechanism rather than relying on incidental timing. For standard CPython 3.11 builds, the interpreter lock limits simultaneous execution of Python bytecode by threads; I/O can still overlap. This is a runtime-specific property, not the definition of an operating-system thread, and newer interpreter configurations can differ. Measure the actual runtime and workload before promising a speedup."
+            }
+          ],
+          "referenceIds": [
+            "threading-doc",
+            "queue-doc"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "thread-1",
+          "prompt": "Can two concurrent tasks on one CPU core be making useful progress without running at the exact same instant?",
+          "hint": "Progress across an interval is different from simultaneous execution.",
+          "solution": "Yes. The scheduler can interleave execution, and one task can use CPU time while the other waits for I/O. That is concurrency. Actual simultaneous CPU execution requires suitable parallel hardware and runtime support. Distinguishing the two avoids claiming that adding threads necessarily halves computation time."
+        },
+        {
+          "id": "thread-2",
+          "prompt": "Why is completion order unspecified in the queue example, and why is sorting acceptable here?",
+          "hint": "The example’s contract is a set of square results, not a race winner.",
+          "solution": "The scheduler can run either worker first, so the queue may receive 4 then 9 or 9 then 4. Sorting makes the displayed output deterministic because order is irrelevant to this calculation. If order had business meaning, the program would need explicit sequence identifiers or another ordering rule rather than silently sorting it away."
+        }
+      ],
+      "recap": [
+        "Shared memory makes coordination a correctness requirement.",
+        "Join workers and avoid assumptions about incidental scheduling order."
+      ]
+    },
+    {
+      "id": "scheduling",
+      "title": "Calculate scheduling tradeoffs with small timelines",
+      "summary": "Use response time, turnaround, and waiting time to compare policies.",
+      "objectives": [
+        "Calculate basic scheduling metrics",
+        "Explain why teaching policies are not current-kernel specifications"
+      ],
+      "sections": [
+        {
+          "heading": "Choose a metric before choosing a policy",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A scheduler chooses which runnable work receives CPU time. Different goals compete: interactive response, throughput, fairness, predictable latency, and efficient use of hardware. Response time measures delay until a task first gets service. Turnaround measures completion time minus arrival time. Waiting time counts time ready but not running in a simplified CPU-only model. These are different metrics, so one policy can improve one while harming another."
+            },
+            {
+              "type": "paragraph",
+              "text": "For a first experiment, assume one CPU, all tasks arrive at time zero, no I/O, and negligible switching overhead. First-come-first-served runs tasks in arrival order to completion. If A needs 8 units, B needs 2, and C needs 1, completion times are 8, 10, and 11. Mean turnaround is 29/3, about 9.67. The assumptions are deliberately simple so every number can be checked. They do not describe a complete desktop workload."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Compute a first-come-first-served timeline",
+              "source": "tasks = [(\"A\", 8), (\"B\", 2), (\"C\", 1)]\ntime = 0\nturnaround = []\nfor name, burst in tasks:\n    start = time\n    time += burst\n    turnaround.append(time)\n    print(name, start, time)\nprint(round(sum(turnaround) / len(turnaround), 2))",
+              "output": "A 0 8\nB 8 10\nC 10 11\n9.67"
+            }
+          ],
+          "referenceIds": [
+            "mit-os",
+            "sched-man"
+          ]
+        },
+        {
+          "heading": "Preemption changes who waits",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Shortest-job-first would run C, then B, then A in that simplified example, lowering mean turnaround to (1+3+11)/3 = 5. It assumes useful knowledge about future service time, and a stream of short work can harm long work under naive policies. Round-robin gives each ready task a bounded time slice before rotating it to the queue’s end. A short slice can improve initial response, but very frequent switches add overhead. A large slice begins to resemble running each task for a long uninterrupted period."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A round-robin teaching model",
+              "alt": "Runnable jobs wait in a queue. The scheduler selects the front job, runs up to one quantum, and requeues unfinished work. Real schedulers consider more state.",
+              "nodes": [
+                {
+                  "label": "Ready queue",
+                  "detail": "A, B, C are runnable"
+                },
+                {
+                  "label": "Dispatch",
+                  "detail": "Choose the next eligible task"
+                },
+                {
+                  "label": "Time slice",
+                  "detail": "Run until quantum, block, or finish"
+                },
+                {
+                  "label": "Requeue or complete",
+                  "detail": "Unfinished runnable work returns to consideration"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Real operating systems account for priority, multiple cores, affinity, blocking, wakeups, and policy-specific behavior. Linux scheduling implementation has evolved, so do not learn an unqualified claim that one named algorithm describes all current Linux tasks. The Linux scheduling API reference is useful for policies and interfaces, while kernel documentation explains a particular implementation. Use simulation to understand tradeoffs, then use the host’s tools to observe its actual behavior."
+            },
+            {
+              "type": "analogy",
+              "title": "A tutor sharing time among learners",
+              "text": "One long uninterrupted explanation can delay several quick questions. Rotating between learners can improve first response, but constant switching wastes time remembering context.",
+              "limit": "CPU work is not fully predictable and tasks can block or wake unexpectedly. A classroom analogy does not model multicore caches, priorities, or real-time constraints."
+            }
+          ],
+          "referenceIds": [
+            "kernel-scheduler",
+            "sched-man"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "schedule-1",
+          "prompt": "All tasks arrive at zero with CPU bursts A=6 and B=2. Compare mean turnaround for A-then-B and B-then-A.",
+          "hint": "Compute completion times, then average them.",
+          "solution": "A-then-B completes at 6 and 8, so mean turnaround is 7. B-then-A completes at 2 and 8, so mean turnaround is 5. Total CPU work remains 8 in both. This shows how completion experience can improve without making the processor execute the underlying work faster."
+        },
+        {
+          "id": "schedule-2",
+          "prompt": "Why can making a round-robin quantum extremely small harm throughput?",
+          "hint": "Switching has a cost and can disturb useful locality.",
+          "solution": "More slices mean more scheduling and context-switch overhead, and tasks can lose cache or translation locality. A smaller quantum may still improve interactive responsiveness. The right tradeoff depends on workload and objectives; measure both responsiveness and overhead rather than optimizing one number in isolation."
+        }
+      ],
+      "recap": [
+        "State arrivals, I/O assumptions, and switch costs before calculating.",
+        "A teaching schedule explains a tradeoff, not an entire modern kernel."
+      ]
+    },
+    {
+      "id": "address-spaces",
+      "title": "Build a useful model of virtual memory",
+      "summary": "Separate the addresses a program uses from the physical memory backing them.",
+      "objectives": [
+        "Explain mappings, permissions, stack, heap, and shared regions",
+        "Distinguish virtual size, residency, and allocation"
+      ],
+      "sections": [
+        {
+          "heading": "Each process sees its own address space",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An address space is the set of addresses and mappings a process can use under its protection rules. A virtual address is translated through hardware-supported mechanisms and operating-system-maintained information to a physical location or another result such as a fault. Two processes can use the same numeric virtual address and reach different physical memory. The abstraction helps isolation, relocation, and controlled sharing; it is not merely a trick for pretending that a disk is RAM."
+            },
+            {
+              "type": "paragraph",
+              "text": "A process typically has code mappings, global data, dynamically allocated regions often called the heap, thread stacks, shared libraries, and mapped files. The exact arrangement depends on the system, executable format, runtime, and security features. A diagram with one growing heap and one descending stack is a useful simplified model but not a universal layout contract. Address randomization and multiple mapped regions make real maps more complex."
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "A simplified process address space",
+              "alt": "Code, data, dynamic allocations, mappings, and stacks are distinct regions with permissions. Their order and size are illustrative, not fixed across operating systems.",
+              "nodes": [
+                {
+                  "label": "Code mapping",
+                  "detail": "Instructions, often readable and executable"
+                },
+                {
+                  "label": "Data and heap regions",
+                  "detail": "Globals and dynamic allocations"
+                },
+                {
+                  "label": "Shared or mapped regions",
+                  "detail": "Libraries, files, or explicit shared memory"
+                },
+                {
+                  "label": "Thread stacks",
+                  "detail": "Call frames and local execution state"
+                }
+              ]
+            },
+            {
+              "type": "analogy",
+              "title": "Apartment numbers inside separate buildings",
+              "text": "Two residents can each say \"apartment 12\" while referring to different buildings. A process’s virtual address is interpreted within its address-space context, not as a universal physical location.",
+              "limit": "Translation is implemented by hardware and kernel mappings, not by string labels. Some mappings intentionally share physical pages across different address spaces."
+            }
+          ],
+          "referenceIds": [
+            "kernel-mm",
+            "mmap-man"
+          ]
+        },
+        {
+          "heading": "Allocation is a conversation between layers",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Observe a small allocation without guessing physical addresses",
+              "source": "data = bytearray(4096)\ndata[0] = 7\nview = memoryview(data)\nview[1] = 9\nprint(data[:2].hex())\nprint(len(data))",
+              "output": "0709\n4096"
+            },
+            {
+              "type": "paragraph",
+              "text": "The example shows two Python-level views of the same mutable buffer, not raw physical memory. The runtime’s object allocator, virtual-memory mappings, and physical-page residency are different layers. A request to reserve address space need not mean every page immediately has physical backing. Touching a page can trigger additional work. Conversely, freeing a language object does not require the runtime to return every byte to the operating system at once."
+            },
+            {
+              "type": "paragraph",
+              "text": "When investigating memory, ask what is measured. Virtual size includes address-space reservations and mappings. Resident set measurements concern pages currently in physical memory under the tool’s accounting rules. Shared pages and caches complicate sums across processes. A high number is not automatically a leak; a leak means resources remain unintentionally retained or unusable as the program continues. Compare trends under a repeatable workload and inspect references or allocations before making a diagnosis."
+            }
+          ],
+          "referenceIds": [
+            "python-memory",
+            "kernel-mm"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "address-1",
+          "prompt": "Two processes print the same numeric virtual pointer. Must they be sharing the same data?",
+          "hint": "Translation depends on address-space context.",
+          "solution": "No. The same virtual address can map to different physical pages in different processes. Intentional shared mappings are possible, but numeric equality alone does not establish them. You need evidence about the mapping and its permissions, not just a printed address."
+        },
+        {
+          "id": "address-2",
+          "prompt": "Why can deleting a large Python object fail to reduce the process’s resident-memory measurement immediately?",
+          "hint": "The runtime and OS can retain memory for reuse.",
+          "solution": "The object may still have references, the runtime allocator may keep freed memory for future allocations, shared/cached pages may remain accounted, or reclamation may be delayed by implementation details. Check actual object lifetime and repeated-workload behavior. A single resident-memory observation does not identify the cause."
+        }
+      ],
+      "recap": [
+        "Virtual addresses are interpreted through a process’s mappings.",
+        "Use the metric that matches the memory question."
+      ]
+    },
+    {
+      "id": "paging-and-tlb",
+      "title": "Translate addresses and explain page faults",
+      "summary": "Do a complete translation calculation before learning implementation variants.",
+      "objectives": [
+        "Split a virtual address into page number and offset",
+        "Distinguish a TLB miss from a page fault"
+      ],
+      "sections": [
+        {
+          "heading": "Fixed-size pages simplify placement",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Paging divides virtual memory into pages and physical memory into page frames. A page table records mappings and relevant state such as permissions or presence. With a 4,096-byte page in a teaching example, the low 12 address bits represent the offset within a page. The remaining bits identify the virtual page. Page size varies by architecture and mapping; 4 KiB is an example, not a promise about every machine or every page in one process."
+            },
+            {
+              "type": "paragraph",
+              "text": "To translate virtual address 0x2345 with 4-KiB pages, split it into virtual page 0x2 and offset 0x345. If the table maps virtual page 2 to physical frame 9, the physical address is frame base 0x9000 plus 0x345, giving 0x9345. The offset is preserved because translation chooses the frame containing the page’s corresponding bytes. Permissions are checked as part of the access rules, not ignored after finding a frame number."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A small page-translation model",
+              "source": "page_size = 4096\nvirtual_address = 0x2345\npage, offset = divmod(virtual_address, page_size)\npage_table = {2: 9}\nphysical = page_table[page] * page_size + offset\nprint(page, hex(offset), hex(physical))",
+              "output": "2 0x345 0x9345"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Translate, then access",
+              "alt": "Split the address, look up the mapping and permissions, combine a physical frame with the unchanged offset, then access memory if allowed.",
+              "nodes": [
+                {
+                  "label": "Virtual address",
+                  "detail": "Page number plus offset"
+                },
+                {
+                  "label": "Translation information",
+                  "detail": "Find mapping and check access rights"
+                },
+                {
+                  "label": "Physical address",
+                  "detail": "Frame base plus the same offset"
+                },
+                {
+                  "label": "Memory access",
+                  "detail": "Read or write permitted bytes"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "kernel-mm",
+            "mit-os"
+          ]
+        },
+        {
+          "heading": "Cache translation and handle exceptional work",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A translation lookaside buffer, TLB, caches address-translation information so ordinary accesses do not require a full page-table walk every time. A TLB miss means the cached translation was not found. The processor can often walk the tables and fill the TLB without an operating-system page-fault handler. A page fault is a different event requiring the system to handle a missing or disallowed access condition. Conflating the two makes both performance analysis and debugging confusing."
+            },
+            {
+              "type": "paragraph",
+              "text": "Not every page fault means data is read from a swap device. Demand-zero allocation, copy-on-write, and already-cached file pages can produce faults with different work involved. A protection violation may be invalid rather than recoverable. The kernel can create a mapping, wait for I/O, or report a fault to the process depending on the access and policy. Observe minor versus major fault terminology using the specific operating system’s definitions."
+            },
+            {
+              "type": "example",
+              "title": "Estimate translation overhead under explicit assumptions",
+              "steps": [
+                "Assume a hypothetical 100-ns memory access, a 1-ns TLB check, and a single-level page table whose miss adds one 100-ns memory access.",
+                "At a 99% TLB hit rate, the model gives 1 + 100 + 0.01×100 = 102 ns average.",
+                "Real processors can overlap work and have multilevel caches/tables. The calculation teaches weighted costs; it is not a hardware benchmark."
+              ],
+              "result": "A rare expensive path can matter, and a simple model must state what it omits."
+            }
+          ],
+          "referenceIds": [
+            "kernel-mm",
+            "xv6"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "paging-1",
+          "prompt": "With 1,024-byte pages, virtual address 2,500 maps through virtual page 2 to physical frame 7. Find offset and physical address.",
+          "hint": "Use quotient and remainder by the page size.",
+          "solution": "The offset is 2,500 − 2×1,024 = 452. The physical address is 7×1,024 + 452 = 7,620. The virtual page number changes into a frame number while the offset stays the same. This arithmetic assumes that the mapping exists and the requested access is permitted."
+        },
+        {
+          "id": "paging-2",
+          "prompt": "A TLB lookup misses but the page table contains a valid resident mapping. Must storage I/O happen?",
+          "hint": "A missing cached translation is not a missing physical page.",
+          "solution": "No. The processor or system can obtain the valid mapping from page-table information and continue without reading the page from storage. A TLB miss can cost time, but it is not equivalent to a major page fault. Determine which event a performance counter actually measures before interpreting it."
+        }
+      ],
+      "recap": [
+        "Preserve the offset during page translation.",
+        "A translation-cache miss and a missing page are distinct events."
+      ]
+    },
+    {
+      "id": "locality-and-replacement",
+      "title": "Use locality to reason about caches and memory pressure",
+      "summary": "Learn replacement policies with a trace you can inspect.",
+      "objectives": [
+        "Explain temporal and spatial locality",
+        "Simulate LRU and reason about working sets"
+      ],
+      "sections": [
+        {
+          "heading": "Programs revisit nearby and recent data",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Temporal locality means recently used data is likely to be used again. Spatial locality means nearby data is likely to be accessed soon. These patterns make caches useful at several levels, from CPU caches to file caches. A sequential scan, a repeated small lookup table, and random access across a huge dataset have different locality. An optimization that helps one pattern can hurt another. Describe the access trace before claiming that a bigger cache or a different container is automatically faster."
+            },
+            {
+              "type": "paragraph",
+              "text": "The working set is the data actively needed over a meaningful interval. When active demand fits the available fast storage, reuse can be effective. When it greatly exceeds available physical memory, the system may spend substantial effort reclaiming and faulting pages instead of doing useful work. This can produce thrashing-like behavior. A single page-fault count is not enough to diagnose it; look at fault rates, I/O, memory pressure, and useful throughput together."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A locality feedback loop",
+              "alt": "The workload touches a set of pages, resident capacity determines reuse, misses trigger work, and the resulting stalls affect useful progress.",
+              "nodes": [
+                {
+                  "label": "Access pattern",
+                  "detail": "Which pages are touched, and how often?"
+                },
+                {
+                  "label": "Resident working set",
+                  "detail": "How much useful data stays available?"
+                },
+                {
+                  "label": "Miss and reclaim work",
+                  "detail": "Fetch, map, or evict when needed"
+                },
+                {
+                  "label": "Observed progress",
+                  "detail": "Measure throughput and waiting together"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "kernel-mm",
+            "ostep"
+          ]
+        },
+        {
+          "heading": "A replacement simulator makes tradeoffs concrete",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Least-recently-used teaching simulation",
+              "source": "from collections import OrderedDict\nframes = OrderedDict()\nfaults = 0\nfor page in [1, 2, 1, 3, 1, 2]:\n    if page not in frames:\n        faults += 1\n        if len(frames) == 2:\n            frames.popitem(last=False)\n    else:\n        del frames[page]\n    frames[page] = None\nprint(faults)\nprint(list(frames))",
+              "output": "4\n[1, 2]"
+            },
+            {
+              "type": "paragraph",
+              "text": "The oldest dictionary entry represents the least recently used page. Reusing a page moves it to the recent end. On the trace, pages 1 and 2 first fault, the second access to 1 hits, page 3 evicts 2, the next 1 hits, and the final 2 faults. The four faults are a result of this exact capacity and trace. A real operating system cannot usually maintain perfect per-access LRU bookkeeping for all memory cheaply, so it uses implementation-specific approximations and other information."
+            },
+            {
+              "type": "paragraph",
+              "text": "Separate policy from mechanism. A mechanism can track access indicators, maintain lists, or move pages; a policy decides what to prefer under pressure. Replacement interacts with dirty pages, file-backed data, sharing, priorities, and reclaim costs. A clean page that can be reread may have a different eviction cost from a modified page requiring writeback. A good explanation says which resources and costs its simple model ignores."
+            },
+            {
+              "type": "analogy",
+              "title": "A small desk and a large shelf",
+              "text": "Keep the books you are actively using on a small desk and fetch others from a shelf. If you repeatedly cycle through more books than fit, fetching dominates the study session.",
+              "limit": "Memory pages are not all equally costly to evict or fetch, and concurrent processes share capacity. The analogy explains locality, not an exact production replacement algorithm."
+            }
+          ],
+          "referenceIds": [
+            "kernel-mm",
+            "collections-doc"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "replacement-1",
+          "prompt": "Simulate LRU with two frames for accesses A, B, A, C, B. How many misses occur?",
+          "hint": "Move a hit to the most-recent position.",
+          "solution": "A misses, B misses, A hits and becomes recent, C misses and evicts B, and B misses and evicts A. There are four misses. State both the policy and capacity; changing either can change the result. The trace is small enough to verify by drawing the two frame slots after every access."
+        },
+        {
+          "id": "replacement-2",
+          "prompt": "Why might adding workers reduce throughput on a memory-constrained machine?",
+          "hint": "Workers can compete for an active working set larger than available memory.",
+          "solution": "Additional workers may increase memory pressure, reclaim, page faults, and I/O while adding scheduling overhead. The machine spends more effort moving or waiting for data. Measure useful completion rate and memory-related stalls while varying concurrency. More runnable work is not the same thing as more productive work."
+        }
+      ],
+      "recap": [
+        "A cache policy can only exploit the workload’s available locality.",
+        "Use simulations for understanding and measurements for the actual host."
+      ]
+    },
+    {
+      "id": "races-and-locks",
+      "title": "Protect shared state with an explicit invariant",
+      "summary": "Find the operation that must remain indivisible from another thread’s point of view.",
+      "objectives": [
+        "Trace a lost update",
+        "Use locks for compound state changes and keep critical sections purposeful"
+      ],
+      "sections": [
+        {
+          "heading": "A race is about allowed interleavings",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Suppose two workers each add one to a shared counter. At a conceptual machine level, \"add one\" may involve reading the current value, calculating a new value, and writing it back. Both workers can read zero before either writes, then both write one. The intended result is two, but one update disappears. A race condition means the result depends incorrectly on timing or ordering. In languages with a formal memory model, unsynchronized conflicting memory accesses can have even stronger consequences than this simple lost-update story."
+            },
+            {
+              "type": "paragraph",
+              "text": "An invariant is a condition that should remain true at the boundaries visible to the rest of the program. For an account transfer, the sum of two balances may need to stay constant while neither balance becomes invalid. Protecting only one assignment can leave other threads observing half a transfer. Identify the whole state transition and its readers before choosing where to lock. A lock is a mechanism for coordination; it does not automatically identify the correct invariant for you."
+            },
+            {
+              "type": "diagram",
+              "layout": "sequence",
+              "title": "How a lost update happens",
+              "alt": "Both workers read the same old value, calculate independently, and overwrite the shared counter with the same new value.",
+              "actors": [
+                "Worker A",
+                "Shared counter",
+                "Worker B"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "label": "Read 0"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "label": "Read 0 before A writes"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "label": "Write 1"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "label": "Write 1: A’s contribution is lost"
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Force the conceptual lost-update trace",
+              "source": "counter = 0\na_read = counter\nb_read = counter\ncounter = a_read + 1\ncounter = b_read + 1\nprint(counter)",
+              "output": "1"
+            }
+          ],
+          "referenceIds": [
+            "threading-doc",
+            "xv6"
+          ]
+        },
+        {
+          "heading": "Lock the state transition, then simplify sharing",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A lock protects each increment",
+              "source": "from threading import Lock, Thread\nlock = Lock()\ncounter = 0\ndef add_many():\n    global counter\n    for _ in range(1000):\n        with lock:\n            counter += 1\nthreads = [Thread(target=add_many) for _ in range(2)]\nfor thread in threads: thread.start()\nfor thread in threads: thread.join()\nprint(counter)",
+              "output": "2000"
+            },
+            {
+              "type": "paragraph",
+              "text": "Every participant that accesses the protected state must follow the same synchronization discipline. One carefully locked writer cannot make an unsynchronized reader correct by magic. Keep critical sections small enough to avoid unnecessary blocking but large enough to preserve the invariant. Avoid performing slow network requests while holding a shared-state lock unless the design explicitly requires that coupling. A lock held across unpredictable I/O can turn one slow dependency into a queue for unrelated work."
+            },
+            {
+              "type": "paragraph",
+              "text": "Often the clearest fix is to reduce sharing: give each worker private results, then combine them in one place; pass messages through a queue; or use an immutable representation. These choices can make ownership easier to reason about. They still have costs and ordering questions, but the protected state becomes smaller. Do not rely on a particular CPython version’s convenient behavior as a universal proof that a compound algorithm is thread-safe."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Never demonstrate a race by hoping timing is unlucky",
+              "text": "Use a controlled trace, barriers, or a deterministic model. A test that happens to pass ten times does not prove that every allowed interleaving preserves the invariant."
+            }
+          ],
+          "referenceIds": [
+            "threading-doc",
+            "queue-doc"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "lock-1",
+          "prompt": "A transfer subtracts from account A and adds to account B. Why might locking only the addition fail?",
+          "hint": "Another reader can see the state between the two operations.",
+          "solution": "The invariant spans both balances. Another participant can observe money removed from A before it appears in B, or concurrent transfers can interfere with validation. Protect the full state transition using one appropriate lock or a carefully ordered multi-lock protocol, and ensure all relevant readers follow that protocol. Database transactions are often the appropriate boundary for persistent account data."
+        },
+        {
+          "id": "lock-2",
+          "prompt": "Why does an increment example printing the correct result once fail to prove it is race-free?",
+          "hint": "Correctness must cover all allowed interleavings, not one observed run.",
+          "solution": "The scheduler may not trigger the harmful timing during that run, the runtime may temporarily serialize operations, or the workload may be too small. A proof relies on the language/runtime guarantees and synchronization design. Use deterministic interleaving models to explain failures and stress tools as additional evidence, not as a substitute for an invariant."
+        }
+      ],
+      "recap": [
+        "Write the invariant before selecting the lock.",
+        "Less shared mutable state often means a simpler correctness argument."
+      ]
+    },
+    {
+      "id": "waiting-and-queues",
+      "title": "Wait for a condition without wasting a CPU",
+      "summary": "Use condition variables and bounded queues to coordinate useful work.",
+      "objectives": [
+        "Explain predicate-based waiting",
+        "Build a producer-consumer workflow with explicit termination"
+      ],
+      "sections": [
+        {
+          "heading": "Sleeping and polling solve different problems",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A worker may need to wait until data exists, space is available, or another task has finished. Repeatedly checking a flag in a tight loop can waste CPU time and create contention. Adding arbitrary sleeps can reduce CPU use but introduces delays and still fails to establish a correctness relationship. Proper waiting coordinates the state predicate and the wakeup mechanism so a worker does not miss the transition it needed to observe."
+            },
+            {
+              "type": "paragraph",
+              "text": "A condition variable is used with a lock protecting shared state. The worker checks a predicate while holding that lock, waits in a loop when the predicate is false, and rechecks after waking. Waiting releases the associated lock while the thread sleeps and reacquires it before returning. The loop matters because waking is a reason to recheck, not a promise that the desired state is still true. Another worker may have consumed the item first, and some APIs permit spurious wakeups."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Wait on a predicate, not on hope",
+              "alt": "Acquire the lock, inspect shared state, wait while the predicate is false, then perform the state transition while still following the lock discipline.",
+              "nodes": [
+                {
+                  "label": "Lock and inspect",
+                  "detail": "Is there an item or has shutdown been requested?"
+                },
+                {
+                  "label": "Wait if false",
+                  "detail": "Release the lock atomically with entering the wait"
+                },
+                {
+                  "label": "Wake and recheck",
+                  "detail": "Reacquire and evaluate the predicate again"
+                },
+                {
+                  "label": "Act on valid state",
+                  "detail": "Consume work or terminate deliberately"
+                }
+              ]
+            },
+            {
+              "type": "analogy",
+              "title": "A waiting room with a shared appointment board",
+              "text": "The board is the predicate: it says whether your appointment is ready. A bell tells you to look again, but another person may have been called or the state may have changed.",
+              "limit": "A real condition variable coordinates lock release and waiting atomically. A handwritten bell analogy alone does not prevent missed wakeups."
+            }
+          ],
+          "referenceIds": [
+            "threading-doc",
+            "queue-doc"
+          ]
+        },
+        {
+          "heading": "A bounded queue supplies a useful ownership boundary",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A producer and a worker with explicit completion",
+              "source": "from queue import Queue\nfrom threading import Thread\nwork = Queue(maxsize=2)\nresults = []\n\ndef consume():\n    while True:\n        item = work.get()\n        try:\n            if item is None:\n                return\n            results.append(item * 2)\n        finally:\n            work.task_done()\n\nworker = Thread(target=consume)\nworker.start()\nfor item in (1, 2, 3):\n    work.put(item)\nwork.put(None)\nwork.join()\nworker.join()\nprint(results)",
+              "output": "[2, 4, 6]"
+            },
+            {
+              "type": "paragraph",
+              "text": "The queue’s capacity applies backpressure: the producer waits when it has filled the allowed pending slots. That bounds one part of the system’s memory demand. The sentinel value None is a protocol choice meaning shutdown, so None cannot also be an ordinary item in this example. With several consumers, send an appropriate termination signal to each or use another documented shutdown design. Every successful get must be paired with task_done, including the sentinel, or join can wait forever."
+            },
+            {
+              "type": "paragraph",
+              "text": "The example uses one consumer, so result order follows the queued order. With multiple workers, completion order can differ even when dequeue order is FIFO. If results must be returned in input order, attach sequence numbers and reorder deliberately or use a suitable abstraction. Failure handling also needs design: an exception should not leave the queue’s bookkeeping inconsistent or silently lose a task that the application promises to process."
+            }
+          ],
+          "referenceIds": [
+            "queue-doc"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "queue-1",
+          "prompt": "Why should a condition wait normally appear in a while loop rather than a single if?",
+          "hint": "A wakeup does not reserve the resource for one waiter.",
+          "solution": "After waking, the predicate may still be false because another worker consumed the resource or the API allowed a spurious wakeup. The worker must reacquire the lock and recheck the shared condition. Proceeding after one notification without rechecking can read nonexistent work or violate a bound."
+        },
+        {
+          "id": "queue-2",
+          "prompt": "What happens if a consumer calls get but forgets task_done for one item?",
+          "hint": "Queue join tracks unfinished-task bookkeeping, not just empty storage.",
+          "solution": "The unfinished-task count remains positive, so join can wait indefinitely even after the visible queue is empty. Put task_done in a finally block paired with each successful get, and test exceptional paths. Empty does not imply all retrieved work has been completed."
+        }
+      ],
+      "recap": [
+        "A wakeup means recheck the predicate.",
+        "Bound queues and define shutdown and failure behavior."
+      ]
+    },
+    {
+      "id": "deadlock-and-ordering",
+      "title": "Recognize deadlock, starvation, and unsafe lock ordering",
+      "summary": "Understand liveness failures separately from wrong numeric answers.",
+      "objectives": [
+        "Trace a circular wait",
+        "Choose an ordering or ownership design that breaks the cycle"
+      ],
+      "sections": [
+        {
+          "heading": "A program can be wrong by never finishing",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Deadlock occurs when activities wait for one another in a way that prevents the required progress. The classic two-lock example is small: worker A holds lock X and waits for Y, while worker B holds Y and waits for X. Each worker follows a locally understandable instruction, yet the combined state cannot advance. Correctness therefore includes liveness questions as well as the safety question of whether a completed result has the right value."
+            },
+            {
+              "type": "paragraph",
+              "text": "Four conditions are often used to analyze resource deadlock: mutual exclusion, holding resources while waiting for others, no forced preemption of those resources, and circular wait. They are a reasoning framework for the specified resource model, not a magical diagnostic command. Breaking a suitable condition can prevent the modeled deadlock, but the remedy has costs. For example, taking every lock at once can serialize too much work, and forcibly interrupting an operation can leave application state inconsistent."
+            },
+            {
+              "type": "diagram",
+              "layout": "sequence",
+              "title": "The circular-wait trap",
+              "alt": "A owns X and requests Y while B owns Y and requests X; neither releases what the other needs.",
+              "actors": [
+                "Worker A",
+                "Locks X and Y",
+                "Worker B"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "label": "Acquire X"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "label": "Acquire Y"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "label": "Wait for Y while keeping X"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "label": "Wait for X while keeping Y"
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Encode a consistent acquisition order",
+              "source": "from contextlib import ExitStack\nfrom threading import Lock\nlocks = {\"account-a\": Lock(), \"account-b\": Lock()}\nkeys = [\"account-b\", \"account-a\"]\nwith ExitStack() as stack:\n    for key in sorted(set(keys)):\n        stack.enter_context(locks[key])\n    print(\"both locks acquired in canonical order\")",
+              "output": "both locks acquired in canonical order"
+            }
+          ],
+          "referenceIds": [
+            "threading-doc",
+            "mit-os"
+          ]
+        },
+        {
+          "heading": "A timeout is evidence, not a complete repair",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A global lock order can remove cycles when every relevant participant follows the same rule. Use stable resource identifiers and handle the case where two logical names refer to the same lock; acquiring a non-reentrant lock twice can deadlock one thread against itself. The example removes duplicate keys before ordering. In a real design, consider whether a single owner or message-passing boundary would make the invariant simpler than coordinating several locks."
+            },
+            {
+              "type": "paragraph",
+              "text": "Starvation differs from deadlock: a system can keep doing useful work while one task never receives enough access to finish. Livelock differs again: tasks actively react to one another but fail to make useful progress, such as repeatedly abandoning and retrying at the same time. Fairness policies, bounded retries, randomized backoff, and reduced contention address different aspects. Name the observed failure rather than calling every wait a deadlock."
+            },
+            {
+              "type": "paragraph",
+              "text": "Lock-acquisition timeouts can help detect or escape a wait, but the caller must know how to leave state consistent. An expired timeout does not automatically roll back arbitrary earlier writes. If a transfer partly changed state before waiting for another resource, simply returning an error may be incorrect. Acquire the needed protection before the mutation when possible, keep transitions atomic at the right boundary, and design recovery explicitly."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Reproduce the order rather than hanging your machine",
+              "text": "Use a paper trace or a controlled test with bounded joins to demonstrate circular wait. Do not leave intentionally deadlocked non-daemon threads running in the tutorial process."
+            }
+          ],
+          "referenceIds": [
+            "threading-doc",
+            "futures-doc"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "deadlock-1",
+          "prompt": "Two workers acquire A then B in one code path, and B then A in another. What design change prevents that two-lock cycle?",
+          "hint": "All participants must agree on one order.",
+          "solution": "Choose a canonical total order on the resource identities and acquire the distinct needed locks in that order in every path. Release them reliably. The guarantee depends on complete adoption: one exceptional path using the opposite order can reintroduce the cycle. A single owner or a larger transaction boundary may be clearer than many independent locks."
+        },
+        {
+          "id": "deadlock-2",
+          "prompt": "A worker repeatedly loses access while others finish tasks. Is that necessarily deadlock?",
+          "hint": "Ask whether the system as a whole is still progressing.",
+          "solution": "No. It may be starvation: other tasks make progress while this one is continually delayed. A deadlock involves a set unable to make required progress because of a wait cycle or equivalent dependency. Diagnose contention, scheduling, and fairness before applying a deadlock remedy that does not address the actual failure."
+        }
+      ],
+      "recap": [
+        "Safety and liveness need separate arguments.",
+        "Consistent resource ordering only works when every participant follows it."
+      ]
+    },
+    {
+      "id": "files-and-descriptors",
+      "title": "Understand files, names, descriptors, and permissions",
+      "summary": "Follow the handle your program uses instead of treating a path as the file itself.",
+      "objectives": [
+        "Distinguish pathname, descriptor, and open-file state",
+        "Explain close, offsets, and permission boundaries"
+      ],
+      "sections": [
+        {
+          "heading": "A path names an object through a namespace",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A pathname is interpreted through directories and the process’s filesystem context. A file descriptor is a small process-local integer referring to an open resource under Unix-like interfaces. The descriptor is not the filename or the disk block address. After opening a file, operations use the handle and associated open-file state. Renaming a path and changing an already open handle are therefore not the same event. This distinction explains many log-rotation and temporary-file surprises."
+            },
+            {
+              "type": "paragraph",
+              "text": "An open-file description can hold state such as the current offset and access mode. Duplicated descriptors can share that underlying offset, so reading through one descriptor can affect where another shared reference reads next. Distinct opens may have independent offset state even for the same file. Avoid building a correctness argument around the numeric descriptor value itself: a closed number can be reused later for a different resource."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Two opens have separate positions",
+              "source": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"notes.txt\"\n    path.write_text(\"ABCDE\", encoding=\"ascii\")\n    with path.open(\"r\", encoding=\"ascii\") as first, \\\n         path.open(\"r\", encoding=\"ascii\") as second:\n        print(first.read(2))\n        print(second.read(1))\n        print(first.read(1))",
+              "output": "AB\nA\nC"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A path lookup produces a usable handle",
+              "alt": "The process resolves a name and checks access to obtain a descriptor, which refers to open-file state and the underlying file object.",
+              "nodes": [
+                {
+                  "label": "Pathname",
+                  "detail": "A name resolved through directories"
+                },
+                {
+                  "label": "Open operation",
+                  "detail": "Resolve, check, and create handle state"
+                },
+                {
+                  "label": "Descriptor",
+                  "detail": "Process-local reference used by read/write"
+                },
+                {
+                  "label": "Underlying file",
+                  "detail": "Data and filesystem metadata"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "open-man",
+            "dup-man",
+            "python-os"
+          ]
+        },
+        {
+          "heading": "Ownership and cleanup are part of correctness",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A context manager closes a Python file on normal exit and exceptions. Closing releases that handle; it does not mean all possible references to the underlying file disappeared or that every data update is durable on storage. Resource leaks occur when handles accumulate beyond the application’s intended lifetime. A service that leaks one descriptor per request can fail long before it runs out of memory, even when each request’s text processing is correct."
+            },
+            {
+              "type": "paragraph",
+              "text": "Unix-style permission bits distinguish read, write, and execute/search capabilities for owner, group, and others, with additional mechanisms such as ACLs and platform policies possible. Directory search permission is important for reaching a named entry; a file’s mode alone does not describe every path-access condition. Check the actual API error and context. A permission failure should not be \"fixed\" by broadly opening every file to all users."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Term",
+                "What it describes",
+                "Common mistake"
+              ],
+              "rows": [
+                [
+                  "Pathname",
+                  "A route through a namespace",
+                  "Treating it as a permanent object identity"
+                ],
+                [
+                  "Descriptor",
+                  "A process-local open reference",
+                  "Assuming its integer is globally unique"
+                ],
+                [
+                  "Close",
+                  "Release this open reference",
+                  "Assuming it guarantees storage durability"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "For temporary work, create a dedicated temporary directory with a managed lifetime, write only the exercise’s own files, and let the context remove them. Keep output paths separate from secrets and source configuration. If a program needs atomic publication or crash durability, use the next chapter’s stronger concepts rather than assuming that a successful write call solves every persistence problem."
+            }
+          ],
+          "referenceIds": [
+            "path-resolution",
+            "python-tempfile",
+            "fsync-man"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "file-1",
+          "prompt": "A service closes descriptor 7, then a later open returns descriptor 7. Is it necessarily the same file?",
+          "hint": "Descriptor integers are reusable within a process.",
+          "solution": "No. The operating system can reuse an available descriptor number for a different open resource. Code must track ownership and lifetime rather than using an old integer after close. Such stale-handle bugs can accidentally act on an unrelated file or socket."
+        },
+        {
+          "id": "file-2",
+          "prompt": "Why can a file with permissive read bits still be inaccessible through a pathname?",
+          "hint": "The path crosses directories and can be subject to other policy.",
+          "solution": "The process may lack directory search permission on a parent, the path may resolve differently than expected, or ACLs, sandbox rules, mount state, or another access-control mechanism may deny it. Inspect the precise error and path context. Changing only the final file’s mode may not solve the problem and may expose data unnecessarily."
+        }
+      ],
+      "recap": [
+        "A pathname, an open handle, and stored data are distinct layers.",
+        "Resource lifetime and least privilege matter in ordinary file code."
+      ]
+    },
+    {
+      "id": "persistence-and-crashes",
+      "title": "Reason about writes, atomic replacement, and crashes",
+      "summary": "Define what survives before using the word \"saved\".",
+      "objectives": [
+        "Distinguish buffered writes from durability",
+        "Explain a carefully scoped temporary-file replacement pattern"
+      ],
+      "sections": [
+        {
+          "heading": "There are several meanings of \"written\"",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A language-level write may copy bytes into a runtime buffer. Flushing that buffer passes work toward the operating system, but the kernel and storage hardware can still have pending work. A successful system write can report acceptance of bytes without proving survival of a sudden crash. Durability is a stronger property with documented synchronization requirements and hardware assumptions. If an application tells a learner that progress is saved permanently, it should know which boundary has actually acknowledged the state."
+            },
+            {
+              "type": "paragraph",
+              "text": "Filesystems organize persistent names, metadata, and data blocks. Updating a file can require multiple lower-level changes. A crash between those changes is why journaling, copy-on-write designs, ordering constraints, and recovery procedures exist. These mechanisms have different guarantees. Do not infer that the presence of a journal makes every recent user-data write durable. A filesystem’s consistency after recovery and an application’s latest committed state are related but different questions."
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "Persistence has several acknowledgment boundaries",
+              "alt": "Data moves through a user buffer, kernel cache, storage path, and durable medium; a successful earlier boundary does not automatically imply the later ones.",
+              "nodes": [
+                {
+                  "label": "Runtime buffer",
+                  "detail": "The language may retain pending bytes"
+                },
+                {
+                  "label": "Kernel cache",
+                  "detail": "The OS tracks dirty data and metadata"
+                },
+                {
+                  "label": "Storage path",
+                  "detail": "Controllers and devices perform requested work"
+                },
+                {
+                  "label": "Durable state",
+                  "detail": "Survival depends on synchronization and hardware guarantees"
+                }
+              ]
+            },
+            {
+              "type": "analogy",
+              "title": "Drafting a note before placing it in an archive",
+              "text": "Typing into an editor, handing a note to a clerk, and confirming it reached the protected archive are different milestones. \"I handed it over\" is weaker than \"it will survive a restart.\"",
+              "limit": "Storage devices have their own caches and failure modes. The analogy does not replace the platform’s synchronization and filesystem documentation."
+            }
+          ],
+          "referenceIds": [
+            "fsync-man",
+            "ostep"
+          ]
+        },
+        {
+          "heading": "Publish a complete file instead of exposing half a rewrite",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A local atomic-replacement teaching pattern",
+              "source": "import json\nimport os\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory() as directory:\n    target = Path(directory) / \"progress.json\"\n    temporary = Path(directory) / \"progress.tmp\"\n    with temporary.open(\"w\", encoding=\"utf-8\") as stream:\n        json.dump({\"lessons\": 3}, stream)\n        stream.flush()\n        os.fsync(stream.fileno())\n    os.replace(temporary, target)\n    print(json.loads(target.read_text(encoding=\"utf-8\")))",
+              "output": "{'lessons': 3}"
+            },
+            {
+              "type": "paragraph",
+              "text": "Writing a temporary file in the same directory and then replacing the target can let concurrent readers see a complete old or complete new name binding rather than a partially rewritten target, under the platform’s documented replacement semantics. The example is not a universal crash-durability guarantee. On relevant Unix/Linux filesystems, persisting the containing directory can be necessary for the renamed entry to survive a crash; filesystem, mount, storage, and platform behavior must be checked. Cross-filesystem replacement is a different case."
+            },
+            {
+              "type": "paragraph",
+              "text": "A robust application also handles synchronization errors, permissions, storage exhaustion, interrupted work, and temporary-file cleanup. It must define whether an error means the old version is certainly retained, the new version is published, or the outcome needs reconciliation. Backups and checksums can detect or recover from additional failures, but they also need a tested restore path. For a real multi-record transactional workload, an appropriate database is often safer than inventing a storage protocol from this introductory example."
+            }
+          ],
+          "referenceIds": [
+            "python-os",
+            "fsync-man",
+            "rename-man"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "persist-1",
+          "prompt": "Does calling stream.flush() alone guarantee survival of sudden power loss?",
+          "hint": "Identify which buffer that method controls.",
+          "solution": "No. It flushes the language-level stream buffer toward the underlying operating-system interface. Kernel caches, device caches, ordering, and error handling remain relevant. Stronger durability requires the documented synchronization protocol for the platform and storage stack, and even that depends on its stated hardware assumptions."
+        },
+        {
+          "id": "persist-2",
+          "prompt": "Why keep the temporary file in the target’s directory for the replacement pattern?",
+          "hint": "Think about filesystem boundaries and publication semantics.",
+          "solution": "Using the same directory normally keeps the temporary and target on the same filesystem and supports the intended replacement operation. Replacing across filesystems may fail or require a different copy procedure without the same atomicity. The directory entry itself can need synchronization for crash durability on applicable systems. Check errors rather than silently falling back to an unsafe partial rewrite."
+        }
+      ],
+      "recap": [
+        "Buffered, published, consistent, and durable are different claims.",
+        "Test recovery and document platform-specific persistence guarantees."
+      ]
+    },
+    {
+      "id": "io-and-isolation",
+      "title": "Connect I/O, event loops, containers, and resource limits",
+      "summary": "See which mechanism changes the view of resources and which controls consumption.",
+      "objectives": [
+        "Distinguish blocking I/O, readiness, and asynchronous completion",
+        "Separate namespaces, limits, virtual machines, and security claims"
+      ],
+      "sections": [
+        {
+          "heading": "Waiting can be organized in several ways",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A blocking I/O call can put the calling thread to sleep until progress or an error is available. Nonblocking I/O returns promptly when the operation cannot currently proceed. Readiness interfaces let an application monitor several handles and learn which may support I/O now. Completion-based interfaces report that submitted work completed. These are related tools, not synonyms. A readiness event does not mean an entire application message is present or that any amount of requested I/O will finish without further waiting."
+            },
+            {
+              "type": "paragraph",
+              "text": "An event loop coordinates many state machines on a small number of threads. Each operation must make bounded progress and yield control rather than performing an unrelated long blocking call in the loop. Otherwise one slow action stalls all the work sharing that loop. Linux epoll, BSD/macOS kqueue, and Windows completion facilities differ in API and semantics. A portable library can select an appropriate backend, but your application still needs correct framing, cancellation, and resource limits."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "Ask which readiness selector the host chooses",
+              "source": "import selectors\nwith selectors.DefaultSelector() as selector:\n    print(type(selector).__name__)",
+              "output": "Typical: KqueueSelector on macOS or EpollSelector on Linux; platform and build may differ."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "An event loop is coordination, not magic parallelism",
+              "alt": "The loop waits for relevant events, runs a bounded callback, updates state, and returns to waiting while other work remains eligible.",
+              "nodes": [
+                {
+                  "label": "Wait for events",
+                  "detail": "Ask the OS about registered handles"
+                },
+                {
+                  "label": "Run a bounded step",
+                  "detail": "Read or write what is available"
+                },
+                {
+                  "label": "Update application state",
+                  "detail": "Advance a parser or complete a request"
+                },
+                {
+                  "label": "Return to the loop",
+                  "detail": "Allow other ready work to progress"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "selectors-doc",
+            "epoll-man"
+          ]
+        },
+        {
+          "heading": "A different resource view is not unlimited isolation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A virtual machine presents virtualized hardware to a guest operating system. A container commonly packages processes using host-kernel isolation mechanisms and resource controls. Linux namespaces can give a process a different view of resources such as process IDs, mounts, or networking. Control groups can account for and limit resource use. Neither mechanism alone establishes every security property. Containers share important host-kernel machinery, and configuration, privileges, mounts, and kernel vulnerabilities affect the actual boundary."
+            },
+            {
+              "type": "paragraph",
+              "text": "Resource limits improve predictability only when aligned with the workload. A memory cap can turn excessive allocation into a process failure rather than a host-wide shortage, but the application must recover or report failure appropriately. CPU quotas can create throttling that looks like unexplained latency. Descriptor limits can stop new connections. Observe the resource that is constrained instead of assuming that a host with idle-looking CPU must give every container unrestricted execution."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Mechanism",
+                "Main teaching purpose",
+                "Does not imply"
+              ],
+              "rows": [
+                [
+                  "Namespace",
+                  "A scoped view of a resource",
+                  "A complete independent kernel"
+                ],
+                [
+                  "Control group",
+                  "Resource accounting and control",
+                  "Correct application authorization"
+                ],
+                [
+                  "Virtual machine",
+                  "A guest OS on virtualized hardware",
+                  "Immunity to every shared-host risk"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "For this guide, inspect concepts and use safe local processes; do not change system-wide limits or kernel settings to follow a chapter. Advanced container labs should state the runtime, privileges, host OS, and cleanup steps. On macOS, a Linux container runtime commonly involves a Linux virtual machine, so a Linux-specific observation inside a container is not evidence that the macOS kernel implements the same interface directly."
+            }
+          ],
+          "referenceIds": [
+            "namespace-man",
+            "cgroup-doc",
+            "kernel-mm"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "io-1",
+          "prompt": "An event loop receives a socket-readiness notification. Can it assume one complete JSON message is ready?",
+          "hint": "Readiness concerns I/O progress, while JSON boundaries are application framing.",
+          "solution": "No. Some bytes may be available, EOF may be observable, or the subsequent operation may need careful nonblocking error handling. The parser must accumulate and frame the message according to the protocol and enforce bounds. Readiness does not supply an application-level message contract."
+        },
+        {
+          "id": "io-2",
+          "prompt": "A container shows low CPU usage but high response latency. Why is \"the host has spare cores\" insufficient as a diagnosis?",
+          "hint": "The workload may be throttled, blocked, or limited elsewhere.",
+          "solution": "A quota can throttle execution, the process may wait on storage or a lock, or a dependency may be slow. Inspect the container’s limits, throttling metrics, blocked states, and stage timings. Available host capacity does not prove that this workload has permission or ability to use it."
+        }
+      ],
+      "recap": [
+        "Choose I/O semantics deliberately and keep event-loop steps bounded.",
+        "A resource view, a resource limit, and a security boundary are different claims."
+      ]
+    },
+    {
+      "id": "os-capstone",
+      "title": "Capstone: a bounded file-analysis worker",
+      "summary": "Combine ownership, concurrency, cleanup, measurement, and a precise result contract.",
+      "objectives": [
+        "Build a reproducible local worker with bounded inputs",
+        "Explain failure handling and distinguish measurements from guarantees"
+      ],
+      "sections": [
+        {
+          "heading": "Define useful work and its limits",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Build a local tool that counts words in a small, explicit set of UTF-8 text files. The input is a list of paths chosen by the learner, not a recursive scan of the whole computer. Limit the example to a small number of files and a maximum size per file. Each result contains either a count or a clear failure category. A missing file, invalid UTF-8, and a worker exception are not silently converted into a count of zero, because zero is a valid observation for an empty file."
+            },
+            {
+              "type": "paragraph",
+              "text": "Begin with a pure function that counts words in a supplied string, then add file access with context-managed lifetime. Only after those pieces work should you introduce a bounded worker pool. Keep the concurrency level small and measure before increasing it. File I/O can overlap, but the storage device, page cache, Python runtime, and workload size determine whether concurrency helps. A cached second run should not be compared with an uncached first run as if worker count were the only difference."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": "A small explicit worker pool with safe temporary inputs",
+              "source": "from concurrent.futures import ThreadPoolExecutor\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\ndef count_file(path):\n    if path.stat().st_size > 4096:\n        raise ValueError(\"teaching input exceeds size limit\")\n    with path.open(encoding=\"utf-8\") as stream:\n        return len(stream.read(4097).split())\n\nwith TemporaryDirectory() as directory:\n    paths = [Path(directory) / name for name in (\"a.txt\", \"b.txt\")]\n    paths[0].write_text(\"learn operating systems\", encoding=\"utf-8\")\n    paths[1].write_text(\"read and practise\", encoding=\"utf-8\")\n    with ThreadPoolExecutor(max_workers=2) as pool:\n        results = list(pool.map(count_file, paths))\n    print(results)",
+              "output": "[3, 3]"
+            },
+            {
+              "type": "paragraph",
+              "text": "The size check is appropriate only for these controlled temporary files. For files that other processes can change concurrently, a stat-before-read check has a race: the file can grow after the check. A robust implementation reads a bounded byte sequence, detects overflow, and decodes according to the contract, or uses another explicit snapshot mechanism. That limitation is useful to discover rather than hide. File names and earlier metadata observations do not freeze a file’s future contents."
+            }
+          ],
+          "referenceIds": [
+            "futures-doc",
+            "python-tempfile",
+            "python-os"
+          ]
+        },
+        {
+          "heading": "Turn the demonstration into an experiment",
+          "blocks": [
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A bounded work pipeline",
+              "alt": "An explicit input set enters a small worker pool. Each worker owns its file handle, reports a count or failure, and the caller collects results before cleanup.",
+              "nodes": [
+                {
+                  "label": "Input contract",
+                  "detail": "Explicit files, format, size, and count bounds"
+                },
+                {
+                  "label": "Bounded workers",
+                  "detail": "A small known concurrency level"
+                },
+                {
+                  "label": "Per-task ownership",
+                  "detail": "Open, read, validate, and close one file"
+                },
+                {
+                  "label": "Collect and clean up",
+                  "detail": "Report results and wait for workers before removing temporary data"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Add tests for an empty file, one word, multiple whitespace characters, non-ASCII text, a missing path, invalid encoding, and a too-large input. Make the failure cases observable in returned results or structured exceptions. Verify that the executor is shut down and temporary files can be removed after both success and failure. Do not use an infinite task source with an API that eagerly collects all inputs. The queue or submission strategy must bound pending work as well as the number of running workers."
+            },
+            {
+              "type": "paragraph",
+              "text": "Measure wall-clock duration using a monotonic performance counter and record file sizes, worker count, runtime, operating system, and whether repeated reads benefit from cache. If two workers are slower for tiny files, explain startup and coordination costs before declaring the operating system broken. The report should include an ownership diagram, acceptance tests, a failure table, and a paragraph stating what remains outside scope: hostile path races, durable database transactions, full sandboxing, and production-grade cancellation."
+            },
+            {
+              "type": "analogy",
+              "title": "A small workshop with a fixed order tray",
+              "text": "The explicit file list is an order tray, workers are a small team, and each worker returns its tools before taking another job. The tray’s size and the team size are both capacity decisions.",
+              "limit": "A bounded worker count alone does not bound every memory allocation, input list, output buffer, or blocked dependency. List each resource separately when making a bound claim."
+            }
+          ],
+          "referenceIds": [
+            "futures-doc",
+            "python-time",
+            "queue-doc"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "capstone-1",
+          "prompt": "Replace the controlled-file size check with a bounded-read contract suitable for a file that might grow. What should happen after the bound is exceeded?",
+          "hint": "Read at most limit plus one byte before decoding or counting.",
+          "solution": "Open the file in binary mode, read at most limit+1 bytes, reject if more than limit were obtained, and only then decode according to the declared encoding. This bounds this read’s memory use and avoids trusting earlier size metadata. It does not make the path immune to all races or provide a consistent snapshot of arbitrary concurrent edits; document that remaining limitation."
+        },
+        {
+          "id": "capstone-2",
+          "prompt": "Why can two workers fail to improve the running time of this capstone?",
+          "hint": "Parallel execution is only one part of elapsed time.",
+          "solution": "The inputs may be too small, worker setup and coordination may dominate, storage may serialize access, the runtime may limit CPU parallelism, or the second experiment may see different cache state. Measure controlled runs and distinguish CPU time from wall time. The purpose is a correct bounded workflow first, with an evidence-based performance explanation second."
+        }
+      ],
+      "recap": [
+        "Bound running work, pending work, input size, and output size separately.",
+        "A reproducible experiment states both its guarantees and its limitations."
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "id": "os-boundary-check",
+      "question": "Which statement about a library call is accurate?",
+      "options": [
+        "It always corresponds to exactly one device operation",
+        "It may run in user space or invoke one or more system calls",
+        "It always enters the kernel",
+        "It bypasses all permissions"
+      ],
+      "answerIndex": 1,
+      "explanation": "A library can compute locally, buffer work, or call several kernel services. Source calls are not a one-to-one device trace.",
+      "chapterId": "os-mental-model"
+    },
+    {
+      "id": "exec-check",
+      "question": "On success, what does exec-family program replacement do?",
+      "options": [
+        "Always creates a second child",
+        "Returns to the next old-program statement",
+        "Replaces the calling process’s program image",
+        "Removes every process on the machine"
+      ],
+      "answerIndex": 2,
+      "explanation": "The calling process runs the replacement program. Returning to the old image is the failure path, not the normal success path.",
+      "chapterId": "process-lifecycle"
+    },
+    {
+      "id": "thread-sharing-check",
+      "question": "Threads in one process commonly share what?",
+      "options": [
+        "One identical stack for all threads",
+        "Every register value at every instant",
+        "No resources at all",
+        "An address space and many process resources"
+      ],
+      "answerIndex": 3,
+      "explanation": "Threads have distinct execution contexts and stacks but commonly share memory and many process resources, making synchronization necessary.",
+      "chapterId": "threads-and-context"
+    },
+    {
+      "id": "turnaround-check",
+      "question": "Two tasks arrive at zero: A needs 5 CPU units, B needs 1. Running B then A gives which mean turnaround?",
+      "options": [
+        "3.5 units",
+        "6 units",
+        "1 unit",
+        "5.5 units"
+      ],
+      "answerIndex": 0,
+      "explanation": "B finishes at 1 and A at 6, so mean turnaround is (1+6)/2 = 3.5 under the stated no-I/O, no-switch-cost model.",
+      "chapterId": "scheduling"
+    },
+    {
+      "id": "virtual-check",
+      "question": "Two processes use numeric virtual address 0x1000. What follows?",
+      "options": [
+        "They must share one physical byte",
+        "The mappings can point to different physical memory",
+        "One must be invalid",
+        "Virtual memory is disabled"
+      ],
+      "answerIndex": 1,
+      "explanation": "Translation is interpreted within the address-space context. Numeric equality does not establish physical sharing.",
+      "chapterId": "address-spaces"
+    },
+    {
+      "id": "tlb-check",
+      "question": "A TLB miss necessarily means what?",
+      "options": [
+        "A disk read must occur",
+        "The program must terminate",
+        "The cached translation was not found",
+        "The file was deleted"
+      ],
+      "answerIndex": 2,
+      "explanation": "A page-table lookup may find a valid resident mapping without storage I/O. TLB misses and page faults are distinct.",
+      "chapterId": "paging-and-tlb"
+    },
+    {
+      "id": "lru-check",
+      "question": "With two LRU frames, accesses A, B, A, C produce how many misses?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "3"
+      ],
+      "answerIndex": 3,
+      "explanation": "A and B miss, A hits and becomes recent, then C misses and evicts B. The result depends on this exact trace and capacity.",
+      "chapterId": "locality-and-replacement"
+    },
+    {
+      "id": "invariant-check",
+      "question": "What should determine the scope of a critical section?",
+      "options": [
+        "The shared-state invariant and the operations needed to preserve it",
+        "A random fixed number of lines",
+        "Only where printing occurs",
+        "The fastest worker’s timing"
+      ],
+      "answerIndex": 0,
+      "explanation": "The protected transition must preserve the invariant for all participants. Locking one convenient assignment may be insufficient.",
+      "chapterId": "races-and-locks"
+    },
+    {
+      "id": "condition-check",
+      "question": "Why recheck a predicate after condition-variable wakeup?",
+      "options": [
+        "Wakeups reserve all resources forever",
+        "The desired state may no longer hold",
+        "Locks become unnecessary",
+        "The thread must always exit"
+      ],
+      "answerIndex": 1,
+      "explanation": "Another worker can consume the resource, and APIs can permit spurious wakeups. Waking means recheck while holding the appropriate lock.",
+      "chapterId": "waiting-and-queues"
+    },
+    {
+      "id": "deadlock-check",
+      "question": "A holds X and waits for Y; B holds Y and waits for X. What is the key issue?",
+      "options": [
+        "A cache hit",
+        "A fast context switch",
+        "A circular wait",
+        "A valid shutdown signal"
+      ],
+      "answerIndex": 2,
+      "explanation": "Each participant waits for a resource held by the other. Consistent acquisition order can prevent this modeled cycle when universally followed.",
+      "chapterId": "deadlock-and-ordering"
+    },
+    {
+      "id": "descriptor-check",
+      "question": "After a descriptor is closed, its number may be reused for what?",
+      "options": [
+        "Only the same filename",
+        "Only the parent process",
+        "Nothing until reboot",
+        "A different open resource"
+      ],
+      "answerIndex": 3,
+      "explanation": "Descriptor integers are process-local reusable handles. Ownership and lifetime must be tracked rather than inferred from the number.",
+      "chapterId": "files-and-descriptors"
+    },
+    {
+      "id": "flush-check",
+      "question": "Which statement about stream.flush() is accurate?",
+      "options": [
+        "It alone does not guarantee power-loss durability",
+        "It always synchronizes the containing directory",
+        "It bypasses every buffer",
+        "It replaces a database transaction"
+      ],
+      "answerIndex": 0,
+      "explanation": "Flushing a language buffer is weaker than the full documented storage synchronization and crash-recovery protocol.",
+      "chapterId": "persistence-and-crashes"
+    },
+    {
+      "id": "container-check",
+      "question": "What do Linux namespaces primarily supply in this guide’s model?",
+      "options": [
+        "Unlimited CPU",
+        "Scoped views of selected resources",
+        "A complete independent guest kernel in every case",
+        "Automatic application authorization"
+      ],
+      "answerIndex": 1,
+      "explanation": "Namespaces change resource views. Resource limits and application permissions are separate responsibilities.",
+      "chapterId": "io-and-isolation"
+    },
+    {
+      "id": "capstone-bound-check",
+      "question": "Why is a stat-before-read size check insufficient for a concurrently changing file?",
+      "options": [
+        "File contents can never change",
+        "Every filesystem ignores stat",
+        "The file can grow between the check and the read",
+        "Python cannot read files"
+      ],
+      "answerIndex": 2,
+      "explanation": "The observation can become stale before use. A bounded read with overflow detection enforces a clearer memory bound, while other race and snapshot concerns still need explicit treatment.",
+      "chapterId": "os-capstone"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Kernel",
+      "definition": "The privileged core managing protected operations and shared machine resources.",
+      "chapterId": "os-mental-model"
+    },
+    {
+      "term": "System call",
+      "definition": "A controlled interface through which a program requests kernel work.",
+      "chapterId": "os-mental-model"
+    },
+    {
+      "term": "User space",
+      "definition": "The less-privileged execution environment for ordinary applications and libraries.",
+      "chapterId": "os-mental-model"
+    },
+    {
+      "term": "Program",
+      "definition": "Stored instructions and data that can be loaded for execution.",
+      "chapterId": "process-lifecycle"
+    },
+    {
+      "term": "Process",
+      "definition": "A running instance with an address space, execution state, and resources.",
+      "chapterId": "process-lifecycle"
+    },
+    {
+      "term": "PID",
+      "definition": "A process identifier meaningful within an operating-system or namespace context.",
+      "chapterId": "process-lifecycle"
+    },
+    {
+      "term": "fork",
+      "definition": "A Unix-like process-creation operation duplicating a caller’s process context under defined rules.",
+      "chapterId": "process-lifecycle"
+    },
+    {
+      "term": "exec",
+      "definition": "A family of operations replacing the calling process’s program image.",
+      "chapterId": "process-lifecycle"
+    },
+    {
+      "term": "Zombie",
+      "definition": "A terminated Unix child whose termination record has not yet been collected.",
+      "chapterId": "process-lifecycle"
+    },
+    {
+      "term": "Thread",
+      "definition": "An execution context within a process, commonly sharing its address space.",
+      "chapterId": "threads-and-context"
+    },
+    {
+      "term": "Concurrency",
+      "definition": "Overlapping progress of multiple activities across time.",
+      "chapterId": "threads-and-context"
+    },
+    {
+      "term": "Parallelism",
+      "definition": "Simultaneous execution on multiple execution resources.",
+      "chapterId": "threads-and-context"
+    },
+    {
+      "term": "Context switch",
+      "definition": "Saving and restoring execution state to change the running activity.",
+      "chapterId": "threads-and-context"
+    },
+    {
+      "term": "Blocked state",
+      "definition": "A state waiting for an event rather than currently eligible CPU execution.",
+      "chapterId": "threads-and-context"
+    },
+    {
+      "term": "Turnaround time",
+      "definition": "Completion time minus arrival time for a task.",
+      "chapterId": "scheduling"
+    },
+    {
+      "term": "Response time",
+      "definition": "Delay from arrival until a task first receives service in the stated model.",
+      "chapterId": "scheduling"
+    },
+    {
+      "term": "Quantum",
+      "definition": "A scheduling time slice in a policy such as round-robin.",
+      "chapterId": "scheduling"
+    },
+    {
+      "term": "Virtual address",
+      "definition": "An address interpreted through a process’s mappings and protection context.",
+      "chapterId": "address-spaces"
+    },
+    {
+      "term": "Resident memory",
+      "definition": "Memory currently present in physical RAM under the platform’s accounting rules.",
+      "chapterId": "address-spaces"
+    },
+    {
+      "term": "Page",
+      "definition": "A fixed-size unit of a virtual-memory mapping.",
+      "chapterId": "paging-and-tlb"
+    },
+    {
+      "term": "Page frame",
+      "definition": "A physical-memory slot that can back a virtual page.",
+      "chapterId": "paging-and-tlb"
+    },
+    {
+      "term": "Page table",
+      "definition": "Translation and protection information mapping virtual pages.",
+      "chapterId": "paging-and-tlb"
+    },
+    {
+      "term": "TLB",
+      "definition": "A cache of address-translation information.",
+      "chapterId": "paging-and-tlb"
+    },
+    {
+      "term": "Page fault",
+      "definition": "An exceptional memory-access condition requiring system handling.",
+      "chapterId": "paging-and-tlb"
+    },
+    {
+      "term": "Locality",
+      "definition": "A tendency to reuse recent or nearby data, useful to caching.",
+      "chapterId": "locality-and-replacement"
+    },
+    {
+      "term": "Working set",
+      "definition": "The actively needed data over a chosen interval.",
+      "chapterId": "locality-and-replacement"
+    },
+    {
+      "term": "LRU",
+      "definition": "Least-recently-used replacement, evicting the item unused for the longest recent interval in the model.",
+      "chapterId": "locality-and-replacement"
+    },
+    {
+      "term": "Race condition",
+      "definition": "An incorrect dependence of an outcome on timing or ordering.",
+      "chapterId": "races-and-locks"
+    },
+    {
+      "term": "Invariant",
+      "definition": "A condition that must remain true at the boundaries visible to other participants.",
+      "chapterId": "races-and-locks"
+    },
+    {
+      "term": "Critical section",
+      "definition": "A protected state transition whose coordination preserves an invariant.",
+      "chapterId": "races-and-locks"
+    },
+    {
+      "term": "Condition variable",
+      "definition": "A waiting mechanism coordinated with a lock and shared-state predicate.",
+      "chapterId": "waiting-and-queues"
+    },
+    {
+      "term": "Backpressure",
+      "definition": "Slowing or blocking producers when downstream capacity is exhausted.",
+      "chapterId": "waiting-and-queues"
+    },
+    {
+      "term": "Deadlock",
+      "definition": "A dependency state preventing required progress among waiting activities.",
+      "chapterId": "deadlock-and-ordering"
+    },
+    {
+      "term": "Starvation",
+      "definition": "Continued denial of useful progress to one task while others may advance.",
+      "chapterId": "deadlock-and-ordering"
+    },
+    {
+      "term": "Livelock",
+      "definition": "Ongoing activity that fails to produce useful progress because of repeated reactions.",
+      "chapterId": "deadlock-and-ordering"
+    },
+    {
+      "term": "File descriptor",
+      "definition": "A process-local integer handle referring to an open resource.",
+      "chapterId": "files-and-descriptors"
+    },
+    {
+      "term": "Durability",
+      "definition": "The promised survival of acknowledged state across specified failures.",
+      "chapterId": "persistence-and-crashes"
+    },
+    {
+      "term": "Readiness",
+      "definition": "An indication that an I/O operation may currently make progress under its API rules.",
+      "chapterId": "io-and-isolation"
+    },
+    {
+      "term": "Namespace",
+      "definition": "A scoped view of selected operating-system resources.",
+      "chapterId": "io-and-isolation"
+    },
+    {
+      "term": "Control group",
+      "definition": "A Linux mechanism for hierarchical resource accounting and control.",
+      "chapterId": "io-and-isolation"
+    }
+  ],
+  "references": [
+    {
+      "id": "ostep",
+      "title": "Operating Systems: Three Easy Pieces, version 1.10",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "provider": "Remzi and Andrea Arpaci-Dusseau, University of Wisconsin–Madison",
+      "kind": "book",
+      "why": "Author-hosted chapter reading on virtualization, concurrency, persistence, and security. Link to the authorized chapters; do not mirror their text or figures."
+    },
+    {
+      "id": "xv6",
+      "title": "MIT xv6 RISC-V teaching operating system, 2024 course page",
+      "url": "https://pdos.csail.mit.edu/6.1810/2024/xv6.html",
+      "provider": "MIT PDOS",
+      "kind": "book",
+      "why": "Readable teaching kernel and author-hosted book; not a description of every production kernel."
+    },
+    {
+      "id": "mit-os",
+      "title": "MIT 6.S081 Operating System Engineering, Fall 2020 video schedule",
+      "url": "https://pdos.csail.mit.edu/6.S081/2020/schedule.html",
+      "provider": "MIT PDOS",
+      "kind": "video-course",
+      "why": "Official lecture schedule with actual video links for processes, page tables, locking, scheduling, and filesystems. The archived course has its own edition."
+    },
+    {
+      "id": "fork-man",
+      "title": "Linux fork manual",
+      "url": "https://man7.org/linux/man-pages/man2/fork.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Process creation and inherited-state details for Linux; portability boundaries are documented."
+    },
+    {
+      "id": "exec-man",
+      "title": "Linux execve manual",
+      "url": "https://man7.org/linux/man-pages/man2/execve.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Program-image replacement and error behavior."
+    },
+    {
+      "id": "wait-man",
+      "title": "Linux wait manual",
+      "url": "https://man7.org/linux/man-pages/man2/wait.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Collecting child state and understanding zombie records."
+    },
+    {
+      "id": "sched-man",
+      "title": "Linux scheduling overview",
+      "url": "https://man7.org/linux/man-pages/man7/sched.7.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Scheduling interfaces and policy classes. Implementation descriptions can lag changes; check kernel-specific documentation."
+    },
+    {
+      "id": "kernel-scheduler",
+      "title": "Linux scheduler documentation",
+      "url": "https://www.kernel.org/doc/html/latest/scheduler/index.html",
+      "provider": "Linux kernel project",
+      "kind": "docs",
+      "why": "Implementation-specific scheduling material; consult the version matching the kernel under study."
+    },
+    {
+      "id": "kernel-mm",
+      "title": "Linux virtual-memory concepts",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/mm/concepts.html",
+      "provider": "Linux kernel project",
+      "kind": "docs",
+      "why": "Virtual memory, pages, TLBs, reclaim, and page-cache concepts for MMU-equipped systems."
+    },
+    {
+      "id": "mmap-man",
+      "title": "Linux mmap manual",
+      "url": "https://man7.org/linux/man-pages/man2/mmap.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Mapped memory, sharing modes, and access permissions."
+    },
+    {
+      "id": "open-man",
+      "title": "Linux open manual",
+      "url": "https://man7.org/linux/man-pages/man2/open.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Descriptors, open-file descriptions, modes, and error handling."
+    },
+    {
+      "id": "dup-man",
+      "title": "Linux dup manual",
+      "url": "https://man7.org/linux/man-pages/man2/dup.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Duplicated descriptors and shared offset state."
+    },
+    {
+      "id": "path-resolution",
+      "title": "Linux pathname resolution",
+      "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Directory traversal, search permissions, and path interpretation."
+    },
+    {
+      "id": "fsync-man",
+      "title": "Linux fsync manual",
+      "url": "https://man7.org/linux/man-pages/man2/fsync.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Synchronization semantics and the separate directory-entry durability issue."
+    },
+    {
+      "id": "rename-man",
+      "title": "Linux rename manual",
+      "url": "https://man7.org/linux/man-pages/man2/rename.2.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Atomic namespace replacement conditions and limitations."
+    },
+    {
+      "id": "epoll-man",
+      "title": "Linux epoll manual",
+      "url": "https://man7.org/linux/man-pages/man7/epoll.7.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Readiness notification and edge/level behavior; Linux-specific."
+    },
+    {
+      "id": "namespace-man",
+      "title": "Linux namespaces overview",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+      "provider": "Linux man-pages project",
+      "kind": "docs",
+      "why": "Resource-view isolation mechanisms used in container designs."
+    },
+    {
+      "id": "cgroup-doc",
+      "title": "Linux cgroup v2 documentation",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
+      "provider": "Linux kernel project",
+      "kind": "docs",
+      "why": "Resource accounting, hierarchy, and controller semantics."
+    },
+    {
+      "id": "python-os",
+      "title": "Python 3.11 operating-system interfaces",
+      "url": "https://docs.python.org/3.11/library/os.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Portable wrappers and explicitly platform-dependent operations."
+    },
+    {
+      "id": "python-subprocess",
+      "title": "Python 3.11 subprocess reference",
+      "url": "https://docs.python.org/3.11/library/subprocess.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Child creation, argument handling, timeouts, output collection, and return codes."
+    },
+    {
+      "id": "threading-doc",
+      "title": "Python 3.11 threading reference",
+      "url": "https://docs.python.org/3.11/library/threading.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Threads, locks, condition variables, joining, and CPython 3.11 runtime qualifications."
+    },
+    {
+      "id": "queue-doc",
+      "title": "Python 3.11 queue reference",
+      "url": "https://docs.python.org/3.11/library/queue.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Bounded queues, synchronization, and unfinished-task bookkeeping."
+    },
+    {
+      "id": "futures-doc",
+      "title": "Python 3.11 concurrent.futures reference",
+      "url": "https://docs.python.org/3.11/library/concurrent.futures.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Executor lifetime, task results, and deadlock cautions."
+    },
+    {
+      "id": "selectors-doc",
+      "title": "Python 3.11 selectors reference",
+      "url": "https://docs.python.org/3.11/library/selectors.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Portable readiness selection over host-specific backends."
+    },
+    {
+      "id": "python-tempfile",
+      "title": "Python 3.11 tempfile reference",
+      "url": "https://docs.python.org/3.11/library/tempfile.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Managed temporary file and directory lifetimes."
+    },
+    {
+      "id": "python-memory",
+      "title": "Python 3.11 memoryview documentation",
+      "url": "https://docs.python.org/3.11/library/stdtypes.html#memory-views",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Buffer views and Python-level shared buffer behavior."
+    },
+    {
+      "id": "collections-doc",
+      "title": "Python 3.11 collections reference",
+      "url": "https://docs.python.org/3.11/library/collections.html#collections.OrderedDict",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Ordered dictionaries used in the explicit LRU teaching model."
+    },
+    {
+      "id": "python-time",
+      "title": "Python 3.11 time reference",
+      "url": "https://docs.python.org/3.11/library/time.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Monotonic and performance-counter clocks for measurements."
+    }
+  ]
+}

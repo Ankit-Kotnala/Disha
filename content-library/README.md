@@ -24,6 +24,8 @@ Keep canonical edits in these source files, then import again. PDFs are stored u
 
 The reading desk supports chapter/section navigation, text size, focus mode, and explicit chapter completion. Practice is one question at a time, with subject/difficulty filters, feedback after checking, retries, and a missed-question view. Attempts stay in account-isolated browser storage; successful questions and chapter completion use the existing account progress sync. The current attempt itself does not yet sync between devices.
 
+Study books are authored in `study-guides/books/*.json` and rendered into PDF and responsive HTML with `npm run guides:generate`. The catalog records actual content/page metrics and source, render, and PDF hashes. `npm run guides:check` verifies that committed artifacts match their sources. Full structured book records are also imported into `learning_study_books`; the public reading experience remains static.
+
 MongoDB stores each source record in a canonical `content` object, with query fields and provenance alongside it. A re-import replaces that object and reads it back for equality verification; it preserves unrelated document fields and never removes records that disappeared from a source file. Retiring content requires a separate reviewed change.
 
 The import is resumable rather than a transaction across collections. A failed run can leave some collections updated; fix the reported issue and re-run it. The successful receipt is recorded only after all imported content has been read back and verified.

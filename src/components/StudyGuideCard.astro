@@ -1,0 +1,79 @@
+---
+import type { StudyGuide } from '../data/library';
+import { siteUrl } from '../utils/paths';
+import { repositoryUrl, repositoryBranch } from '../data/community';
+
+interface Props {
+  guide: StudyGuide;
+  courseTitle?: string;
+  headingLevel?: 'h2' | 'h3';
+  showCourseLink?: boolean;
+  filterable?: boolean;
+}
+const { guide, courseTitle, headingLevel = 'h3', showCourseLink = false, filterable = false } = Astro.props;
+const Heading = headingLevel;
+const number = new Intl.NumberFormat('en');
+const metrics = [
+  { value: guide.pages, label: 'pages' },
+  { value: guide.chapters, label: 'chapters' },
+  { value: guide.diagrams, label: 'diagrams' },
+  { value: guide.exercises, label: 'exercises with solutions' },
+].filter((metric): metric is { value: number; label: string } => typeof metric.value === 'number');
+const size = guide.bytes ? (guide.bytes >= 1024 * 1024 ? `${(guide.bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.ceil(guide.bytes / 1024)} KB`) : undefined;
+const sourceUrl = guide.sourcePath?.startsWith('study-guides/books/')
+  ? `${repositoryUrl}/edit/${repositoryBranch}/${guide.sourcePath}`
+  : undefined;
+---
+
+<article
+  class="study-guide-card"
+  data-filter-card={filterable ? '' : undefined}
+  data-title={filterable ? `${courseTitle ?? ''} ${guide.title}` : undefined}
+  data-category={filterable ? guide.courseId : undefined}
+  data-search={filterable ? [guide.title, guide.description, courseTitle, guide.courseId].join(' ').toLowerCase() : undefined}
+>
+  <div class="guide-edition"><span>OpenLearning study guide</span>{guide.edition && <span>Edition {guide.edition}</span>}</div>
+  <Heading class="guide-title">{guide.title}</Heading>
+  <p class="guide-description">{guide.description}</p>
+  <dl class="guide-metrics" aria-label="Guide contents">{metrics.map(metric => <div><dt>{metric.label}</dt><dd>{number.format(metric.value)}</dd></div>)}</dl>
+  {(guide.words || guide.workedExamples || guide.assessmentQuestions) && <p class="guide-details">{[
+    guide.words ? `${number.format(guide.words)} words of explanations and practice` : undefined,
+    guide.workedExamples ? `${guide.workedExamples} worked examples` : undefined,
+    guide.assessmentQuestions ? `${guide.assessmentQuestions} review questions` : undefined,
+  ].filter(Boolean).join(' · ')}</p>}
+  <div class="guide-actions">
+    <a class="guide-action guide-action-primary" href={siteUrl(guide.href)} download data-astro-reload>Download PDF{size && <span class="guide-file-size">{size}</span>}</a>
+    {guide.htmlHref && <a class="guide-action guide-action-secondary" href={siteUrl(guide.htmlHref)} data-astro-reload>Read online</a>}
+    {showCourseLink && <a class="guide-course-link" href={siteUrl(`/courses/${guide.courseId}/`)}>Open subject library</a>}
+  </div>
+  {sourceUrl && <p class="guide-contribution"><a href={sourceUrl} target="_blank" rel="noreferrer">Improve this guide on GitHub</a><span>Original text · {guide.license === 'CC-BY-SA-4.0' ? 'CC BY-SA 4.0' : guide.license}</span></p>}
+</article>
+
+<style>
+  .study-guide-card { min-width: 0; padding: clamp(20px, 3vw, 30px); color: #2d493d; background: #f5f8f1; border: 1px solid #cfddc9; border-radius: 10px; }
+  .guide-edition { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; margin-bottom: 16px; color: #5a7363; font-size: .8125rem; line-height: 1.5; }
+  .guide-title { max-width: 38ch; margin: 0; color: #294b3c; font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 650; letter-spacing: -.025em; line-height: 1.4; text-wrap: balance; }
+  .guide-description { max-width: 72ch; margin: 13px 0 0; color: #4c6556; font-size: 1rem; line-height: 1.75; }
+  .guide-metrics { display: flex; flex-wrap: wrap; gap: 18px 32px; margin: 24px 0 0; padding-top: 21px; border-top: 1px solid #d7e2d1; }
+  .guide-metrics > div { display: flex; flex-direction: column-reverse; gap: 5px; }
+  .guide-metrics dt { color: #5b7161; font-size: .8125rem; line-height: 1.5; }
+  .guide-metrics dd { margin: 0; color: #2b4e3c; font-size: 1.4rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .guide-details { margin: 17px 0 0; color: #5c7262; font-size: .8125rem; line-height: 1.7; }
+  .guide-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 23px; }
+  .guide-actions .guide-action { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px; min-height: 44px; padding: 10px 16px; border: 1px solid #9cb49f; border-radius: 6px; font-size: .875rem; font-weight: 650; line-height: 1.5; text-align: center; }
+  .guide-actions .guide-action-primary { color: #fff; background: #315e52; border-color: #315e52; }
+  .guide-actions .guide-action-primary:hover { background: #244c40; }
+  .guide-actions .guide-action-secondary { color: #315c46; background: transparent; }
+  .guide-actions .guide-action-secondary:hover { background: #e7f0e1; }
+  .guide-file-size { font-size: .75rem; font-weight: 400; opacity: .86; }
+  .guide-course-link { padding: 10px 4px; color: #315c46; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
+  .guide-contribution { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin: 21px 0 0; color: #687b6a; font-size: .8125rem; line-height: 1.65; }
+  .guide-contribution a { color: #496b52; text-decoration: underline; text-underline-offset: 3px; }
+  .study-guide-card a:focus-visible { outline: 2px solid #346b60; outline-offset: 4px; }
+  @media (max-width: 480px) {
+    .guide-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .guide-actions { align-items: stretch; }
+    .guide-actions .guide-action { flex: 1 1 auto; }
+    .guide-course-link { width: 100%; }
+  }
+</style>
