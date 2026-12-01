@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "reviewedAt": "2026-12-01",
+  "books": [
+    { "courseId": "python", "source": "books/python.json" },
+    { "courseId": "java", "source": "books/java.json" },
+    { "courseId": "cpp", "source": "books/cpp.json" },
+    { "courseId": "aws", "source": "books/aws.json" },
+    { "courseId": "system-design", "source": "books/system-design.json" },
+    { "courseId": "oop", "source": "books/oop.json" },
+    { "courseId": "computer-networks", "source": "books/computer-networks.json" },
+    { "courseId": "operating-systems", "source": "books/operating-systems.json" }
+  ]
+}

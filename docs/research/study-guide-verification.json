@@ -1,0 +1,275 @@
+{
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "artifactChecks": {
+    "status": "verified",
+    "guides": [
+      {
+        "courseId": "python",
+        "pages": 88,
+        "chapters": 16,
+        "words": 9199,
+        "diagrams": 11,
+        "workedExamples": 18,
+        "exercises": 32,
+        "assessmentQuestions": 16,
+        "glossaryTerms": 32,
+        "references": 24,
+        "bytes": 1385553,
+        "documentOutline": true,
+        "taggedStructure": true
+      },
+      {
+        "courseId": "java",
+        "pages": 94,
+        "chapters": 16,
+        "words": 8648,
+        "diagrams": 12,
+        "workedExamples": 18,
+        "exercises": 32,
+        "assessmentQuestions": 16,
+        "glossaryTerms": 36,
+        "references": 34,
+        "bytes": 1447098,
+        "documentOutline": true,
+        "taggedStructure": true
+      },
+      {
+        "courseId": "cpp",
+        "pages": 72,
+        "chapters": 14,
+        "words": 6826,
+        "diagrams": 9,
+        "workedExamples": 15,
+        "exercises": 28,
+        "assessmentQuestions": 14,
+        "glossaryTerms": 30,
+        "references": 20,
+        "bytes": 1264279,
+        "documentOutline": true,
+        "taggedStructure": true
+      },
+      {
+        "courseId": "aws",
+        "pages": 80,
+        "chapters": 14,
+        "words": 7332,
+        "diagrams": 10,
+        "workedExamples": 26,
+        "exercises": 28,
+        "assessmentQuestions": 14,
+        "glossaryTerms": 45,
+        "references": 29,
+        "bytes": 1333746,
+        "documentOutline": true,
+        "taggedStructure": true
+      },
+      {
+        "courseId": "system-design",
+        "pages": 79,
+        "chapters": 14,
+        "words": 7091,
+        "diagrams": 9,
+        "workedExamples": 24,
+        "exercises": 28,
+        "assessmentQuestions": 14,
+        "glossaryTerms": 42,
+        "references": 26,
+        "bytes": 1313644,
+        "documentOutline": true,
+        "taggedStructure": true
+      },
+      {
+        "courseId": "oop",
+        "pages": 76,
+        "chapters": 15,
+        "words": 6982,
+        "diagrams": 7,
+        "workedExamples": 15,
+        "exercises": 30,
+        "assessmentQuestions": 15,
+        "glossaryTerms": 32,
+        "references": 16,
+        "bytes": 1277264,
+        "documentOutline": true,
+        "taggedStructure": true
+      },
+      {
+        "courseId": "computer-networks",
+        "pages": 80,
+        "chapters": 14,
+        "words": 7029,
+        "diagrams": 11,
+        "workedExamples": 20,
+        "exercises": 28,
+        "assessmentQuestions": 14,
+        "glossaryTerms": 35,
+        "references": 33,
+        "bytes": 1385216,
+        "documentOutline": true,
+        "taggedStructure": true
+      },
+      {
+        "courseId": "operating-systems",
+        "pages": 80,
+        "chapters": 14,
+        "words": 7024,
+        "diagrams": 14,
+        "workedExamples": 16,
+        "exercises": 28,
+        "assessmentQuestions": 14,
+        "glossaryTerms": 40,
+        "references": 28,
+        "bytes": 1380672,
+        "documentOutline": true,
+        "taggedStructure": true
+      }
+    ],
+    "totals": {
+      "pages": 649,
+      "words": 60131,
+      "chapters": 117,
+      "diagrams": 83,
+      "workedExamples": 152,
+      "exercises": 234,
+      "assessmentQuestions": 117,
+      "glossaryTerms": 292,
+      "references": 210,
+      "bytes": 10787472
+    }
+  },
+  "pdfInspection": [
+    {
+      "file": "public/study-guides/aws-study-guide.pdf",
+      "pages": 80,
+      "extractedCharacters": 100626,
+      "bookmarks": 232,
+      "links": {
+        "external": 64,
+        "internal": 225,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": []
+    },
+    {
+      "file": "public/study-guides/computer-networks-study-guide.pdf",
+      "pages": 80,
+      "extractedCharacters": 96180,
+      "bookmarks": 227,
+      "links": {
+        "external": 72,
+        "internal": 209,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": [
+        {
+          "page": 74,
+          "bodyCharacters": 271
+        }
+      ]
+    },
+    {
+      "file": "public/study-guides/cpp-study-guide.pdf",
+      "pages": 72,
+      "extractedCharacters": 90641,
+      "bookmarks": 204,
+      "links": {
+        "external": 46,
+        "internal": 214,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": []
+    },
+    {
+      "file": "public/study-guides/java-study-guide.pdf",
+      "pages": 94,
+      "extractedCharacters": 118453,
+      "bookmarks": 260,
+      "links": {
+        "external": 74,
+        "internal": 272,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": []
+    },
+    {
+      "file": "public/study-guides/oop-study-guide.pdf",
+      "pages": 76,
+      "extractedCharacters": 97788,
+      "bookmarks": 211,
+      "links": {
+        "external": 38,
+        "internal": 229,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": []
+    },
+    {
+      "file": "public/study-guides/operating-systems-study-guide.pdf",
+      "pages": 80,
+      "extractedCharacters": 98071,
+      "bookmarks": 221,
+      "links": {
+        "external": 62,
+        "internal": 222,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": []
+    },
+    {
+      "file": "public/study-guides/python-study-guide.pdf",
+      "pages": 88,
+      "extractedCharacters": 112492,
+      "bookmarks": 252,
+      "links": {
+        "external": 54,
+        "internal": 252,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": []
+    },
+    {
+      "file": "public/study-guides/system-design-study-guide.pdf",
+      "pages": 79,
+      "extractedCharacters": 101299,
+      "bookmarks": 230,
+      "links": {
+        "external": 58,
+        "internal": 223,
+        "unclassified": 0
+      },
+      "outsidePageCharacters": 0,
+      "lowTextAdvisories": []
+    }
+  ],
+  "visualReview": "Representative covers, contents, prose, code, diagrams and references inspected. The short final networks glossary page contains complete glossary entries. Tagged structure is not a PDF/UA certification.",
+  "browserChecks": [
+    "Eight-guide search and subject filters",
+    "Course guide metrics and PDF/HTML links under /OpenLearning/",
+    "Native navigation to full online books",
+    "Clickable chapter contents and exercise/solution return links",
+    "PDF signature and download response",
+    "320px guide catalog, course cards and horizontally scrollable readable diagrams"
+  ],
+  "applicationChecks": {
+    "frontendTests": 19,
+    "serverTests": 13,
+    "astroDiagnostics": 0,
+    "staticPages": 108
+  },
+  "codeVerification": {
+    "pythonHost": "3.9.6; core examples use a subset compatible with the stated book baseline",
+    "cpp": "C++17 examples compiled and executed with Apple Clang 21",
+    "java": "All 16 Java source files compiled for Java 17 with checksum-verified Eclipse Temurin 17.0.21.1+2; examples, capstone checks and eight CLI failure cases passed. Temporary compiler removed.",
+    "aws": "Local examples only; no cloud resources or external AWS calls"
+  },
+  "databaseImportId": "f96e71f9544fa8f0ac56ac99c215a8e8a58f22a8029ef0d39aa609e92644600c",
+  "publication": "Local artifacts; GitHub Pages publication requires pushing and merging the branch."
+}

@@ -1,0 +1,2024 @@
+{
+  "courseId": "system-design",
+  "subject": "System design",
+  "title": "System design you can reason about",
+  "subtitle": "From a user need to data, scale, failure handling, and a tested design.",
+  "description": "A practical guide to requirements, estimation, APIs, databases, caching, queues, replication, partitioning, security, operations, and a complete local URL-service capstone.",
+  "audience": "For developers who can write a small program and now want to explain how several components work together. No cloud subscription or distributed cluster is required for the core exercises.",
+  "prerequisites": [
+    "Basic programming, HTTP request/response, and relational-table concepts",
+    "Comfort multiplying rates by durations and converting units",
+    "Python 3 and SQLite through its standard library for the optional capstone"
+  ],
+  "outcomes": [
+    "Turn vague product requests into measurable behaviour and named assumptions",
+    "Estimate storage, bandwidth, concurrency, and latency without false precision",
+    "Choose APIs, keys, transactions, caches, queues, and partition boundaries deliberately",
+    "Explain consistency and availability under a specific failure model",
+    "Protect ownership boundaries and diagnose operational failures",
+    "Present a design with testable tradeoffs, a recovery plan, and a small executable model"
+  ],
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "scopeNotes": [
+    "A complete first-pass foundation, not a proof of every distributed algorithm or a recipe for an arbitrary production workload.",
+    "All workload numbers and prices in examples are hypothetical unless explicitly identified otherwise. Benchmark the actual implementation before making capacity promises.",
+    "HTTP references use RFC 9110/9111. Database examples distinguish SQLite teaching code from PostgreSQL documentation and other engine behaviours.",
+    "Core Python examples use a long-established standard-library subset. Read the selected runtime and database transaction rules before adapting them.",
+    "The capstone models a local single-process service boundary. Authentication, network servers, replication, and real multi-node failure behaviour require additional implementation and testing."
+  ],
+  "chapters": [
+    {
+      "id": "requirements",
+      "title": "Start with the operation and its promises",
+      "summary": "Replace a vague architecture request with a small set of behaviours that can be tested.",
+      "objectives": [
+        "Separate functional behaviour from quality goals",
+        "Name assumptions and exclusions",
+        "Write an invariant and a failure story"
+      ],
+      "sections": [
+        {
+          "heading": "A design begins with a user doing something",
+          "referenceIds": [
+            "slo",
+            "http"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "“Design a learning platform” is too broad to evaluate. Choose an operation such as saving a learner’s lesson completion. Describe who may call it, what data it accepts, the durable result, and what a successful response promises. Then describe reading that result. A system can accept a write quickly and still disappoint the learner if the next page immediately forgets it."
+            },
+            {
+              "type": "paragraph",
+              "text": "Functional requirements describe behaviour, while quality goals describe properties such as latency, availability, security, recoverability, and cost under stated conditions. They influence one another. A requirement to preserve an acknowledged answer through a machine loss changes storage and replication decisions. A desire for low latency alone does not explain whether stale progress is acceptable."
+            },
+            {
+              "type": "analogy",
+              "title": "A delivery promise before a vehicle",
+              "text": "Before choosing a bicycle, van, or aircraft, a delivery service needs the destination, package size, deadline, and consequences of loss. The vehicle becomes a justified choice only after the promise is clear.",
+              "limit": "Software requirements also include concurrency, privacy, compatibility, and partial failures. A delivery metaphor is a prompt for questions, not a mathematical performance model."
+            }
+          ]
+        },
+        {
+          "heading": "Write a contract that exposes disagreement",
+          "referenceIds": [
+            "constraints",
+            "integrity"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An invariant is a condition that must remain true, such as “one learner cannot read another learner’s private progress.” It is stronger and more testable than a feature label like “secure accounts.” For every important invariant, identify where it is enforced and what happens when two operations race or a dependency fails."
+            },
+            {
+              "type": "paragraph",
+              "text": "Record assumptions beside the design: expected traffic, data retention, supported clients, team size, and the kinds of failures being considered. Explicitly exclude features that would change the problem, such as worldwide write availability or anonymous public uploads. Exclusions are not excuses; they prevent a reasonable small design from being judged against a different, unstated system."
+            },
+            {
+              "type": "example",
+              "title": "A first progress-save contract",
+              "steps": [
+                "Caller: an authenticated learner. Input: an existing lesson identifier and a completion request.",
+                "Effect: record completion once for that learner and lesson. The response reflects the committed result under the chosen write contract.",
+                "Failures: reject invalid or unauthorized input; after a timeout the caller may not know whether the effect committed, so repeated requests need a defined meaning."
+              ],
+              "result": "You can now evaluate an API, schema, and retry strategy against the same promise."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "invariant",
+          "prompt": "Rewrite “the system should be reliable and secure” as two concrete requirements for progress saving.",
+          "hint": "Name the operation, actor, measurement, and boundary.",
+          "solution": "One possible security requirement is that an authenticated learner may read or change only their own private progress, enforced on every API operation. One reliability requirement is that acknowledged completion survives the named failure model and can be read under a defined consistency contract. Add a measured success/latency target over a stated window rather than leaving “reliable” as a slogan."
+        },
+        {
+          "id": "scope",
+          "prompt": "A reviewer asks for global active-active writes after you propose a single-Region service. What should change in the discussion?",
+          "hint": "Treat it as a changed requirement, not a missing logo.",
+          "solution": "Ask what user need requires writes during a regional partition, what conflicts are acceptable, and what operational cost is available. Revisit data ownership, consistency, routing, recovery, and testing assumptions. The new request may justify a different architecture, but simply adding a second Region to the drawing does not define how conflicting writes are reconciled."
+        }
+      ],
+      "recap": [
+        "Start with an observable operation and its promises.",
+        "State invariants and exclusions before choosing components."
+      ]
+    },
+    {
+      "id": "estimation",
+      "title": "Estimate load storage and latency with units",
+      "summary": "Use rough calculations to find the decision that deserves measurement.",
+      "objectives": [
+        "Convert daily traffic into rates",
+        "Estimate bandwidth and in-flight work",
+        "Distinguish averages from tails and peaks"
+      ],
+      "sections": [
+        {
+          "heading": "Use a worksheet rather than impressive numbers",
+          "referenceIds": [
+            "overload",
+            "slo"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Suppose an imaginary service handles 864,000 reads per day. Dividing by 86,400 seconds gives an average of ten reads per second. A busy hour, retry burst, or popular course launch may be much higher. Record an assumed peak multiplier and then replace it with measured demand when possible. The multiplier is not a law of internet traffic."
+            },
+            {
+              "type": "paragraph",
+              "text": "Storage estimates need a record count, record size, retention policy, and overhead model. A 200-byte logical record does not imply exactly 200 bytes of disk use after indexes, encoding, metadata, replicas, and backups. Keep the raw-data estimate separate from those multipliers. This makes a later correction transparent instead of hiding everything inside one unexplained final number."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A hypothetical workload worksheet",
+              "source": "reads_per_day = 864_000\naverage_rps = reads_per_day / 86_400\nassumed_peak_rps = average_rps * 12\npayload_bytes = 2_000\nprint(average_rps)\nprint(assumed_peak_rps)\nprint(assumed_peak_rps * payload_bytes)",
+              "output": "10.0\n120.0\n240000.0"
+            },
+            {
+              "type": "example",
+              "title": "Interpret the bandwidth estimate",
+              "steps": [
+                "The computed 240,000 bytes per second is payload only under the chosen peak-rate assumption.",
+                "Headers, retransmissions, encryption framing, and request traffic add overhead. A cache can change the origin traffic without changing total user delivery.",
+                "Measure the actual bytes and request distribution before treating the estimate as an infrastructure requirement."
+              ],
+              "result": "The arithmetic identifies assumptions to inspect, not a precise network bill."
+            }
+          ]
+        },
+        {
+          "heading": "Latency is a distribution and a path",
+          "referenceIds": [
+            "monitoring",
+            "overload"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If a request makes three sequential calls, their durations contribute along the critical path. Parallel calls may overlap, but the request can still wait for the slowest required branch. Include connection setup, queue wait, lock wait, and retries where they occur. Measuring only application CPU time leaves much of a real request unexplained."
+            },
+            {
+              "type": "paragraph",
+              "text": "Average concurrency under stable conditions is approximately arrival rate multiplied by average time in the system. If 100 requests per second spend 0.3 seconds on average inside a boundary, about 30 requests are in flight there. This does not bound a burst or predict a percentile. A slow dependency can increase in-flight work until a pool or memory limit is reached. Tail latency and resource pressure should be investigated together."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A latency budget follows the required path",
+              "alt": "A request spends time waiting and executing across several stages. A budget must include every required stage and leave room for variation rather than allocating the entire target to one function.",
+              "nodes": [
+                {
+                  "label": "Entry",
+                  "detail": "Connection handling, admission, authentication, and routing."
+                },
+                {
+                  "label": "Application",
+                  "detail": "Validation and domain work, including internal queue waits."
+                },
+                {
+                  "label": "Data access",
+                  "detail": "Connection acquisition, locks, query execution, and transfer."
+                },
+                {
+                  "label": "Response",
+                  "detail": "Formatting and returning the result to the client."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "rate",
+          "prompt": "An assumed 4,320,000 requests arrive in a day. What is the daily average rate and an assumed 8× peak rate?",
+          "hint": "Use seconds per day and label the peak assumption.",
+          "solution": "The average is 4,320,000 / 86,400 = 50 requests per second. An assumed 8× peak is 400 requests per second. The peak number is a planning scenario, not something derived from the daily total alone. Capture observed time-series demand and include retries and background work before sizing a real service."
+        },
+        {
+          "id": "tail",
+          "prompt": "A dashboard shows mean latency of 100 ms. Does that prove 99% of learners wait less than 200 ms?",
+          "hint": "One average does not specify a distribution.",
+          "solution": "No. Many different distributions have the same mean, including ones with a small but important group waiting much longer. Measure the relevant percentile or fraction of requests within the target, specify the sample and time window, and examine whether a particular endpoint or user path is slow. Avoid averaging percentiles across hosts as though that reconstructed the global distribution."
+        }
+      ],
+      "recap": [
+        "Units and assumptions make estimates reviewable.",
+        "Averages are useful but cannot substitute for a tail-latency or peak-load model."
+      ]
+    },
+    {
+      "id": "api-contracts",
+      "title": "Design an API that can be used safely twice",
+      "summary": "Specify meaning, authorization, errors, and repeated requests before writing handlers.",
+      "objectives": [
+        "Distinguish resource identity from request identity",
+        "Define validation and ownership",
+        "Explain what a timeout does and does not reveal"
+      ],
+      "sections": [
+        {
+          "heading": "The endpoint is a contract with its caller",
+          "referenceIds": [
+            "http",
+            "api-security"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An API contract describes more than a URL and JSON shape. It states how the caller is identified, what fields are accepted, whether missing and null mean different things, what limits apply, which errors are retriable, and what a successful response guarantees. Keep input and output bounded so that an otherwise valid request cannot consume unlimited memory or work."
+            },
+            {
+              "type": "paragraph",
+              "text": "Resource identity identifies a thing, such as a completion record or short link. A request identity can identify one intended operation across retries. Two requests that use the same idempotency key but ask for different effects should not silently become equivalent. Document the scope and lifetime of the key and the response on a conflicting reuse."
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "caption": "Illustrative progress API contract, not an executable HTTP server",
+              "source": "PUT /v1/me/completions/python-loops\nAuthorization: authenticated session\nContent-Type: application/json\n\n{\"completed\": true}\n\nSuccess: committed current completion state\nInvalid lesson: controlled client error\nOther learner identity in body: never trusted as ownership\nRepeated identical intent: same intended completion effect"
+            }
+          ]
+        },
+        {
+          "heading": "Errors communicate what the caller can do next",
+          "referenceIds": [
+            "http",
+            "idempotent"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A timeout says the caller did not receive a result within its waiting deadline. It does not say the server performed no work. A committed response can be lost in transit. Retrying a non-repeat-safe operation without a contract can create duplicate effects, while refusing every retry can leave useful operations permanently uncertain."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use status and error categories consistently, but do not make the client guess important business state from a generic message. Distinguish invalid input, unauthorized access, conflict with current state, temporary overload, and unexpected server failure. Avoid revealing private object existence to a caller who has no right to know it. Observability can retain an approved internal reason without exposing secrets or implementation details in the public response."
+            },
+            {
+              "type": "example",
+              "title": "A lost creation response",
+              "steps": [
+                "A client requests a short link with a stable request ID. The server stores the link and commits.",
+                "The response disappears. The client retries using the same ID and same destination.",
+                "The service recognizes the prior intent and returns the existing link rather than creating a second independent result."
+              ],
+              "result": "The stable intent and its durable result must be coordinated, not merely remembered in a worker’s temporary dictionary."
+            },
+            {
+              "type": "analogy",
+              "title": "A claim ticket",
+              "text": "A customer gives a clerk a claim ticket when returning to ask about the same order. The clerk can find the existing order rather than creating another. A different order written under the same ticket number should be treated as a conflict.",
+              "limit": "A claim ticket analogy omits atomic storage and concurrent requests. Those details determine whether two clerks can both create an order before either sees the other."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ownership",
+          "prompt": "Why should an endpoint prefer a verified account identity over a body field named learner_id?",
+          "hint": "The caller controls request contents.",
+          "solution": "A caller can alter a body field to name another learner. Derive the acting identity from the verified authentication context and separately authorize the operation on the target resource. A trusted administrator workflow may need delegated access, but that is a distinct permission and audit contract. Hiding the field in the UI does not stop a direct API request."
+        },
+        {
+          "id": "intent",
+          "prompt": "A client reuses request ID R with a different destination URL. What should a repeat-safe creation API do?",
+          "hint": "Same key does not necessarily mean same intent.",
+          "solution": "Compare the stored intent with the new request and reject a conflicting reuse according to the documented contract. Returning the old result silently can conceal a client bug, while executing the new request breaks the key’s repeat semantics. Scope keys appropriately, bound retention, and coordinate key storage with the result so a crash cannot leave a misleading completed marker."
+        }
+      ],
+      "recap": [
+        "Specify repeated and conflicting requests as part of the API.",
+        "A timeout creates uncertainty; it does not prove absence of effects."
+      ]
+    },
+    {
+      "id": "data-and-transactions",
+      "title": "Model data and protect the rules in the database",
+      "summary": "Use keys constraints transactions and indexes to make correctness less dependent on perfect timing.",
+      "objectives": [
+        "Choose a useful key and uniqueness rule",
+        "Recognize a read-modify-write race",
+        "Explain what an index changes"
+      ],
+      "sections": [
+        {
+          "heading": "A schema expresses relationships and invariants",
+          "referenceIds": [
+            "constraints",
+            "isolation"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "For a short-link service, separate the public alias from the destination URL, owner, and expiry time. The alias must be unique. A completion table instead has a useful compound key of learner and lesson. These choices express which facts can exist once and which relationships are allowed. State the meaning of a missing or expired record before designing its storage representation."
+            },
+            {
+              "type": "paragraph",
+              "text": "A transaction groups changes under the database’s documented guarantees. It does not magically serialize every part of the application, especially external network calls or code outside the transaction. Read the actual isolation level and retry requirements. A “check that no row exists, then insert” sequence can race unless a database constraint or appropriate concurrency control resolves the conflict."
+            },
+            {
+              "type": "code",
+              "language": "SQL",
+              "caption": "An illustrative short-link table with an explicit key",
+              "source": "CREATE TABLE links (\n    alias TEXT PRIMARY KEY,\n    destination TEXT NOT NULL,\n    owner_id TEXT NOT NULL,\n    expires_at INTEGER NOT NULL\n);"
+            },
+            {
+              "type": "example",
+              "title": "Two requests choose the same alias",
+              "steps": [
+                "Both requests observe that the alias is absent. Their application checks are individually true at that moment.",
+                "Both try to insert. The unique key permits only the state allowed by the schema.",
+                "Handle the conflict by choosing a new alias or returning the documented conflict response, rather than treating it as an impossible server crash."
+              ],
+              "result": "The database resolves the invariant at the point where concurrent effects meet."
+            }
+          ]
+        },
+        {
+          "heading": "Indexes trade work in one place for work in another",
+          "referenceIds": [
+            "indexes",
+            "locking"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An index is an additional access structure that can help the database locate rows for suitable queries. It consumes storage and needs maintenance when indexed data changes. A query about aliases and a query listing one owner’s recently created links may need different access paths. Start with real access patterns and inspect query plans and measured latency instead of indexing every column."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keep hot transactions small and avoid holding locks while waiting on unrelated remote work. If a transaction reads a value, computes a new one, and writes it back, another transaction can interfere under some isolation choices. Prefer an appropriate atomic update, constraint, or locking strategy and test concurrent clients. The exact behaviour depends on the selected engine, schema, and transaction mode."
+            },
+            {
+              "type": "analogy",
+              "title": "A book index",
+              "text": "A subject index can help you find pages without reading the entire book. Preparing and maintaining that index takes work, and an index organized by subject does not directly answer every chronological question.",
+              "limit": "Database indexes have specific data structures, planner decisions, and concurrency costs. A book analogy does not predict whether a particular query uses an index."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "race",
+          "prompt": "Two workers read counter=4, each computes 5, and each writes 5. What happened, and how could the design change?",
+          "hint": "Distinguish two increments from two assignments.",
+          "solution": "One increment was lost because each worker based its assignment on the same old value. An atomic database increment or properly coordinated transaction can express the intended operation. Choose the method according to required invariants and engine semantics, and test concurrent updates. Adding an arbitrary sleep or an application check before writing does not create the missing atomicity."
+        },
+        {
+          "id": "index",
+          "prompt": "An index improves alias lookup but writes become slower. Is that automatically a database defect?",
+          "hint": "An extra access structure must be maintained.",
+          "solution": "No. Maintaining indexes adds write and storage work, which can be a reasonable trade for important reads. Measure the query and write workloads, inspect whether the index is actually used, and consider its key order and selectivity. Remove redundant structures only after understanding other queries and constraints that depend on them."
+        }
+      ],
+      "recap": [
+        "Use constraints where concurrent effects meet.",
+        "Transactions and indexes have documented scope and costs."
+      ]
+    },
+    {
+      "id": "request-path",
+      "title": "Build a request path with bounded concurrency",
+      "summary": "Explain the jobs of routing load balancing workers pools and deadlines.",
+      "objectives": [
+        "Draw the critical path",
+        "Keep queues and pools bounded",
+        "Recognize a slow dependency before scaling the wrong layer"
+      ],
+      "sections": [
+        {
+          "heading": "Every component needs an explicit job",
+          "referenceIds": [
+            "http",
+            "overload"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Begin with one application process and one database. Add a load balancer when you need traffic distribution, health-aware routing, or an operational boundary that justifies it. Add more application instances when they can independently serve requests and their shared dependencies can support the resulting demand. Moving from one instance to ten does not multiply a saturated database’s write capacity by ten."
+            },
+            {
+              "type": "paragraph",
+              "text": "A useful request-path diagram shows where authentication occurs, where state becomes durable, and which response depends on which work. Include hidden queues: connection pools, thread pools, operating-system accept queues, and database lock waits. “The application spent only 5 ms computing” can be true while a learner waits several seconds in a pool."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "The path and the waiting rooms",
+              "alt": "A load-balanced request can wait at admission, in an application pool, and at a database. Bound and measure those waits so a slow dependency does not consume every caller resource.",
+              "nodes": [
+                {
+                  "label": "Admission",
+                  "detail": "Apply request limits and reject work that cannot be served usefully."
+                },
+                {
+                  "label": "Routing",
+                  "detail": "Choose an appropriate healthy target for the request."
+                },
+                {
+                  "label": "Application pool",
+                  "detail": "Run bounded work and acquire downstream capacity deliberately."
+                },
+                {
+                  "label": "Database",
+                  "detail": "Execute the required operation under its concurrency contract."
+                },
+                {
+                  "label": "Response",
+                  "detail": "Return the documented result within the remaining deadline."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "A deadline coordinates the whole operation",
+          "referenceIds": [
+            "retry",
+            "shedding"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A timeout usually bounds a particular wait. A deadline describes when the whole operation stops being useful. If the total budget is one second and the first stage consumes 800 ms, giving the next stage a fresh one-second timeout can exceed the caller’s original need. Propagate remaining time or otherwise coordinate stage budgets."
+            },
+            {
+              "type": "paragraph",
+              "text": "Bounded pools protect a finite resource but create another queueing decision. Too small a pool can underuse capacity; too large a pool can overload the dependency and increase memory pressure. Measure wait time and service time separately. When demand exceeds useful capacity, a controlled rejection with an appropriate retry contract can preserve service better than accepting unlimited work that will miss every deadline."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A teaching admission bound; not a complete server",
+              "source": "capacity = 3\nactive = 2\nincoming = 4\naccepted = min(incoming, max(0, capacity - active))\nrejected = incoming - accepted\nprint(accepted, rejected)",
+              "output": "1 3"
+            },
+            {
+              "type": "example",
+              "title": "The wrong scaling response",
+              "steps": [
+                "Database queries slow down. The application opens more concurrent connections to avoid waiting.",
+                "The database now competes over more work and may become even slower.",
+                "Inspect the query, locks, and downstream capacity. Bound admission and concurrency while testing a targeted repair."
+              ],
+              "result": "Scale the limiting resource or reduce required work; do not simply multiply pressure."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "deadline",
+          "prompt": "A 1,000 ms request budget has 750 ms already consumed. Why is a new 1,000 ms downstream timeout misleading?",
+          "hint": "Compare stage timeout with remaining end-to-end time.",
+          "solution": "Only about 250 ms remains in the stated overall budget before accounting for response overhead. A fresh full timeout can keep resources occupied after the caller no longer benefits. The exact cancellation and cleanup semantics depend on the client and service; stopping the wait does not guarantee the downstream effect is cancelled."
+        },
+        {
+          "id": "pool",
+          "prompt": "A connection pool is full and requests wait. Name evidence needed before increasing its size.",
+          "hint": "Ask whether the dependency is slow or the pool is simply undersized.",
+          "solution": "Measure connection acquisition wait, query execution time, open connection counts, database resource pressure, lock contention, and the arrival/concurrency pattern. Check for leaked or unnecessarily long-lived transactions. Increasing the pool helps only when the dependency can productively handle the added work; otherwise it can turn a bounded wait into broader overload."
+        }
+      ],
+      "recap": [
+        "Make hidden waits visible in the request path.",
+        "Coordinate deadlines and bound downstream pressure."
+      ]
+    },
+    {
+      "id": "caching",
+      "title": "Use caches without losing the meaning of the data",
+      "summary": "Design keys freshness invalidation and overload behaviour together.",
+      "objectives": [
+        "Identify the authoritative copy",
+        "Choose a cache key from response variation",
+        "Handle miss storms and stale data deliberately"
+      ],
+      "sections": [
+        {
+          "heading": "A cache is a performance tool with a consistency story",
+          "referenceIds": [
+            "caching",
+            "http-cache"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A cache keeps a reusable result so that a later request can avoid some work. First name the authoritative source and the maximum staleness acceptable for the operation. An old public course description may be tolerable for a short period; an old authorization decision or an available seat count may not be. “Cache everything” hides important differences in correctness needs."
+            },
+            {
+              "type": "paragraph",
+              "text": "The cache key must represent the inputs that change the reusable result. Language, format, relevant parameters, and an appropriate privacy boundary may matter. Do not reuse a personalized response for an unrelated caller. Conversely, including meaningless request variation in every key fragments the cache and reduces useful reuse. Test two requests that should share a result and two that must not."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A simple cache-aside read",
+              "alt": "The application checks a cache first, loads from the authoritative store on a miss, then stores a reusable result under a deliberate key. Write and invalidation behaviour need a separate contract.",
+              "nodes": [
+                {
+                  "label": "Request",
+                  "detail": "Determine the permitted data and the correct cache key."
+                },
+                {
+                  "label": "Cache lookup",
+                  "detail": "Return a suitably fresh cached result when allowed."
+                },
+                {
+                  "label": "Authoritative read on miss",
+                  "detail": "Load the source record and handle absence or failure."
+                },
+                {
+                  "label": "Cache fill",
+                  "detail": "Store the result with the chosen freshness and size limits."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Misses and expiry can become a load event",
+          "referenceIds": [
+            "caching",
+            "shedding"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If many popular entries expire together, a large group of requests can hit the backing store at once. A single-flight or coalescing approach lets suitable concurrent requests share one refresh. Expiry jitter can spread refresh timing. Serving an older value while refreshing can help when the contract permits it, but stale data is a product decision, not an invisible optimization."
+            },
+            {
+              "type": "paragraph",
+              "text": "A cache failure should have a defined behaviour. Falling back to the database is reasonable only if that database can tolerate the resulting demand. A cold start, cache eviction wave, or invalidation bug can produce the same pressure. Test both a warm cache and a cold cache, and bound refresh work. Do not claim a design scales based solely on a high hit ratio observed after a careful warm-up."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "Trace hit and miss behaviour locally",
+              "source": "source = {\"course:python\": \"revision-3\"}\ncache = {}\nsource_reads = 0\ndef read(key):\n    global source_reads\n    if key not in cache:\n        source_reads += 1\n        cache[key] = source[key]\n    return cache[key]\nassert read(\"course:python\") == \"revision-3\"\nassert read(\"course:python\") == \"revision-3\"\nprint(source_reads)",
+              "output": "1"
+            },
+            {
+              "type": "example",
+              "title": "Change the source and predict the read",
+              "steps": [
+                "After the sample fills the cache, change the source value to revision-4.",
+                "Without expiry or invalidation, another read still returns revision-3.",
+                "Write a deliberate refresh policy and test what a caller sees immediately after an update."
+              ],
+              "result": "The small example exposes why faster reads need an explicit freshness contract."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "private-cache",
+          "prompt": "A shared cache uses only /me/progress as its key. Explain the privacy risk and a safer direction.",
+          "hint": "Different users can generate the same URL.",
+          "solution": "If the stored response contains one learner’s data, another learner can receive it under the same key without the origin performing a fresh authorization check. Avoid shared caching for that private response unless a carefully designed policy explicitly handles identity and authorization. A public static artifact and a personalized account response should not inherit the same caching rules."
+        },
+        {
+          "id": "stampede",
+          "prompt": "Ten thousand requests arrive just after a popular entry expires. Why can adding cache capacity alone fail to fix this?",
+          "hint": "The immediate problem is coordinated refresh work.",
+          "solution": "A larger cache does not by itself stop all callers from observing the same miss and loading the backing store. Coalesce suitable refreshes, bound work, spread expiry, or serve stale values only when permitted. Test the backing store under the miss scenario and decide how excess requests are rejected or delayed. Capacity and refresh coordination solve different parts of the problem."
+        }
+      ],
+      "recap": [
+        "Choose staleness and privacy rules before adding a cache.",
+        "Design for a cold cache and coordinated expiry."
+      ]
+    },
+    {
+      "id": "async-work",
+      "title": "Queues events and the outbox problem",
+      "summary": "Move work through time while preserving a meaningful durable result.",
+      "objectives": [
+        "Explain at-least-once delivery",
+        "Choose an acknowledgement boundary",
+        "Recognize a dual-write inconsistency"
+      ],
+      "sections": [
+        {
+          "heading": "A queue introduces useful separation and new states",
+          "referenceIds": [
+            "sqs",
+            "outbox"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A queue can separate request arrival from processing speed and let a worker retry independent work. It also adds states that the product must explain: accepted but waiting, running, completed, failed, and perhaps awaiting manual review. A successful enqueue is not the same promise as a completed business operation. Tell the caller which event has actually happened."
+            },
+            {
+              "type": "paragraph",
+              "text": "Under at-least-once delivery, a consumer must tolerate seeing a message again. The worker may commit its effect and then fail before acknowledging. Keep the repeat-safe business effect or durable duplicate check at the correct transactional boundary. A delivery count alone does not reveal whether earlier work committed."
+            },
+            {
+              "type": "analogy",
+              "title": "A work tray",
+              "text": "A work tray lets a receptionist accept a form before a clerk processes it. The form can be waiting even though reception succeeded. If the clerk is interrupted after processing but before stamping the form, someone must determine whether the work already happened.",
+              "limit": "Queues have protocol-specific visibility, retention, ordering, and acknowledgement behaviour. The tray analogy does not establish exactly-once effects."
+            }
+          ]
+        },
+        {
+          "heading": "The database and message broker are different commit points",
+          "referenceIds": [
+            "outbox",
+            "idempotent"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Suppose an API stores an order and then publishes an email event. It can crash after the database commit but before publishing, leaving a stored order with no email event. Reversing the steps creates a different failure: the message can be published while the order never commits. Two successful calls in a test do not make these independent writes atomic."
+            },
+            {
+              "type": "paragraph",
+              "text": "A transactional outbox records the business change and an outgoing event in the same database transaction. A separate relay publishes retained outbox events and marks its progress. The relay can publish twice after an uncertain outcome, so consumers still need the appropriate duplicate handling. The pattern changes the recoverable state; it is not an excuse to declare every downstream effect exactly once."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A durable outbox boundary",
+              "alt": "The transaction commits the business row and outgoing event together. A relay may publish repeatedly, so the consumer applies a repeat-safe effect and acknowledges after the required work.",
+              "nodes": [
+                {
+                  "label": "Database transaction",
+                  "detail": "Store business state and outbox record together."
+                },
+                {
+                  "label": "Outbox relay",
+                  "detail": "Read pending records and publish under a retry contract."
+                },
+                {
+                  "label": "Message delivery",
+                  "detail": "A duplicate or delayed event may reach the consumer."
+                },
+                {
+                  "label": "Consumer effect",
+                  "detail": "Deduplicate or apply an idempotent operation at its durable boundary."
+                }
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Crash after publication",
+              "steps": [
+                "The relay publishes event E, then crashes before marking E sent.",
+                "After restart it finds E pending and publishes it again.",
+                "A consumer that increments a counter blindly can double count. A consumer keyed by logical event intent can recognize the repeat."
+              ],
+              "result": "The outbox protects one atomic boundary; the consumer has another responsibility."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "acknowledge",
+          "prompt": "Why should a worker not acknowledge a message before the required durable effect exists?",
+          "hint": "Crash immediately after acknowledging.",
+          "solution": "The queue may consider the message completed while the business work was never committed, so normal redelivery cannot repair it. Acknowledge according to the chosen protocol only after the required effect is durable or a recoverable state explicitly records what remains. Test the crash before commit, after commit, and after acknowledgement as separate cases."
+        },
+        {
+          "id": "outbox",
+          "prompt": "An outbox relay retries after a timeout. Can you now omit consumer duplicate handling?",
+          "hint": "The relay may not know whether publication succeeded.",
+          "solution": "No. The outbox gives a durable record of outgoing intent coordinated with the originating database change. Publication can still be repeated after uncertainty, so the receiving side must preserve its own business contract under duplicate messages. Store and compare event intent where needed, and do not confuse delivery guarantees with the uniqueness of an external effect."
+        }
+      ],
+      "recap": [
+        "State exactly what “accepted” means.",
+        "Treat every commit boundary and acknowledgement gap as a separate failure case."
+      ]
+    },
+    {
+      "id": "replication",
+      "title": "Replication consistency and what a successful write means",
+      "summary": "Describe which copy can answer which question under ordinary delay and failure.",
+      "objectives": [
+        "Distinguish replica lag from data loss",
+        "State a read-after-write requirement",
+        "Understand the purpose of quorum and consensus at a high level"
+      ],
+      "sections": [
+        {
+          "heading": "Several copies do not automatically tell one story",
+          "referenceIds": [
+            "isolation",
+            "integrity"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Replication maintains copies according to a protocol. A leader-based design often accepts writes at a designated leader and sends changes to followers. With asynchronous replication, a follower can lag. Reading a follower immediately after a successful write may return an older value even though no storage device is broken. Decide whether the user operation permits that result."
+            },
+            {
+              "type": "paragraph",
+              "text": "Consistency is about allowed observations of operations, not whether the data looks tidy. A service can provide stronger semantics for one operation and weaker semantics for another. For progress saving, immediate read-your-write behaviour may matter. For an aggregate popularity report, a delayed view may be acceptable. Name the property and scope rather than declaring the entire product simply “consistent.”"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A write and a lagging read",
+              "alt": "A committed write at the leader may not yet be visible on an asynchronous follower. Routing the immediate dependent read requires a deliberate consistency decision.",
+              "nodes": [
+                {
+                  "label": "Writer",
+                  "detail": "Requests an update and receives the chosen commit acknowledgement."
+                },
+                {
+                  "label": "Leader",
+                  "detail": "Orders or accepts the authoritative write according to the protocol."
+                },
+                {
+                  "label": "Follower",
+                  "detail": "Applies replicated changes after some delay."
+                },
+                {
+                  "label": "Reader",
+                  "detail": "May observe older state if routed to a follower before catch-up."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Quorums are part of a protocol",
+          "referenceIds": [
+            "raft",
+            "logical-time"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A quorum is a sufficiently sized participating set under a particular protocol and failure model. Intersecting read and write sets can be an important ingredient, but a formula such as R + W > N is not by itself a complete proof of linearizability. Version selection, concurrent writes, membership changes, failure assumptions, and the actual implementation matter."
+            },
+            {
+              "type": "paragraph",
+              "text": "Consensus protocols help nodes agree on an ordered sequence under their stated model. They do not remove latency or make progress possible through every network split. Learn the purpose first: prevent incompatible decisions while tolerating specified failures. Use the protocol’s paper and tested implementations rather than inventing a cluster algorithm from a diagram in an introductory guide."
+            },
+            {
+              "type": "example",
+              "title": "Three voting members",
+              "steps": [
+                "Assume a protocol requires a majority of three voting members. Two can communicate on one side of a network split, while one is isolated.",
+                "The two-member side has a majority under that assumption. The one-member side cannot independently form another majority.",
+                "This observation alone does not describe every read mode, timeout, or membership rule of a real system."
+              ],
+              "result": "A majority argument explains one safety ingredient; the full protocol defines the service behaviour."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "lag",
+          "prompt": "A learner saves completion, then reads from a lagging replica and sees “incomplete.” Is this necessarily a failed write?",
+          "hint": "Separate the write result from the selected read source.",
+          "solution": "No. Under asynchronous replication, the follower may not yet have applied the successful write. The design must state whether that stale read is allowed and how an immediate dependent read meets the required semantics. Investigate commit evidence and replica position before declaring data loss, and avoid hiding repeated stale results behind an unexplained UI refresh."
+        },
+        {
+          "id": "quorum",
+          "prompt": "With five voting members and a majority requirement, how many form a majority? What does the count alone fail to prove?",
+          "hint": "A majority is more than half.",
+          "solution": "Three members form a majority. The count alone does not prove all client observations are linearizable or that the system progresses under every failure. You also need the protocol’s ordering, persistence, leader, membership, and read rules. Keep arithmetic examples tied to their assumptions instead of treating the word quorum as a universal correctness guarantee."
+        }
+      ],
+      "recap": [
+        "State which observations an operation permits.",
+        "Read the full protocol before making guarantees from quorum arithmetic."
+      ]
+    },
+    {
+      "id": "partitioning",
+      "title": "Partition data without hiding the difficult key",
+      "summary": "Use partition boundaries to distribute load while keeping ownership and change understandable.",
+      "objectives": [
+        "Compare hash and range partitioning",
+        "Identify hot keys and cross-partition work",
+        "Plan a recoverable data move"
+      ],
+      "sections": [
+        {
+          "heading": "Choose a partition key from the access pattern",
+          "referenceIds": [
+            "dynamo-paper",
+            "dynamodb"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Partitioning divides a dataset across ownership boundaries. Hash partitioning can spread many keys across partitions; range partitioning keeps neighbouring keys together and can help range queries. Neither makes an extremely popular single key disappear. A celebrity course, global counter, or timestamp-heavy write pattern can concentrate traffic despite a large total partition count."
+            },
+            {
+              "type": "paragraph",
+              "text": "For learner progress, a learner-based partition key can keep one learner’s records together and make common reads simple. It can also make an unusually large account or aggregate cross-learner query inconvenient. Write the operations before selecting a key and identify the transactions that cross the boundary. Cross-partition coordination introduces complexity that a per-partition diagram can conceal."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A deterministic teaching partition function",
+              "source": "import hashlib\ndef partition(key, count):\n    digest = hashlib.sha256(key.encode(\"utf-8\")).digest()\n    return int.from_bytes(digest[:8], \"big\") % count\nfor key in [\"alice\", \"bob\", \"alice\"]:\n    print(partition(key, 4))",
+              "output": "3\n2\n3"
+            },
+            {
+              "type": "diagram",
+              "layout": "comparison",
+              "title": "Partitioning choices",
+              "alt": "Hash partitioning aims to spread key ownership, while range partitioning groups ordered keys. A hot logical key still needs a workload-specific answer.",
+              "nodes": [
+                {
+                  "label": "Hash by learner",
+                  "detail": "Useful for many independent learner lookups; ranges are not naturally grouped."
+                },
+                {
+                  "label": "Range by key",
+                  "detail": "Useful for ordered scans; skewed ranges can concentrate traffic."
+                },
+                {
+                  "label": "Hot-key mitigation",
+                  "detail": "Cache, split compatible work, or redesign the operation while preserving its meaning."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Moving ownership needs a transition protocol",
+          "referenceIds": [
+            "dynamo-paper",
+            "integrity"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Changing a simple modulo partition count can move many keys, so ownership changes are not merely a configuration edit. A migration must explain where new reads and writes go while data is copied, how conflicting versions are resolved, how completeness is checked, and how to return safely if the move fails. Consistent hashing can reduce movement under particular changes, but it does not replace this operational protocol."
+            },
+            {
+              "type": "paragraph",
+              "text": "Begin a move with an inventory and verification plan. Copy a bounded range, compare expected records or checksums under a suitable consistency method, and gradually change routing. Record progress durably so a restarted migration does not guess what finished. A checksum can show that selected bytes match; it does not by itself prove the application preserved every business invariant or that the sample was complete."
+            },
+            {
+              "type": "example",
+              "title": "A single hot counter",
+              "steps": [
+                "One course receives nearly all update traffic to a single exact counter key. More unrelated partitions do not split that one key.",
+                "Ask whether the product really needs an exact synchronous total on every request.",
+                "If a delayed aggregate is acceptable, independently keyed events and a controlled aggregation path may spread work. Exactness, ordering, and reconciliation still need a contract."
+              ],
+              "result": "A useful design changes the operation deliberately instead of assuming partition count fixes all skew."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "key-choice",
+          "prompt": "What does partitioning progress by learner help, and what query might become harder?",
+          "hint": "Compare per-learner work with global aggregation.",
+          "solution": "Reading or updating one learner’s progress can stay within one ownership boundary. A global report across every learner may require a scan, secondary structure, or separate analytical path. The trade depends on traffic, data size, and freshness requirements. Describe both before choosing the key, and ensure a large or unusually active learner does not violate per-partition assumptions."
+        },
+        {
+          "id": "migration",
+          "prompt": "Why is “copy rows, then change the router” an incomplete migration plan while writes continue?",
+          "hint": "A row can change after it was copied.",
+          "solution": "Concurrent writes can leave the new copy stale or inconsistent with later operations. Define a snapshot or change-capture method, write routing during the transition, conflict resolution, verification, and rollback. Track migration state durably and test interruptions. A one-time copy followed by a switch is safe only under additional assumptions such as an enforced write pause or an appropriate synchronization protocol."
+        }
+      ],
+      "recap": [
+        "Partitioning distributes chosen ownership, not every possible workload.",
+        "Treat repartitioning as a recoverable data operation."
+      ]
+    },
+    {
+      "id": "failure-and-overload",
+      "title": "Design for uncertainty partitions and overload",
+      "summary": "Preserve useful behaviour when dependencies slow down or communication stops.",
+      "objectives": [
+        "Separate safety from liveness",
+        "Use CAP only in its stated failure context",
+        "Bound retries and shed unusable work"
+      ],
+      "sections": [
+        {
+          "heading": "Failure is often partial and ambiguous",
+          "referenceIds": [
+            "retry",
+            "raft"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A remote call can fail for the caller while the receiver remains healthy. A reply can be lost after the effect commits. A slow dependency can look like a dead one from a deadline-limited client. Design each operation around these uncertain outcomes instead of assuming a clean “everything succeeded” or “nothing happened” switch."
+            },
+            {
+              "type": "paragraph",
+              "text": "Safety describes preventing bad states or observations, while liveness describes making progress under the stated assumptions. A protocol may refuse a write during a split to preserve its safety property. That refusal can be the designed behaviour rather than an implementation defect. Explain which user operation is unavailable and why, and provide a recovery or retry path consistent with the contract."
+            },
+            {
+              "type": "analogy",
+              "title": "Two isolated ticket desks",
+              "text": "Two desks that cannot communicate may both want to sell the last seat. Refusing a sale at one desk can protect a rule that only one seat is sold. Allowing both may preserve immediate service but requires a different conflict and compensation story.",
+              "limit": "CAP uses precise definitions of consistency, availability, and network partition. Real systems have many operations and failure modes; the analogy does not justify a slogan that any two properties can always be freely selected."
+            }
+          ]
+        },
+        {
+          "heading": "Do not amplify a struggling dependency",
+          "referenceIds": [
+            "shedding",
+            "overload",
+            "cap"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The CAP result concerns the inability to guarantee both linearizable consistency and the theorem’s availability property during the relevant network partition model. It is not a blanket rule that a healthy database can have only two attractive features. When evaluating a design, state the partition scenario, operation, and permitted response."
+            },
+            {
+              "type": "paragraph",
+              "text": "For ordinary overload, bound outstanding work and retries. Exponential backoff can reduce synchronized pressure, and jitter helps avoid callers retrying together. Limit attempts and respect the total useful deadline. Admission control and load shedding can reject work early rather than allowing every request to occupy resources until it times out. Test recovery too: a huge retry wave can prevent a repaired dependency from becoming healthy."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "An illustrative bounded exponential delay schedule",
+              "source": "base_seconds = 0.1\ncap_seconds = 1.0\nattempts = 5\nfor attempt in range(attempts):\n    maximum = min(cap_seconds, base_seconds * 2 ** attempt)\n    print(round(maximum, 2))\n# A real full-jitter policy samples a delay in [0, maximum].",
+              "output": "0.1\n0.2\n0.4\n0.8\n1.0"
+            },
+            {
+              "type": "example",
+              "title": "Retry multiplication",
+              "steps": [
+                "A request crosses three layers and each layer allows three total attempts.",
+                "In a worst-case nested retry pattern, downstream calls can multiply to 3 × 3 × 3 = 27 for one top-level request.",
+                "Choose the retry owner and budget deliberately, and distinguish total attempts from additional retries in configuration."
+              ],
+              "result": "Retries are workload. A policy that ignores multiplication can worsen the outage it tries to hide."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "uncertain",
+          "prompt": "A payment-style request times out. Why are both “definitely failed” and “definitely succeeded” unjustified without more evidence?",
+          "hint": "The response path can fail independently of commit.",
+          "solution": "The receiver may have committed and lost the reply, may still be running, or may have failed before applying the effect. Resolve uncertainty through a stable operation identity, an appropriate status lookup, or a repeat-safe retry contract. Never create another unrelated side effect merely because the caller stopped waiting. The exact business procedure depends on the operation and available durable evidence."
+        },
+        {
+          "id": "retry-budget",
+          "prompt": "Four layers each allow two total attempts. What worst-case multiplication should you consider, and what would you change?",
+          "hint": "Count nested attempts rather than only one layer’s setting.",
+          "solution": "A worst-case nesting produces 2^4 = 16 calls at the deepest layer per original request. Centralize or coordinate retry responsibility, use an end-to-end deadline, and limit retriable error categories. Add jitter where appropriate and test a dependency that remains overloaded. More retries are not automatically more reliability when they compete for the same exhausted capacity."
+        }
+      ],
+      "recap": [
+        "Uncertainty requires an operation contract.",
+        "Preserve safety, bound pressure, and test the recovery path."
+      ]
+    },
+    {
+      "id": "security-and-abuse",
+      "title": "Make authorization and abuse resistance part of the design",
+      "summary": "Treat identity ownership input limits and sensitive data as first-class architecture decisions.",
+      "objectives": [
+        "Separate authentication from object authorization",
+        "Define trustworthy and untrusted fields",
+        "Choose a bounded rate-limit model"
+      ],
+      "sections": [
+        {
+          "heading": "Follow an actor across the trust boundary",
+          "referenceIds": [
+            "api-security",
+            "http"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Authentication answers who the caller is under the chosen identity mechanism. Authorization answers whether that caller may perform this operation on this resource. A short-link creator may own one link but not every link with a predictable identifier. Check ownership on reads, updates, deletion, export, and administrative paths. A successful login is not a universal permission."
+            },
+            {
+              "type": "paragraph",
+              "text": "Mark untrusted inputs on the architecture diagram: URL destinations, uploaded files, query parameters, identifiers, and even headers forwarded by another component. Validate syntax and relevant semantics at the boundary that owns the rule. If a backend fetches a user-provided URL, a simple scheme check alone does not prevent server-side request forgery; internal destinations, DNS changes, redirects, and network access need a fuller design. The local capstone deliberately does not fetch destinations."
+            },
+            {
+              "type": "example",
+              "title": "A short link as a boundary",
+              "steps": [
+                "The public redirect endpoint may resolve a permitted public alias without revealing the owner’s account information.",
+                "The owner-management endpoint requires authentication and verifies ownership before changing the destination.",
+                "A predictable alias must not become permission to edit or list private account records."
+              ],
+              "result": "Separate the public lookup contract from the private management contract."
+            }
+          ]
+        },
+        {
+          "heading": "Limits protect useful work",
+          "referenceIds": [
+            "shedding",
+            "api-security"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Bound request size, destination length, expansion work, and per-actor activity. A limit should reflect the resource or abuse case you intend to control. A token bucket allows a bounded burst while refilling at a chosen rate. A fixed window can be simpler but permits boundary effects. Distributed enforcement adds coordination and consistency choices; it is not solved merely by naming Redis."
+            },
+            {
+              "type": "paragraph",
+              "text": "Minimize sensitive data in logs and retention. A trace that captures an entire authorization header creates another secret store. Choose identifiers and context that support diagnosis without copying passwords, tokens, or unnecessary personal information. Decide what happens when the limiting dependency fails: deny, degrade, or permit under a fallback bound according to the risk of the operation."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A deterministic token-bucket trace with caller-supplied time",
+              "source": "tokens, capacity, refill_per_second = 3.0, 3.0, 1.0\nlast = 0.0\nfor now in [0.0, 0.0, 0.0, 0.0, 2.0]:\n    tokens = min(capacity, tokens + (now - last) * refill_per_second)\n    last = now\n    allowed = tokens >= 1\n    if allowed:\n        tokens -= 1\n    print(allowed)",
+              "output": "True\nTrue\nTrue\nFalse\nTrue"
+            },
+            {
+              "type": "analogy",
+              "title": "A waiting-room capacity",
+              "text": "A clinic can limit how many appointments are admitted at once so staff can serve them safely. Admitting every caller immediately does not create more doctors. A bounded burst can be reasonable when later service capacity exists.",
+              "limit": "Abuse limits also involve fairness, identities, shared addresses, and distributed state. A waiting-room metaphor does not choose the right per-user policy."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ssrf",
+          "prompt": "Why does allowing only https:// destinations not make a backend URL-fetch feature safe by itself?",
+          "hint": "A valid scheme can still point somewhere the service should not contact.",
+          "solution": "The destination can resolve to internal or otherwise restricted addresses, redirect elsewhere, change through DNS behaviour, or expose privileged network reachability. A real fetcher needs an explicit destination policy, redirect and resolution controls, egress restrictions, resource limits, and tests for the relevant threat model. The capstone only stores and resolves a URL string; it never performs that backend fetch."
+        },
+        {
+          "id": "limits",
+          "prompt": "A token bucket starts with five tokens and refills two per second. After five immediate accepted calls, how many tokens can be available after one second, assuming no other calls?",
+          "hint": "Apply refill and the capacity cap.",
+          "solution": "The bucket is empty after the five calls. One second adds two tokens, below the capacity of five, so two can be available. Clock handling, concurrent updates, and identity selection still need implementation rules. In a multi-node design, test whether independent local buckets unintentionally multiply the intended global allowance."
+        }
+      ],
+      "recap": [
+        "Enforce ownership at the operation that uses the data.",
+        "Bound resource use and keep secrets out of diagnostic paths."
+      ]
+    },
+    {
+      "id": "operations-and-testing",
+      "title": "Know whether the design works for users",
+      "summary": "Connect service objectives observations and failure experiments.",
+      "objectives": [
+        "Define a useful success indicator",
+        "Choose logs metrics and traces deliberately",
+        "Test a fault and verify recovery"
+      ],
+      "sections": [
+        {
+          "heading": "Measure the promise rather than the machine alone",
+          "referenceIds": [
+            "slo",
+            "monitoring"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A service-level indicator measures an outcome relevant to an operation: for example, the fraction of valid redirect lookups returning the intended result within a target duration. A service-level objective chooses an acceptable target over a stated window. A service-level agreement is a different external commitment and may have its own definitions. Keep these terms separate."
+            },
+            {
+              "type": "paragraph",
+              "text": "Measure at a boundary that reflects the user experience. A process can be healthy while every lookup fails authorization or returns an expired destination. Combine outcome rate and latency with diagnostic information about causes. Use logs for selected event context, metrics for bounded aggregate measurements, and traces to connect stages. A request identifier helps relate evidence without copying the whole sensitive payload."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Measure diagnose verify",
+              "alt": "A user outcome identifies the problem. Diagnostic signals narrow the failing stage. A repair is complete only after the outcome and recovery behaviour are checked.",
+              "nodes": [
+                {
+                  "label": "Outcome indicator",
+                  "detail": "Valid lookups or saves meet the stated result and timing target."
+                },
+                {
+                  "label": "Diagnostic evidence",
+                  "detail": "Correlated logs, metrics, and traces narrow the cause."
+                },
+                {
+                  "label": "Controlled change",
+                  "detail": "Apply a bounded repair with a clear success condition."
+                },
+                {
+                  "label": "Verification",
+                  "detail": "Check the user operation and the absence of new damage."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Test more than the happy path",
+          "referenceIds": [
+            "integrity",
+            "canary"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Use unit tests for local rules, integration tests for real component contracts, and controlled failure tests for assumptions about timing and recovery. A mock database is useful for some code paths but cannot establish the actual engine’s isolation or lock behaviour. A local single-process model is useful for invariants but cannot prove a distributed consensus implementation."
+            },
+            {
+              "type": "paragraph",
+              "text": "Create an experiment table: fault, expected observation, required invariant, recovery action, and evidence. Simulate a lost response, slow dependency, duplicate message, stale read, full pool, and a process restart. Test recovery after removing the fault. Otherwise a design may pass the outage phase yet remain stuck because of retry storms, stale connections, or unprocessed backlog."
+            },
+            {
+              "type": "example",
+              "title": "A lost-response experiment",
+              "steps": [
+                "Commit a creation result, then prevent the client from receiving the response in a controlled test harness.",
+                "Retry with the same operation identity and verify that no second logical result is created.",
+                "Restore normal communication and confirm that the stored result can be read and diagnosed through approved identifiers."
+              ],
+              "result": "The test checks both repeat safety and the ability to resolve uncertainty, not just whether an exception was raised."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A simple success-fraction calculation with explicit classification",
+              "source": "outcomes = [\"ok\", \"ok\", \"timeout\", \"invalid-input\", \"ok\"]\nvalid = [x for x in outcomes if x != \"invalid-input\"]\nsuccessful = sum(x == \"ok\" for x in valid)\nprint(successful, len(valid), successful / len(valid))",
+              "output": "3 4 0.75"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "indicator",
+          "prompt": "Why can a server uptime chart miss a broken redirect service?",
+          "hint": "A running process can return the wrong outcome.",
+          "solution": "The process may stay alive while requests fail, return incorrect destinations, or exceed useful latency. Define success at the redirect operation and measure the intended result. Use uptime and resource metrics as diagnostic evidence, not as a complete proxy for user success. Also consider whether client-side failures before the server are visible to the selected measurement boundary."
+        },
+        {
+          "id": "fault-table",
+          "prompt": "Write a test row for a consumer crash after commit but before acknowledgement.",
+          "hint": "Name the invariant and the observation after replay.",
+          "solution": "Fault: terminate the worker after its durable update but before acknowledging delivery. Expected observation: the message may return. Invariant: the logical effect occurs only according to the repeat-safe contract. Recovery: restart a worker and process the replay. Evidence: inspect the durable state, event identity, and completion records, and verify that logs permit diagnosis without exposing private data."
+        }
+      ],
+      "recap": [
+        "Measure the user operation and diagnose its stages.",
+        "A failure test needs an invariant and a recovery check."
+      ]
+    },
+    {
+      "id": "evolution-and-recovery",
+      "title": "Evolve the design without losing the ability to recover",
+      "summary": "Review change compatibility data restoration and cost as architecture concerns.",
+      "objectives": [
+        "Plan a mixed-version rollout",
+        "Distinguish RPO from RTO",
+        "Write a decision record with alternatives"
+      ],
+      "sections": [
+        {
+          "heading": "A release changes a running system",
+          "referenceIds": [
+            "canary",
+            "integrity"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A diagram usually shows one version of each component. A deployment can temporarily run several versions, old clients, new workers, and data written under different assumptions. Test that transition explicitly. Adding a nullable field and later making it required can be safer than immediately deleting the representation used by current readers, depending on the application contract."
+            },
+            {
+              "type": "paragraph",
+              "text": "A canary release exposes a bounded amount of suitable traffic to a change and compares meaningful outcomes before expansion. Its usefulness depends on representative exposure, observability, and stop conditions. A tiny canary that never sees the failing workload proves little. Rollback must include data compatibility; restoring an old binary does not make it understand an incompatible new record."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A compatibility-first migration",
+              "alt": "Expand support, migrate and verify data, move readers and writers deliberately, then remove old support only when it is safe to do so.",
+              "nodes": [
+                {
+                  "label": "Expand",
+                  "detail": "Introduce a representation that old required readers can still tolerate."
+                },
+                {
+                  "label": "Migrate",
+                  "detail": "Transform bounded data with resumable progress and checks."
+                },
+                {
+                  "label": "Switch",
+                  "detail": "Move traffic and behaviour while observing actual outcomes."
+                },
+                {
+                  "label": "Contract",
+                  "detail": "Remove obsolete support after dependencies and recovery needs are understood."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Recovery is a timed and tested procedure",
+          "referenceIds": [
+            "recovery",
+            "integrity"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The recovery point objective describes the maximum acceptable interval of potential data loss, such as fifteen minutes of recent updates. The recovery time objective describes the intended time to restore the required service. They answer different questions. A backup every fifteen minutes does not itself prove either objective: backup completion, retention, restore speed, and validation still matter."
+            },
+            {
+              "type": "paragraph",
+              "text": "Write an architecture decision record when a tradeoff matters. State the problem, constraints, chosen option, alternatives, reasons, and consequences. Include operational burden and cost dimensions without pretending that a hypothetical worksheet is a current price quote. A simple design operated well can be a better match than a sophisticated one the team cannot safely change. Revisit the record when its assumptions change rather than defending it as a permanent identity."
+            },
+            {
+              "type": "example",
+              "title": "A recovery exercise",
+              "steps": [
+                "Assume a teaching objective permits losing at most ten minutes of recent events and aims to restore service within one hour.",
+                "Restore a known backup plus any retained change history into a separate environment and time the full process.",
+                "Validate important records, access controls, and user operations before declaring the exercise successful."
+              ],
+              "result": "The measured restoration procedure is evidence; a file named backup.zip is not."
+            },
+            {
+              "type": "analogy",
+              "title": "A spare key and an evacuation plan",
+              "text": "Keeping a spare key helps only if you can find it, it opens the current lock, and someone knows the procedure. A recovery plan likewise needs access, compatible data, people, and a verification step.",
+              "limit": "Recovery objectives are quantitative and workload-specific. The analogy does not replace measuring restore time or checking the age and integrity of restored data."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "rpo-rto",
+          "prompt": "Explain the difference between an RPO of five minutes and an RTO of thirty minutes in a hypothetical service.",
+          "hint": "One concerns lost recent history; the other concerns restoration duration.",
+          "solution": "The RPO permits at most a five-minute interval of recent data loss under the stated recovery scenario. The RTO aims to restore the required service within thirty minutes. Meeting one does not imply meeting the other. Test the actual backup and replay procedure, including access, provisioning, data validation, and the user operations required for service restoration."
+        },
+        {
+          "id": "decision",
+          "prompt": "Write the main consequences of starting a small service with one relational database instead of immediately sharding it.",
+          "hint": "Include the benefits and the point where assumptions must be revisited.",
+          "solution": "One database can simplify transactions, queries, operations, and recovery for a workload within its capacity. It also defines a scaling and availability boundary that must be managed through the selected configuration and procedures. Measure load and failure requirements; revisit partitioning when concrete constraints justify the added ownership, migration, query, and coordination complexity."
+        }
+      ],
+      "recap": [
+        "Design for the transition between versions.",
+        "Recovery and simplicity must be justified with concrete procedures and evidence."
+      ]
+    },
+    {
+      "id": "capstone",
+      "title": "Capstone Design and test a short-link service",
+      "summary": "Bring the contracts data rules and failure reasoning together in a small executable model.",
+      "objectives": [
+        "Implement a repeat-safe creation operation",
+        "Test expiry and conflicting request intent",
+        "Explain the path from a local model to a deployed service"
+      ],
+      "sections": [
+        {
+          "heading": "State the useful promise",
+          "referenceIds": [
+            "http",
+            "sqlite",
+            "idempotent"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The local capstone creates a named alias for a destination URL and resolves it before an explicit expiry time. A stable request ID identifies one intended creation. Repeating the same request returns the same alias, while reusing the ID for a different intent is rejected. Alias uniqueness is a database rule, not a hope that callers choose different strings."
+            },
+            {
+              "type": "paragraph",
+              "text": "The model uses a single in-memory SQLite connection and an explicitly supplied time value. This makes expiry tests deterministic and avoids real-time sleeps. It neither hosts an HTTP server nor follows destination URLs, and it creates no cloud resource. Public destinations use example.org, a documentation domain. In production, ownership checks, abuse handling, real clocks, persistence, concurrency, and operational recovery need additional implementation."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Capstone responsibilities",
+              "alt": "Creation validates and stores a repeat-safe intent. Resolution reads an alias and applies expiry. A future HTTP layer must supply real authentication and appropriate response headers without changing these rules.",
+              "nodes": [
+                {
+                  "label": "Create request",
+                  "detail": "Bound inputs and identify one intended operation."
+                },
+                {
+                  "label": "Transactional store",
+                  "detail": "Enforce request identity and unique alias constraints."
+                },
+                {
+                  "label": "Resolve request",
+                  "detail": "Look up the alias and compare the supplied time with expiry."
+                },
+                {
+                  "label": "API boundary",
+                  "detail": "Translate domain outcomes into authorized HTTP behaviour and controlled errors."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Run the complete local model",
+          "referenceIds": [
+            "sqlite",
+            "constraints"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Save the code as short_links.py and run it with Python 3. It prints one success line only after the included assertions pass. Trace the first insert, the repeated request, the conflict, and the boundary where now equals expires_at. The tests choose that exact equality to make the expiration contract unambiguous."
+            },
+            {
+              "type": "paragraph",
+              "text": "The boundary checks are part of the model, not a claim that parsing a URL makes it safe to fetch. Request IDs are strings of one through 128 characters. Aliases use one through 32 ASCII letters, digits, underscores, or hyphens. Destinations are bounded HTTP(S) strings without whitespace or embedded credentials. Time values are nonnegative integers within SQLite’s signed 64-bit range; Python booleans are rejected even though bool is an int subclass. The same time scale must be used for expiry and now."
+            },
+            {
+              "type": "paragraph",
+              "text": "The with block coordinates the successful database changes according to this connection’s transaction behaviour. A unique-alias conflict raises a database integrity error; a real API should translate that into its documented outcome rather than expose an engine traceback. This local program demonstrates a correctness boundary, not a proof about concurrent application instances or replicated databases."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "Complete short_links.py model and checks",
+              "source": "import re\nimport sqlite3\nfrom urllib.parse import urlsplit\n\nMAX_TIME = 2**63 - 1  # Fits the SQLite INTEGER used by this model.\n\ndef valid_time(value):\n    return type(value) is int and 0 <= value <= MAX_TIME\n\nclass ShortLinks:\n    def __init__(self):\n        self.db = sqlite3.connect(\":memory:\")\n        self.db.execute(\"\"\"CREATE TABLE links (\n            request_id TEXT PRIMARY KEY,\n            alias TEXT UNIQUE NOT NULL,\n            destination TEXT NOT NULL,\n            expires_at INTEGER NOT NULL\n        )\"\"\")\n\n    def create(self, request_id, alias, destination, expires_at):\n        if not isinstance(request_id, str) or not 1 <= len(request_id) <= 128:\n            raise ValueError(\"request ID must be 1 through 128 characters\")\n        if (not isinstance(alias, str) or\n                re.fullmatch(r\"[A-Za-z0-9_-]{1,32}\", alias) is None):\n            raise ValueError(\"alias must be 1 through 32 ASCII URL-key characters\")\n        if (not isinstance(destination, str) or\n                not 1 <= len(destination) <= 2048 or\n                any(char.isspace() or ord(char) < 32 or ord(char) == 127\n                    for char in destination)):\n            raise ValueError(\"destination must be a bounded URL without whitespace\")\n        if not valid_time(expires_at):\n            raise ValueError(\"expiry must be a nonnegative bounded integer\")\n        parsed = urlsplit(destination)\n        if (parsed.scheme not in {\"http\", \"https\"} or not parsed.hostname or\n                parsed.username is not None or parsed.password is not None):\n            raise ValueError(\"http(s) destination without embedded credentials required\")\n        _ = parsed.port  # Reject a malformed or out-of-range explicit port.\n        with self.db:\n            row = self.db.execute(\n                \"SELECT alias, destination, expires_at FROM links WHERE request_id=?\",\n                (request_id,)\n            ).fetchone()\n            intent = (alias, destination, expires_at)\n            if row is not None:\n                if row != intent:\n                    raise ValueError(\"request ID conflict\")\n                return row[0]\n            self.db.execute(\"INSERT INTO links VALUES (?, ?, ?, ?)\",\n                            (request_id, *intent))\n        return alias\n\n    def resolve(self, alias, now):\n        if (not isinstance(alias, str) or\n                re.fullmatch(r\"[A-Za-z0-9_-]{1,32}\", alias) is None):\n            raise ValueError(\"invalid alias\")\n        if not valid_time(now):\n            raise ValueError(\"now must be a nonnegative bounded integer\")\n        row = self.db.execute(\n            \"SELECT destination, expires_at FROM links WHERE alias=?\", (alias,)\n        ).fetchone()\n        if row is None or now >= row[1]:\n            return None\n        return row[0]\n\nservice = ShortLinks()\nargs = (\"request-1\", \"learn\", \"https://example.org/python\", 200)\nassert service.create(*args) == \"learn\"\nassert service.create(*args) == \"learn\"\nassert service.resolve(\"learn\", 199) == \"https://example.org/python\"\nassert service.resolve(\"learn\", 200) is None\nassert service.resolve(\"missing\", 100) is None\ntry:\n    service.create(\"request-1\", \"other\", \"https://example.org/java\", 200)\nexcept ValueError as error:\n    assert str(error) == \"request ID conflict\"\nelse:\n    raise AssertionError(\"conflicting intent accepted\")\n\n# Rejected boundary inputs must not create records.\nfor bad in [\n    (None, \"learn\", \"https://example.org/python\", 200),\n    (\"x\" * 129, \"learn\", \"https://example.org/python\", 200),\n    (\"r2\", \"bad alias\", \"https://example.org/python\", 200),\n    (\"r2\", \"x\" * 33, \"https://example.org/python\", 200),\n    (\"r2\", \"valid\", None, 200),\n    (\"r2\", \"valid\", \"https://example.org/\" + \"x\" * 2048, 200),\n    (\"r2\", \"valid\", \"javascript:alert(1)\", 200),\n    (\"r2\", \"valid\", \"https://example.org/\\nsecret\", 200),\n    (\"r2\", \"valid\", \"https://example.org/python\", True),\n    (\"r2\", \"valid\", \"https://example.org/python\", 1.5),\n    (\"r2\", \"valid\", \"https://example.org/python\", MAX_TIME + 1),\n]:\n    try:\n        service.create(*bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"invalid input accepted\")\ntry:\n    service.create(\"request-2\", \"learn\", \"https://example.org/java\", 200)\nexcept sqlite3.IntegrityError:\n    pass\nelse:\n    raise AssertionError(\"duplicate alias accepted\")\ntry:\n    service.resolve(\"learn\", True)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"boolean time accepted\")\nassert service.db.execute(\"SELECT COUNT(*) FROM links\").fetchone()[0] == 1\nassert service.resolve(\"learn\", 199) == \"https://example.org/python\"\nservice.db.close()\nprint(\"repeat, expiry, absence, and intent checks passed\")",
+              "output": "repeat, expiry, absence, and intent checks passed"
+            }
+          ]
+        },
+        {
+          "heading": "Review the design as a whole",
+          "referenceIds": [
+            "api-security",
+            "recovery",
+            "monitoring"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Now draw a deployment version with an entry point, application, database, and optional public cache. Begin with a simple path and explain why each additional component exists. A cache for redirects must respect expiry and updates; a cached entry that outlives the alias can violate the lookup contract. A background cleanup job can reclaim expired records, but correctness should not depend solely on how soon that job runs."
+            },
+            {
+              "type": "paragraph",
+              "text": "Add an experiment plan: lose a creation response, restart a process, try two concurrent alias claims, fill a connection pool, and make the database temporarily unavailable. Explain the expected client result and preserved invariant for each. A complete first-pass design combines the contract, model, estimates, source references, tests, failure behaviour, and operational plan. It does not end when every fashionable component has appeared in a drawing."
+            },
+            {
+              "type": "example",
+              "title": "A careful extension plan",
+              "steps": [
+                "Persistence: replace the in-memory connection with a deliberate storage and backup configuration, then test restart behaviour.",
+                "Identity: add an owner field and verified caller context for management operations; do not trust an arbitrary body field.",
+                "Concurrency: run real competing requests against the chosen engine, inspect conflicts, and document retry semantics."
+              ],
+              "result": "Extend one named assumption at a time and re-run the relevant invariant and failure tests."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "cache-expiry",
+          "prompt": "If a link expires at time 200 and a cache refreshes at time 150, what must the cache lifetime respect?",
+          "hint": "The cached value cannot outlive the domain rule.",
+          "solution": "It must not permit a successful resolution at or after the specified expiry under the chosen contract. At time 150, at most fifty time units remain, subject to clock and transport assumptions. A general one-hour cache policy can violate the domain rule. Updates or revocation may require an even stricter invalidation strategy, which must be designed explicitly."
+        },
+        {
+          "id": "extend-capstone",
+          "prompt": "Add a test in which a different request ID claims an already used alias. What behaviour should a real API expose?",
+          "hint": "Alias uniqueness and repeated intent are different conflicts.",
+          "solution": "The database unique constraint should reject the second alias claim, preserving the first row. A real API should translate the integrity conflict into a controlled documented response, or generate another alias when that matches the product contract. It should not silently replace the destination or reveal unnecessary owner information. Also test that a failed attempt leaves the original request’s resolution unchanged."
+        }
+      ],
+      "recap": [
+        "An executable small model makes important assumptions visible.",
+        "A deployable design must preserve its rules while adding real failure and operational behaviour."
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "id": "design-check-1",
+      "question": "Which is the strongest starting point for a design?",
+      "options": [
+        "A list of fashionable components",
+        "An operation with actor effect and failure contract",
+        "The largest available database",
+        "A mandatory global cluster"
+      ],
+      "answerIndex": 1,
+      "explanation": "A concrete operation and its promises make competing architectures testable against the same requirements.",
+      "chapterId": "requirements"
+    },
+    {
+      "id": "design-check-2",
+      "question": "What does a daily request total establish by itself?",
+      "options": [
+        "The exact peak",
+        "The p99 latency",
+        "Only an average rate after choosing the time unit",
+        "The correct pool size"
+      ],
+      "answerIndex": 2,
+      "explanation": "A total over time gives an average. Peak shape, latency, and resource use require further assumptions or measurements.",
+      "chapterId": "estimation"
+    },
+    {
+      "id": "design-check-3",
+      "question": "A creation response is lost after commit. Which design helps the retry?",
+      "options": [
+        "Create another unrelated result",
+        "Assume timeout means no effect",
+        "Trust a process-local flag forever",
+        "Use a stable intent ID coordinated with the durable result"
+      ],
+      "answerIndex": 3,
+      "explanation": "Stable operation identity and durable intent/result coordination help resolve uncertain outcomes without repeating a logical effect.",
+      "chapterId": "api-contracts"
+    },
+    {
+      "id": "design-check-4",
+      "question": "Two clients both check that an alias is absent. What protects uniqueness when they race?",
+      "options": [
+        "A database uniqueness constraint with defined conflict handling",
+        "A longer UI animation",
+        "An arbitrary sleep",
+        "Only a comment in the handler"
+      ],
+      "answerIndex": 0,
+      "explanation": "The invariant needs enforcement where concurrent effects meet. Both application checks can be true before either insert.",
+      "chapterId": "data-and-transactions"
+    },
+    {
+      "id": "design-check-5",
+      "question": "A downstream dependency slows down. What can unlimited application concurrency cause?",
+      "options": [
+        "Guaranteed recovery",
+        "More in-flight work and resource exhaustion",
+        "A proof of lower tail latency",
+        "Automatic database scaling"
+      ],
+      "answerIndex": 1,
+      "explanation": "Longer service time at the same arrival rate increases in-flight work; unbounded pressure can worsen the bottleneck.",
+      "chapterId": "request-path"
+    },
+    {
+      "id": "design-check-6",
+      "question": "A cache contains revision A after the source changed to B. What is missing from a complete explanation?",
+      "options": [
+        "Another brand of cache",
+        "A larger diagram",
+        "The intended freshness and invalidation contract",
+        "A second programming language"
+      ],
+      "answerIndex": 2,
+      "explanation": "The design must define whether the old result is allowed, when it refreshes, and what the user sees after an update.",
+      "chapterId": "caching"
+    },
+    {
+      "id": "design-check-7",
+      "question": "A transactional outbox guarantees which limited property?",
+      "options": [
+        "Every external effect is exactly once",
+        "No consumer can ever see a duplicate",
+        "No queue can fail",
+        "The originating business change and outgoing intent can share one database commit"
+      ],
+      "answerIndex": 3,
+      "explanation": "A relay can still publish again after an uncertain outcome, so downstream repeat handling remains necessary.",
+      "chapterId": "async-work"
+    },
+    {
+      "id": "design-check-8",
+      "question": "A stale follower read after a successful write necessarily means:",
+      "options": [
+        "Nothing by itself beyond the observation; replica lag may explain it",
+        "The write never committed",
+        "Every replica is corrupted",
+        "The network has no latency"
+      ],
+      "answerIndex": 0,
+      "explanation": "Under asynchronous replication, visibility can lag. Check the required consistency and actual commit/read evidence.",
+      "chapterId": "replication"
+    },
+    {
+      "id": "design-check-9",
+      "question": "Why might adding partitions not fix a global counter bottleneck?",
+      "options": [
+        "Partitioning never distributes anything",
+        "One hot logical key may still have one owner",
+        "Every counter is a cache",
+        "Queries always become faster"
+      ],
+      "answerIndex": 1,
+      "explanation": "Distribution across many keys does not automatically split one concentrated operation without changing its semantics.",
+      "chapterId": "partitioning"
+    },
+    {
+      "id": "design-check-10",
+      "question": "CAP should be applied by:",
+      "options": [
+        "Saying choose any two without conditions",
+        "Assuming partitions never happen",
+        "Naming the operation partition scenario and formal consistency/availability meanings",
+        "Declaring every failure a proof of corruption"
+      ],
+      "answerIndex": 2,
+      "explanation": "The theorem concerns precise guarantees under a network partition model, not a slogan about all desirable database properties.",
+      "chapterId": "failure-and-overload"
+    },
+    {
+      "id": "design-check-11",
+      "question": "HTTPS plus a successful login permits which assumption?",
+      "options": [
+        "The caller owns every record",
+        "Shared caching of all private responses is safe",
+        "Rate limits are unnecessary",
+        "The connection and identity still need separate object-level authorization checks"
+      ],
+      "answerIndex": 3,
+      "explanation": "Transport protection and authentication do not decide whether this caller may act on this particular record.",
+      "chapterId": "security-and-abuse"
+    },
+    {
+      "id": "design-check-12",
+      "question": "Which test most directly checks an acknowledgement gap?",
+      "options": [
+        "Commit an effect lose the acknowledgement replay and inspect durable state",
+        "Only test a warm cache",
+        "Count code lines",
+        "Rename a service"
+      ],
+      "answerIndex": 0,
+      "explanation": "The experiment tests the actual uncertainty and invariant at the boundary where replay can occur.",
+      "chapterId": "operations-and-testing"
+    },
+    {
+      "id": "design-check-13",
+      "question": "RPO and RTO describe:",
+      "options": [
+        "The same quantity twice",
+        "Potential recent data loss and intended restoration duration",
+        "Only processor utilization",
+        "A guarantee supplied by any backup file"
+      ],
+      "answerIndex": 1,
+      "explanation": "They are separate recovery objectives and require a tested procedure to demonstrate whether they can be met.",
+      "chapterId": "evolution-and-recovery"
+    },
+    {
+      "id": "design-check-14",
+      "question": "At now equal to expires_at the capstone returns:",
+      "options": [
+        "The destination forever",
+        "A random alias",
+        "No valid resolution",
+        "A database backup"
+      ],
+      "answerIndex": 2,
+      "explanation": "The model explicitly uses now >= expires_at as the invalid boundary, so equality is expired.",
+      "chapterId": "capstone"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Invariant",
+      "definition": "A condition that must remain true under all operations and failures included in the system contract.",
+      "chapterId": "requirements"
+    },
+    {
+      "term": "Functional requirement",
+      "definition": "A statement of observable behaviour the system must provide.",
+      "chapterId": "requirements"
+    },
+    {
+      "term": "Quality goal",
+      "definition": "A measurable property such as latency, recoverability, or privacy under stated conditions.",
+      "chapterId": "requirements"
+    },
+    {
+      "term": "Throughput",
+      "definition": "Completed work per time unit at a named system boundary.",
+      "chapterId": "estimation"
+    },
+    {
+      "term": "Latency",
+      "definition": "Elapsed time for an operation between defined start and finish points.",
+      "chapterId": "estimation"
+    },
+    {
+      "term": "Concurrency",
+      "definition": "Work in flight at the same time, distinct from arrival or completion rate.",
+      "chapterId": "estimation"
+    },
+    {
+      "term": "Tail latency",
+      "definition": "Behaviour near the slow end of a latency distribution, often described by a percentile.",
+      "chapterId": "estimation"
+    },
+    {
+      "term": "Idempotency key",
+      "definition": "A stable identifier for an intended operation across repeated requests under a documented contract.",
+      "chapterId": "api-contracts"
+    },
+    {
+      "term": "Authorization",
+      "definition": "The decision that an identified caller may perform an operation on a particular resource.",
+      "chapterId": "api-contracts"
+    },
+    {
+      "term": "Primary key",
+      "definition": "A database key that identifies a row under the schema’s uniqueness rules.",
+      "chapterId": "data-and-transactions"
+    },
+    {
+      "term": "Transaction",
+      "definition": "A database unit of changes with documented commit rollback and isolation properties.",
+      "chapterId": "data-and-transactions"
+    },
+    {
+      "term": "Isolation",
+      "definition": "The database’s rules for interactions and allowed observations among concurrent transactions.",
+      "chapterId": "data-and-transactions"
+    },
+    {
+      "term": "Index",
+      "definition": "An additional data-access structure that trades maintenance and storage for suitable lookup efficiency.",
+      "chapterId": "data-and-transactions"
+    },
+    {
+      "term": "Deadline",
+      "definition": "The point after which an operation no longer fits its overall useful time budget.",
+      "chapterId": "request-path"
+    },
+    {
+      "term": "Connection pool",
+      "definition": "A bounded set of reusable connections with an associated acquisition and lifetime policy.",
+      "chapterId": "request-path"
+    },
+    {
+      "term": "Backpressure",
+      "definition": "A mechanism that communicates or enforces a limit on upstream production when downstream work cannot keep up.",
+      "chapterId": "request-path"
+    },
+    {
+      "term": "Cache key",
+      "definition": "The identity used to decide which requests can reuse a cached result.",
+      "chapterId": "caching"
+    },
+    {
+      "term": "Cache stampede",
+      "definition": "A burst of backing-store work caused by many callers refreshing the same or similarly expired data.",
+      "chapterId": "caching"
+    },
+    {
+      "term": "TTL",
+      "definition": "Time to live: a configured lifetime whose exact expiry semantics depend on the component and contract.",
+      "chapterId": "caching"
+    },
+    {
+      "term": "At-least-once delivery",
+      "definition": "Delivery semantics under which a message can appear more than once and consumers must handle repeats.",
+      "chapterId": "async-work"
+    },
+    {
+      "term": "Outbox",
+      "definition": "A durable outgoing-event record committed with a business change before a relay publishes it.",
+      "chapterId": "async-work"
+    },
+    {
+      "term": "Acknowledgement",
+      "definition": "A protocol confirmation that moves delivery state according to the consumer and broker contract.",
+      "chapterId": "async-work"
+    },
+    {
+      "term": "Replica lag",
+      "definition": "Delay between a change at one copy and its application or visibility at another copy.",
+      "chapterId": "replication"
+    },
+    {
+      "term": "Read your writes",
+      "definition": "A consistency property in which an actor can observe its own successful earlier writes under the stated scope.",
+      "chapterId": "replication"
+    },
+    {
+      "term": "Linearizability",
+      "definition": "A correctness property that makes completed operations appear to take effect atomically in an order consistent with real-time precedence.",
+      "chapterId": "replication"
+    },
+    {
+      "term": "Consensus",
+      "definition": "Agreement on decisions or an ordered log under a protocol’s explicit failure and progress assumptions.",
+      "chapterId": "replication"
+    },
+    {
+      "term": "Quorum",
+      "definition": "A participating set whose size and intersection properties serve a specified protocol.",
+      "chapterId": "replication"
+    },
+    {
+      "term": "Partition key",
+      "definition": "The data attribute or derived value used to assign a record or operation to an ownership partition.",
+      "chapterId": "partitioning"
+    },
+    {
+      "term": "Hot key",
+      "definition": "A key receiving enough concentrated work to stress its owning resource despite broader distribution.",
+      "chapterId": "partitioning"
+    },
+    {
+      "term": "Network partition",
+      "definition": "A communication failure separating participants that otherwise may continue running.",
+      "chapterId": "failure-and-overload"
+    },
+    {
+      "term": "Safety",
+      "definition": "Preventing forbidden states or observations under the stated model.",
+      "chapterId": "failure-and-overload"
+    },
+    {
+      "term": "Liveness",
+      "definition": "Making progress under the assumptions a protocol requires.",
+      "chapterId": "failure-and-overload"
+    },
+    {
+      "term": "Jitter",
+      "definition": "Deliberate variation in retry timing to reduce synchronized bursts.",
+      "chapterId": "failure-and-overload"
+    },
+    {
+      "term": "Token bucket",
+      "definition": "A rate-limiting model with bounded stored admission tokens and a refill rate.",
+      "chapterId": "security-and-abuse"
+    },
+    {
+      "term": "SSRF",
+      "definition": "Server-side request forgery: abuse of a server’s ability to request attacker-chosen destinations.",
+      "chapterId": "security-and-abuse"
+    },
+    {
+      "term": "SLI",
+      "definition": "Service-level indicator: a precisely defined measurement of a service outcome.",
+      "chapterId": "operations-and-testing"
+    },
+    {
+      "term": "SLO",
+      "definition": "Service-level objective: a target for an indicator over a stated measurement window.",
+      "chapterId": "operations-and-testing"
+    },
+    {
+      "term": "Canary release",
+      "definition": "A bounded exposure of a change evaluated against meaningful signals before broader rollout.",
+      "chapterId": "evolution-and-recovery"
+    },
+    {
+      "term": "RPO",
+      "definition": "The maximum acceptable time interval of potential recent data loss for a recovery scenario.",
+      "chapterId": "evolution-and-recovery"
+    },
+    {
+      "term": "RTO",
+      "definition": "The intended time within which the required service should be restored after a recovery scenario begins.",
+      "chapterId": "evolution-and-recovery"
+    },
+    {
+      "term": "Architecture decision record",
+      "definition": "A record of a design problem, constraints, choice, alternatives, and consequences.",
+      "chapterId": "evolution-and-recovery"
+    },
+    {
+      "term": "Expiry boundary",
+      "definition": "The explicitly defined time comparison at which an otherwise stored value stops being valid.",
+      "chapterId": "capstone"
+    }
+  ],
+  "references": [
+    {
+      "id": "http",
+      "title": "HTTP semantics RFC 9110",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Use the standard to verify method semantics, status meaning, and HTTP contract assumptions."
+    },
+    {
+      "id": "http-cache",
+      "title": "HTTP caching RFC 9111",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+      "provider": "IETF",
+      "kind": "docs",
+      "why": "Review shared/private caching, freshness, validation, and response reuse rules."
+    },
+    {
+      "id": "slo",
+      "title": "Service level objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "provider": "Google SRE",
+      "kind": "book",
+      "why": "Connect reliability targets to user operations and explicitly defined measurement windows."
+    },
+    {
+      "id": "monitoring",
+      "title": "Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "provider": "Google SRE",
+      "kind": "book",
+      "why": "Choose useful user-facing signals and diagnostic measurements instead of alerting on every fluctuation."
+    },
+    {
+      "id": "overload",
+      "title": "Handling overload",
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "provider": "Google SRE",
+      "kind": "book",
+      "why": "Read after the queueing and pool chapter to examine how excess demand harms useful service."
+    },
+    {
+      "id": "canary",
+      "title": "Canarying releases",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "provider": "Google SRE Workbook",
+      "kind": "book",
+      "why": "Explore representative exposure, evaluation signals, and safe rollout decisions."
+    },
+    {
+      "id": "integrity",
+      "title": "Data integrity",
+      "url": "https://sre.google/sre-book/data-integrity/",
+      "provider": "Google SRE",
+      "kind": "book",
+      "why": "Study integrity and restoration as operational responsibilities, not merely storage features."
+    },
+    {
+      "id": "isolation",
+      "title": "PostgreSQL 18 transaction isolation",
+      "url": "https://www.postgresql.org/docs/18/transaction-iso.html",
+      "provider": "PostgreSQL Global Development Group",
+      "kind": "docs",
+      "why": "Version-pinned discussion of isolation behaviours and the obligations of concurrent applications."
+    },
+    {
+      "id": "constraints",
+      "title": "PostgreSQL 18 constraints",
+      "url": "https://www.postgresql.org/docs/18/ddl-constraints.html",
+      "provider": "PostgreSQL Global Development Group",
+      "kind": "docs",
+      "why": "Review primary, unique, foreign-key, and other declarative data rules. Adapt syntax for a different engine."
+    },
+    {
+      "id": "indexes",
+      "title": "PostgreSQL 18 indexes introduction",
+      "url": "https://www.postgresql.org/docs/18/indexes-intro.html",
+      "provider": "PostgreSQL Global Development Group",
+      "kind": "docs",
+      "why": "Understand access-path benefits and maintenance costs before tuning actual queries."
+    },
+    {
+      "id": "locking",
+      "title": "PostgreSQL 18 explicit locking",
+      "url": "https://www.postgresql.org/docs/18/explicit-locking.html",
+      "provider": "PostgreSQL Global Development Group",
+      "kind": "docs",
+      "why": "Explore lock modes and deadlock considerations after understanding the application invariant."
+    },
+    {
+      "id": "sqlite",
+      "title": "Python 3.11 sqlite3 reference",
+      "url": "https://docs.python.org/3.11/library/sqlite3.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Verify parameter binding and transaction-context behaviour in the executable local model."
+    },
+    {
+      "id": "idempotent",
+      "title": "Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "provider": "Amazon Builders Library",
+      "kind": "paper",
+      "why": "Read the argument about caller intent, stable request identities, and durable coordination."
+    },
+    {
+      "id": "retry",
+      "title": "Timeouts retries and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "provider": "Amazon Builders Library",
+      "kind": "paper",
+      "why": "Understand uncertain outcomes, retry budgets, backoff, and jitter in real service interactions."
+    },
+    {
+      "id": "caching",
+      "title": "Caching challenges and strategies",
+      "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/",
+      "provider": "Amazon Builders Library",
+      "kind": "paper",
+      "why": "Use after tracing the simple cache example to examine cold starts, refresh pressure, and fallback behaviour."
+    },
+    {
+      "id": "shedding",
+      "title": "Using load shedding to avoid overload",
+      "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/",
+      "provider": "Amazon Builders Library",
+      "kind": "paper",
+      "why": "Explore controlled rejection and the protection of useful service under excess demand."
+    },
+    {
+      "id": "outbox",
+      "title": "Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+      "provider": "AWS Prescriptive Guidance",
+      "kind": "docs",
+      "why": "Study the database-and-message dual-write problem and the remaining need for consumer idempotency."
+    },
+    {
+      "id": "sqs",
+      "title": "Standard queue delivery semantics",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "A concrete service example of at-least-once and possible out-of-order delivery. Other systems have different contracts."
+    },
+    {
+      "id": "raft",
+      "title": "Raft paper and learning resources",
+      "url": "https://raft.github.io/",
+      "provider": "Diego Ongaro and John Ousterhout",
+      "kind": "paper",
+      "why": "Read the original consensus design and visual resources rather than inferring a protocol from quorum arithmetic."
+    },
+    {
+      "id": "logical-time",
+      "title": "Time Clocks and the Ordering of Events in a Distributed System",
+      "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+      "provider": "Leslie Lamport",
+      "kind": "paper",
+      "why": "Historical original paper explaining event order and logical clocks. It is not a universal wall-clock synchronization mechanism."
+    },
+    {
+      "id": "dynamo-paper",
+      "title": "Dynamo design paper",
+      "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "provider": "Amazon research authors",
+      "kind": "paper",
+      "why": "Historical distributed-storage design covering partitioning and failure tradeoffs. Do not assume every current DynamoDB feature follows this original system."
+    },
+    {
+      "id": "dynamodb",
+      "title": "DynamoDB core data components",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "A current product reference for keys and item modeling, kept separate from the historical Dynamo paper."
+    },
+    {
+      "id": "cap",
+      "title": "Brewers conjecture and feasibility of consistent available partition-tolerant services",
+      "url": "https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf",
+      "provider": "Seth Gilbert and Nancy Lynch",
+      "kind": "paper",
+      "why": "Use the formal failure model and definitions when interpreting CAP; the popular choose-two slogan omits essential conditions."
+    },
+    {
+      "id": "api-security",
+      "title": "OWASP API Security Project",
+      "url": "https://owasp.org/projects/api-security-project",
+      "provider": "OWASP",
+      "kind": "docs",
+      "why": "Review object authorization, resource limits, and related risks before exposing the local model as a network API."
+    },
+    {
+      "id": "recovery",
+      "title": "Define recovery objectives for downtime and data loss",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html",
+      "provider": "AWS Well-Architected",
+      "kind": "docs",
+      "why": "Distinguish acceptable recent data loss from the time allowed to restore service, then test the proposed procedure."
+    },
+    {
+      "id": "mit-video",
+      "title": "MIT 6.824 Spring 2020: Lecture 1, Introduction",
+      "url": "https://www.youtube.com/watch?v=cQP8WApzIQQ",
+      "provider": "MIT 6.824: Distributed Systems",
+      "kind": "video-course",
+      "why": "Optional introductory lecture from the official Spring 2020 course channel. Continue with its distributed-systems recordings after this first-pass guide; the material assumes additional programming background."
+    }
+  ]
+}

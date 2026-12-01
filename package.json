@@ -9,8 +9,13 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
+    "prebuild": "node scripts/library-data.mjs && node scripts/check-study-guides.mjs",
     "build": "astro build",
     "test": "node --test tests/*.test.mjs",
+    "library:check": "node scripts/library-data.mjs",
+    "library:inventory": "node scripts/library-inventory.mjs",
+    "guides:generate": "node scripts/generate-study-guides.mjs",
+    "guides:check": "node scripts/check-study-guides.mjs",
     "preview": "astro preview"
   },
   "dependencies": {

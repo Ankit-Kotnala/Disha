@@ -1,0 +1,2482 @@
+{
+  "courseId": "java",
+  "subject": "Java",
+  "title": "Java: From Source Code to Reliable Applications",
+  "subtitle": "An illustrated Java 17 foundation with clear mental models, worked programs, practice, and a complete tested ledger",
+  "description": "An original in-depth guide to Java execution, values, control flow, methods, collections, objects, interfaces, equality, generics, errors, streams, testing, concurrency, and a command-line project.",
+  "audience": "First-time Java learners and developers moving from a dynamically typed language who want to understand the rules behind the syntax.",
+  "prerequisites": [
+    "Ability to save text files and use a terminal",
+    "A Java Development Kit supporting Java 17 or newer; these examples use Java 17 APIs and avoid preview features",
+    "No framework, dependency manager or previous object-oriented language is required"
+  ],
+  "outcomes": [
+    "Compile and launch a small Java program with a clear version target",
+    "Trace primitive values, references, method calls and object mutation",
+    "Model domain invariants with classes, interfaces and records",
+    "Choose collections and implement a consistent equality/hash contract",
+    "Validate files and report failures without hiding defects",
+    "Use tests, bounded tasks and evidence-based performance investigation",
+    "Build a complete command-line reading ledger with deterministic output"
+  ],
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "scopeNotes": [
+    "This edition targets Java 17 language features and standard-library APIs. Newer release features such as virtual threads are not required or silently assumed.",
+    "Examples were compiled for Java 17 and run on Eclipse Temurin OpenJDK 17.0.21.1+2 on macOS aarch64. All 16 Java source files compiled; expected outputs, the ledger contract checks, and the listed file-failure cases passed. Re-run the checks when using a different JDK or platform.",
+    "This is a practical foundation, not a complete treatment of the JVM, the Java Memory Model, cryptography, enterprise frameworks or production deployment.",
+    "Original explanations and diagrams are licensed separately from linked reference material. Optional videos stay at official publisher or university hosts."
+  ],
+  "chapters": [
+    {
+      "id": "java-execution",
+      "title": "The Java toolchain without mystery",
+      "summary": "Know what compiles, what launches, and which version an example targets.",
+      "objectives": [
+        "Separate compilation from execution",
+        "Run a Java 17-targeted program",
+        "Identify the layer of a startup failure"
+      ],
+      "sections": [
+        {
+          "heading": "What the tools actually do",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Java source is text that a compiler checks and translates into class files containing bytecode and related information. A Java Virtual Machine loads and executes those classes. The Java Development Kit includes development tools such as javac as well as a runtime. Your editor helps write source, but it does not remove the distinction between a compilation error and a failure after the program starts. Identifying that stage makes troubleshooting much faster."
+            },
+            {
+              "type": "paragraph",
+              "text": "Start by checking java -version and javac -version in the same terminal. If one command works and the other does not, the installed or selected toolchain may be incomplete or inconsistent. An IDE can select a different JDK from the terminal, so record which one launches the project. This book targets Java 17 without preview features, even when you use a newer JDK capable of compiling for that target."
+            }
+          ],
+          "referenceIds": [
+            "java-javac",
+            "java-learn"
+          ]
+        },
+        {
+          "heading": "A complete first program",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Save the example as Hello.java because the public top-level class is named Hello. Compile it with javac --release 17 Hello.java, then launch it with java Hello. The launcher receives a class name in this form, not Hello.class. The main method is the conventional entry point used by these examples. Its arguments parameter can receive command-line strings; it does not automatically parse them into domain values."
+            },
+            {
+              "type": "paragraph",
+              "text": "Read the first example in order: a whole-number value is stored, multiplication computes the total, and println displays text containing the result. Braces delimit blocks and semicolons terminate many statements. Consistent formatting is not optional decoration; it makes the structure readable even though Java does not use indentation as block syntax. Keep the first program small enough to explain every symbol before copying a larger application."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Compile: javac --release 17 Hello.java; run: java Hello",
+              "source": "public class Hello {\n    public static void main(String[] args) {\n        int sessions = 3;\n        int minutes = sessions * 25;\n        System.out.println(\"Study minutes: \" + minutes);\n    }\n}",
+              "output": "Study minutes: 75",
+              "filename": "Hello.java"
+            }
+          ],
+          "referenceIds": [
+            "java-javac",
+            "java-language"
+          ]
+        },
+        {
+          "heading": "A repeatable investigation loop",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Predict the output, compile, run and compare. If compilation fails, read the first useful diagnostic and inspect the named line; a missing brace earlier can make a later line look invalid. If execution fails, distinguish a launcher/classpath problem from an exception thrown inside the application. Repeatedly changing unrelated settings can turn one clear failure into several confusing ones. Keep the smallest source and command that reproduce the issue."
+            },
+            {
+              "type": "paragraph",
+              "text": "A source-file launch mode also exists in supported JDKs, but learning the explicit compile-and-launch sequence makes class files and tool versions visible. Larger projects add packages, dependency resolution and build tools; those are organization layers over the same underlying idea. Do not install a framework merely to print a value. Build a reliable feedback loop first, then add tools when the project has a concrete reason for them."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Source, compiler, and runtime",
+              "alt": "Source code is checked by javac, which writes class files. The java launcher starts a JVM that loads those files and executes the entry point.",
+              "nodes": [
+                {
+                  "label": "Hello.java",
+                  "detail": "Human-readable source"
+                },
+                {
+                  "label": "javac --release 17",
+                  "detail": "Check syntax, types and target APIs"
+                },
+                {
+                  "label": "Hello.class",
+                  "detail": "Bytecode and class information"
+                },
+                {
+                  "label": "java Hello",
+                  "detail": "Start the runtime and execute main"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-javac",
+            "java-learn"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-execution-one",
+          "prompt": "Why does java Hello.class usually fail for this conventional launch command?",
+          "hint": "The launcher is receiving a name, not a filesystem extension.",
+          "solution": "Use java Hello after compiling Hello.java. The class-name launch form locates a class through the classpath. Passing the .class suffix changes the requested name instead of identifying the intended compiled file in the expected way."
+        },
+        {
+          "id": "java-execution-two",
+          "prompt": "Your IDE succeeds while javac in Terminal fails on a supported feature. What information should you compare?",
+          "hint": "Each environment can choose a different JDK.",
+          "solution": "Compare the IDE project JDK, its language/release setting, the terminal java and javac versions, and the command used to compile. Reproduce the smallest source with an explicit release target before changing application logic."
+        }
+      ],
+      "recap": [
+        "Compilation checks source and writes class files.",
+        "The JVM executes loaded classes; the launcher and compiler have different roles.",
+        "Record the language/API target and the actual toolchain used."
+      ]
+    },
+    {
+      "id": "java-values",
+      "title": "Types, references, arithmetic, and null",
+      "summary": "Understand what variables can contain and which numeric assumptions must be explicit.",
+      "objectives": [
+        "Trace copied references",
+        "Recognize integer overflow and division",
+        "Handle absence and parsing deliberately"
+      ],
+      "sections": [
+        {
+          "heading": "Primitive values and object references",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Java variables have declared types. Primitive types include boolean and the numeric primitives; a primitive variable contains a primitive value. A reference variable contains a reference to an object or null. Assigning one reference variable to another copies the reference value, not the entire object. Both variables can therefore identify the same mutable object. This distinction explains parameter behavior, collection contents and many surprising state changes."
+            },
+            {
+              "type": "paragraph",
+              "text": "A local variable must be definitely assigned before it is read. Fields and array elements have default initialization rules, but relying on those defaults can still obscure intent. The var syntax can infer a local variable’s static type from its initializer; it does not make the variable dynamically typed. Choose inference only when the resulting type is clear to a reader who is not asking the IDE for help every few seconds."
+            },
+            {
+              "type": "analogy",
+              "title": "A value and a locator",
+              "text": "A primitive value resembles the number written directly on a form. A reference resembles a locator telling the program which object to visit. Copying a locator gives two variables access to one object rather than producing two independent objects.",
+              "limit": "References are not promised to be physical addresses, and the JVM can move objects internally. The analogy explains observable sharing, not a memory-layout guarantee."
+            }
+          ],
+          "referenceIds": [
+            "java-types"
+          ]
+        },
+        {
+          "heading": "Numeric operations need a policy",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Integral types such as int and long have fixed ranges. Ordinary integer arithmetic can overflow without throwing an exception, so choose an appropriate range and use checked arithmetic such as Math.addExact where an overflow must be reported. Integer division discards the fractional part toward zero. Casting the already-divided result to double does not recover a lost fraction; at least one operand must participate in floating-point division before the operation occurs."
+            },
+            {
+              "type": "paragraph",
+              "text": "Floating-point numbers approximate many decimal values. That can be appropriate for measurements, but financial calculations need a domain policy for units and rounding. BigDecimal supports decimal arithmetic, yet constructing one from an already-approximate double can preserve an unexpected binary approximation. Construct decimal input from text or use integral minor units where suitable, and specify rounding when an exact quotient is not representable."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Compare division before and after conversion",
+              "source": "public class ValuesDemo {\n    public static void main(String[] args) {\n        int total = 7;\n        int count = 2;\n        System.out.println(total / count);\n        System.out.println((double) total / count);\n        System.out.println((double) (total / count));\n        System.out.println(Integer.MAX_VALUE + 1);\n    }\n}",
+              "output": "3\n3.5\n3.0\n-2147483648",
+              "filename": "ValuesDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-types",
+            "java-bigdecimal",
+            "java-math"
+          ]
+        },
+        {
+          "heading": "Null and conversions at a boundary",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "null means a reference does not identify an object. Calling an instance method through a null reference throws NullPointerException. Decide whether absence is permitted in each API; do not spread unexplained nulls through a program and hope callers remember every case. Objects.requireNonNull can fail early for a required collaborator, while Optional can model certain return-value absences. Neither replaces a clear contract about missing information."
+            },
+            {
+              "type": "paragraph",
+              "text": "Conversion is also a contract. Parsing text as an integer can fail because of syntax or range, and narrowing a number can lose information. Avoid sprinkling casts over a compile error until it disappears. First ask what values are permitted and which representation expresses them. The compiler prevents many incompatible operations, but it cannot infer that a duration must be nonnegative or that a user-entered quantity is within an application’s practical limit."
+            }
+          ],
+          "referenceIds": [
+            "java-objects",
+            "java-types"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-values-one",
+          "prompt": "Why does (double)(7 / 2) produce 3.0 rather than 3.5?",
+          "hint": "The division happens before the outer cast.",
+          "solution": "Both operands of 7 / 2 are integers, so the operation produces the integer 3. Casting that result gives 3.0. Use 7.0 / 2 or (double)7 / 2 so floating-point division happens before the fractional part is discarded."
+        },
+        {
+          "id": "java-values-two",
+          "prompt": "A duration field uses int. Does the type alone prevent negative minutes or overflow in a long report total?",
+          "hint": "Representation rules and domain rules are different.",
+          "solution": "No. int permits negative values and has a finite range. Validate accepted durations and accumulate in a suitable wider representation, using checked arithmetic when overflow must fail. A correct type declaration is only part of the application’s value contract."
+        }
+      ],
+      "recap": [
+        "Reference assignment shares an object unless a separate copy is made.",
+        "Fixed-width arithmetic and decimal approximation require deliberate handling.",
+        "Static types do not infer business ranges or missing-value rules."
+      ]
+    },
+    {
+      "id": "java-text",
+      "title": "Text, Unicode, equality, and parsing",
+      "summary": "Treat strings as immutable text and validate conversion at the program boundary.",
+      "objectives": [
+        "Compare contents correctly",
+        "Explain UTF-16 length limits",
+        "Separate parsing from domain validation"
+      ],
+      "sections": [
+        {
+          "heading": "Strings are immutable values",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A String represents text and cannot be changed in place. Methods that appear to modify it return a new string, so retain that result when needed. Concatenating a few readable pieces is fine; repeatedly appending in a large loop may justify StringBuilder. The important first question is whether you are creating a new value or changing an existing mutable object. That same distinction appears throughout Java collections and domain design."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use equals to compare string contents. The == operator compares reference identity for reference types, so two independently created strings with the same text need not compare true with ==. String interning can make an incorrect identity comparison appear to work in a small example. Do not turn an implementation optimization into an application rule. For nullable text, decide a null policy or use a suitable null-safe comparison helper."
+            }
+          ],
+          "referenceIds": [
+            "java-string",
+            "java-objects"
+          ]
+        },
+        {
+          "heading": "Characters, Unicode, and normalization",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Java char is a UTF-16 code unit, not a universal visible-character unit. Some Unicode code points use two code units, and some visible symbols combine several code points. String.length therefore counts code units. Code-point APIs help when your operation is defined in terms of code points, but even that is different from counting user-perceived characters. Display width and internationalized editing require a more careful text model than an English-only index example."
+            },
+            {
+              "type": "paragraph",
+              "text": "Normalization rules must follow the application. Trimming surrounding whitespace may be reasonable for a topic label, while changing a case-sensitive password or filesystem path can be incorrect. When case conversion is intended to be locale-independent, choose that explicitly, for example with Locale.ROOT for a machine-oriented key. Preserve the original display text separately when user presentation matters. Text equality is a domain question before it is a method call."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Text crosses several boundaries",
+              "alt": "The original text can be retained while a normalized form is checked, parsed, validated and finally formatted for display. Each boundary answers a different question.",
+              "nodes": [
+                {
+                  "label": "Receive text",
+                  "detail": "Arguments or file fields"
+                },
+                {
+                  "label": "Normalize",
+                  "detail": "Apply only permitted transformations"
+                },
+                {
+                  "label": "Parse",
+                  "detail": "Recognize a numeric representation"
+                },
+                {
+                  "label": "Validate",
+                  "detail": "Enforce the domain range"
+                },
+                {
+                  "label": "Format",
+                  "detail": "Present the accepted value"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-string",
+            "java-locale"
+          ]
+        },
+        {
+          "heading": "Parsing is not evaluation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Command-line arguments and file fields arrive as text. Integer.parseInt parses an integer representation and reports NumberFormatException for invalid or out-of-range input. It does not establish that the number is a valid age, duration or port for your application. Apply the relevant range rule after parsing, and give a message that tells the person which field needs repair. Avoid silently deleting unexpected characters to make a value parse."
+            },
+            {
+              "type": "paragraph",
+              "text": "Formatting is the final presentation step. A nicely rounded string does not retroactively change arithmetic performed with a floating-point value. Keep raw input, normalized text, parsed values and displayed output conceptually separate so mistakes can be traced to the right stage. Test empty text, whitespace, signs, non-ASCII letters and values just outside the intended range rather than only the happy-path word Java."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Content equality and explicit text conversion",
+              "source": "import java.util.Locale;\n\npublic class TextDemo {\n    public static void main(String[] args) {\n        String first = new String(\"Java\");\n        String second = new String(\"Java\");\n        System.out.println(first == second);\n        System.out.println(first.equals(second));\n        String key = \"  JAVA  \".strip().toLowerCase(Locale.ROOT);\n        int minutes = Integer.parseInt(\"25\");\n        System.out.println(key + \": \" + minutes);\n    }\n}",
+              "output": "false\ntrue\njava: 25",
+              "filename": "TextDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-integer",
+            "java-string"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-text-one",
+          "prompt": "Two Strings both display Java. Why is == the wrong general content comparison?",
+          "hint": "The variables hold references.",
+          "solution": "Reference equality asks whether both variables identify the same object. Separate objects may carry equal text, while interning can make some literal examples accidentally share an object. Use equals for content and adopt an explicit null policy."
+        },
+        {
+          "id": "java-text-two",
+          "prompt": "A field accepts 0 through 600 minutes. List the checks after receiving a text argument.",
+          "hint": "Whitespace handling, syntax and range are separate steps.",
+          "solution": "Apply the documented whitespace policy, parse the integer with a narrow NumberFormatException handler, then reject values below 0 or above 600. Test empty text,25x,600 and 601. Do not remove the x to manufacture a valid value that the user did not enter."
+        }
+      ],
+      "recap": [
+        "String contents are compared with equals.",
+        "UTF-16 code units, code points and visible symbols differ.",
+        "Parsing and formatting do not replace domain validation."
+      ]
+    },
+    {
+      "id": "java-flow",
+      "title": "Conditions, loops, and boundaries",
+      "summary": "Make repeated work and decision rules easy to trace.",
+      "objectives": [
+        "Test inclusive boundaries",
+        "State a loop invariant",
+        "Choose element or index traversal"
+      ],
+      "sections": [
+        {
+          "heading": "Branches express a partition of cases",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An if statement selects behavior based on a Boolean condition. Use braces consistently even for a one-line branch so later edits cannot accidentally leave a statement outside the intended block. Logical and and or short-circuit: the right operand is evaluated only when needed to determine the Boolean result. That can protect a null-sensitive operation, but it does not make a complicated mixed condition easy to review. Name a meaningful predicate when it carries a domain idea."
+            },
+            {
+              "type": "paragraph",
+              "text": "For numeric thresholds, decide inclusivity before writing the comparison. A score category with a boundary at 60 needs tests at 59,60 and 61, as well as rejection tests outside the overall allowed range. An else-if chain chooses the first matching branch, so order matters when conditions overlap. Independent if statements serve a different purpose when several actions may all need to run."
+            }
+          ],
+          "referenceIds": [
+            "java-statements",
+            "java-expressions"
+          ]
+        },
+        {
+          "heading": "Loops and state invariants",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A loop changes state through repeated steps. A classic for loop makes initialization, continuation and update visible; an enhanced for loop traverses array or Iterable elements without exposing an index. Prefer the enhanced form when the elements are all you need. Use an index when position itself has meaning, and remember that valid array indices run from zero through length minus one. The final endpoint is excluded in the conventional loop condition."
+            },
+            {
+              "type": "paragraph",
+              "text": "State an invariant to explain correctness. In a running total, the accumulated number equals the sum of accepted elements already processed. The empty case uses the initial accumulator and never enters the body. In a while loop, identify what makes progress toward stopping. A retry loop without a changing state or a bound can run forever when its external condition never improves."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Trace a filtered running total",
+              "source": "public class FlowDemo {\n    public static void main(String[] args) {\n        int[] values = {25, -2, 40, 0};\n        int total = 0;\n        for (int value : values) {\n            if (value < 0) {\n                continue;\n            }\n            total += value;\n        }\n        System.out.println(total);\n    }\n}",
+              "output": "65",
+              "filename": "FlowDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-statements"
+          ]
+        },
+        {
+          "heading": "Clarity before compactness",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "break exits the nearest enclosing loop or applicable labeled statement, while continue moves to the next iteration of its target loop. Both can clarify exceptional cases, but a body with many scattered exits becomes difficult to trace. A small helper method can sometimes express a complex eligibility rule more cleanly than nested loops and flags. Do not replace clear control flow with a stream pipeline merely because the syntax looks more modern."
+            },
+            {
+              "type": "paragraph",
+              "text": "Avoid structural collection modification during enhanced iteration unless the chosen iterator contract permits the operation you use. For filtering, build a new result or use the collection’s documented removal operation. Test adjacent rejected values because they often reveal skipped-element bugs. Count nested-loop work as well: visiting every pair of two growing groups can multiply cost even if each individual statement seems cheap."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Loop reasoning in four states",
+              "alt": "A loop begins with a defined initial value, checks whether work remains, performs one step preserving the invariant and updates progress until termination.",
+              "nodes": [
+                {
+                  "label": "Initialize",
+                  "detail": "Set the accumulator and traversal state"
+                },
+                {
+                  "label": "Check",
+                  "detail": "Determine whether another item remains"
+                },
+                {
+                  "label": "Process",
+                  "detail": "Preserve the invariant for one more item"
+                },
+                {
+                  "label": "Advance or finish",
+                  "detail": "Move toward the end; expose the final result"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-list",
+            "java-arraylist"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-flow-one",
+          "prompt": "Why does i <= values.length fail when used to access values[i]?",
+          "hint": "The length is a count, not the final valid index.",
+          "solution": "An array of length n has indices 0 through n-1. When i reaches n, values[i] is outside the array and throws ArrayIndexOutOfBoundsException. Use i < values.length for the ordinary full traversal, and test an empty array too."
+        },
+        {
+          "id": "java-flow-two",
+          "prompt": "Why should a score classifier reject 200 before applying score >= 90?",
+          "hint": "Classification assumes input belongs to the accepted domain.",
+          "solution": "The threshold is only meaningful after checking that the score is within its valid range, such as 0 through 100. Otherwise an impossible score receives an ordinary category and hides bad input. Test validity and category boundaries independently."
+        }
+      ],
+      "recap": [
+        "Braces and named predicates make decisions reviewable.",
+        "The loop invariant explains accumulated state.",
+        "Validating an input range and classifying accepted values are separate operations."
+      ]
+    },
+    {
+      "id": "java-methods",
+      "title": "Methods, contracts, and pass-by-value",
+      "summary": "Separate reusable operations and explain how calls affect state.",
+      "objectives": [
+        "Write a behavioral contract",
+        "Trace parameter mutation and rebinding",
+        "Keep decomposition tied to responsibilities"
+      ],
+      "sections": [
+        {
+          "heading": "A method is an operation with a contract",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A method declares accepted parameter types and a return type, but those declarations are only part of its contract. Explain permitted ranges, nullability, state changes and reported failures. A method named totalMinutes should say whether it changes the supplied collection, how it treats empty input and whether overflow is checked. A caller should not have to inspect every line of the method to know how to use it safely."
+            },
+            {
+              "type": "paragraph",
+              "text": "A static method belongs to the class rather than to one instance and is a reasonable starting point for a pure calculation. An instance method can operate on a receiver’s state. Avoid using static mutable fields as a shortcut for passing results between methods: that hides dependencies and lets earlier calls change later behavior. Prefer explicit parameters and return values until shared state is truly part of the design."
+            },
+            {
+              "type": "analogy",
+              "title": "A copied locator at a service desk",
+              "text": "A caller hands a desk a copy of a locker locator. The desk can change the contents of that locker, but replacing its own locator with another one does not replace the caller’s copy.",
+              "limit": "Java references need not be machine addresses. This is a model of copied values and observable sharing, not a claim about physical locker-like memory or object location."
+            }
+          ],
+          "referenceIds": [
+            "java-classes"
+          ]
+        },
+        {
+          "heading": "Java passes values, including reference values",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Java is pass-by-value. A primitive argument supplies a copy of its primitive value to the parameter. An object argument supplies a copy of its reference value. Reassigning that parameter does not reassign the caller’s variable, but mutating the shared object’s state can be observed by the caller. Calling this pass-by-reference obscures the important fact that the method cannot swap the caller’s reference variable merely by assigning its own parameter."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use a small trace with one list and two names to make the behavior concrete. The method can append to the list both references identify, then rebind its local parameter to a new list. The append remains visible through the caller’s reference; the local rebinding does not. If an API must leave input unchanged, avoid mutation or create a documented defensive copy with the appropriate depth."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Mutation and local rebinding are different",
+              "source": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class CallsDemo {\n    static void change(List<String> topics) {\n        topics.add(\"Java\");\n        topics = new ArrayList<>();\n        topics.add(\"Rust\");\n    }\n    public static void main(String[] args) {\n        List<String> topics = new ArrayList<>();\n        topics.add(\"Python\");\n        change(topics);\n        System.out.println(topics);\n    }\n}",
+              "output": "[Python, Java]",
+              "filename": "CallsDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-expressions",
+            "java-arraylist"
+          ]
+        },
+        {
+          "heading": "Overloading and useful decomposition",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Overloading lets methods share a name with different parameter lists. Resolution depends on compile-time types and the applicable overload rules, which can become surprising when boxing, widening and null arguments interact. For beginner APIs, prefer a few clear signatures over a clever maze of nearly equivalent overloads. Return type alone cannot distinguish overloads, because a caller might use the invocation without assigning its result."
+            },
+            {
+              "type": "paragraph",
+              "text": "Decompose a program around stable responsibilities: parsing, validation, calculation and display. A very long method with unrelated Boolean switches often signals that those responsibilities have been mixed together. Write the simplest contract first, then add a parameter only when it represents a real input. Test the operation without interactive input or real files when those are not part of its meaning. That makes defects easier to localize and later interfaces easier to add."
+            }
+          ],
+          "referenceIds": [
+            "java-classes",
+            "java-expressions"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-methods-one",
+          "prompt": "Can a method swap two caller reference variables by assigning its own parameters? Why?",
+          "hint": "The parameter receives a copied reference value.",
+          "solution": "No. Reassigning the local parameters changes only those local variables. The method can return a new pair for the caller to assign, or mutate a shared holder with an explicit contract, but ordinary parameter reassignment cannot replace the caller’s variable bindings."
+        },
+        {
+          "id": "java-methods-two",
+          "prompt": "A sum method both asks for keyboard input and prints its answer. How would you make its calculation reusable?",
+          "hint": "Move environment-specific work to the boundary.",
+          "solution": "Have a pure method receive accepted numeric values and return the sum. Let a separate CLI layer read and validate text, call the calculation and display the returned result. Tests can then exercise empty and boundary inputs without simulating a terminal."
+        }
+      ],
+      "recap": [
+        "A signature needs a behavioral contract around it.",
+        "Java passes primitive values and reference values by value.",
+        "Small operations with explicit inputs reduce hidden coupling."
+      ]
+    },
+    {
+      "id": "java-collections",
+      "title": "Arrays, lists, sets, and maps",
+      "summary": "Select data structures by their contracts, including order and mutability.",
+      "objectives": [
+        "Choose an abstraction for a task",
+        "Recognize copies and backed views",
+        "Separate aggregation from ordering"
+      ],
+      "sections": [
+        {
+          "heading": "Choose by the question you need to answer",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An array has a fixed length and indexed elements of one declared component type. A List represents an ordered sequence with a size that may vary depending on the implementation. A Set represents distinct elements, and a Map associates keys with values. Choose the abstraction by the domain question: position, membership or keyed lookup. Turning a reading history into a set changes its meaning by discarding duplicate entries."
+            },
+            {
+              "type": "paragraph",
+              "text": "Generic collections use reference types, so List<Integer> uses wrapper objects rather than a primitive int element type. Boxing and unboxing are convenient conversions but can matter for memory, performance and null behavior. Unboxing a null Integer fails. Do not memorize collection names as if one implementation were always fastest; understand the operations your workload performs and the ordering or mutation contract the application needs."
+            },
+            {
+              "type": "diagram",
+              "layout": "comparison",
+              "title": "Three collection questions",
+              "alt": "A list answers position-and-order questions, a set answers distinct membership questions, and a map answers key-to-value association questions. None replaces all the others.",
+              "nodes": [
+                {
+                  "label": "List",
+                  "detail": "Ordered occurrences; duplicates can matter"
+                },
+                {
+                  "label": "Set",
+                  "detail": "Distinct membership under equality"
+                },
+                {
+                  "label": "Map",
+                  "detail": "One associated value per key"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-list",
+            "java-set",
+            "java-hashmap"
+          ]
+        },
+        {
+          "heading": "Mutability and views require attention",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "ArrayList is a common resizable-array implementation with efficient indexed access and amortized append behavior. Removing near the front shifts later elements. A list created by List.of is unmodifiable and rejects null elements. Arrays.asList returns a fixed-size view backed by the array rather than an ordinary independent growable ArrayList. Those similar-looking creation methods therefore support different operations and sharing behavior."
+            },
+            {
+              "type": "paragraph",
+              "text": "An unmodifiable outer list can still contain references to mutable objects. Likewise, a view can reflect changes made through another reference. Document whether an API returns a live view, a defensive copy or an immutable value structure. The word copy should always prompt the next question: how deep is it? A clear ownership policy prevents more confusion than adding extra collection conversions until one test stops failing."
+            }
+          ],
+          "referenceIds": [
+            "java-arraylist",
+            "java-list",
+            "java-arrays"
+          ]
+        },
+        {
+          "heading": "Count with a mapping, order for display",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A map is a natural representation for accumulating minutes by title. Each accepted record identifies a key and contributes to its total. Decide whether a repeated key combines values, replaces an earlier value or causes an error. HashMap does not promise a display order, so a deterministic report must sort keys or use a structure with the required ordering contract. Ordering is separate from the arithmetic."
+            },
+            {
+              "type": "paragraph",
+              "text": "Test empty collections, repeated keys, missing keys and null values where the selected implementation permits them. Avoid assuming that every Map implementation has the same null policy or iteration behavior. Use interface types in method contracts when callers only need interface operations, and select a concrete implementation where you create the value. That keeps the contract tied to required behavior instead of an incidental implementation choice."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Accumulate values and sort only for presentation",
+              "source": "import java.util.HashMap;\nimport java.util.Map;\nimport java.util.TreeMap;\n\npublic class CollectionsDemo {\n    public static void main(String[] args) {\n        Map<String, Integer> totals = new HashMap<>();\n        totals.merge(\"Python\", 25, Integer::sum);\n        totals.merge(\"Java\", 20, Integer::sum);\n        totals.merge(\"Python\", 35, Integer::sum);\n        System.out.println(new TreeMap<>(totals));\n    }\n}",
+              "output": "{Java=20, Python=60}",
+              "filename": "CollectionsDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-hashmap",
+            "java-list"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-collections-one",
+          "prompt": "Why can List.of(\"Java\").add(\"Python\") fail even though the variable type is List<String>?",
+          "hint": "The interface does not promise that every implementation permits mutation.",
+          "solution": "List.of returns an unmodifiable list, and add throws UnsupportedOperationException. If growth is part of the intended contract, construct an ArrayList from the initial values. Do not remove immutability accidentally when callers should only observe data."
+        },
+        {
+          "id": "java-collections-two",
+          "prompt": "Why should a HashMap-based report sort its keys before asserting exact output text?",
+          "hint": "Lookup semantics do not define display order.",
+          "solution": "HashMap does not guarantee iteration order, so output order can be incidental. Sort the keys or present through a TreeMap when natural key order is the requirement. Keep tests focused on the chosen display contract rather than an observed bucket order."
+        }
+      ],
+      "recap": [
+        "Different collections preserve different information.",
+        "Factory methods, views and copies have different mutation contracts.",
+        "Deterministic presentation needs an explicit order."
+      ]
+    },
+    {
+      "id": "java-objects",
+      "title": "Classes, records, and valid states",
+      "summary": "Use encapsulation to protect meaning rather than to decorate fields.",
+      "objectives": [
+        "Establish invariants in construction",
+        "Explain final and shallow immutability",
+        "Avoid leaking mutable internals"
+      ],
+      "sections": [
+        {
+          "heading": "Put rules beside state",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A class can combine state with operations that preserve its rules. A reading session may require a nonblank title and a nonnegative duration. A constructor establishes those invariants, and every later state-changing method must preserve them. Declaring fields private prevents ordinary outside source code from accessing them directly, but encapsulation is more than mechanically generating getters and setters. A setter that accepts any value can simply move invalid mutation behind a method name."
+            },
+            {
+              "type": "paragraph",
+              "text": "Prefer meaningful operations such as recordSession or reserveSeat over exposing every internal data structure. The method can validate the request, perform the state change atomically at the domain level where appropriate, and return a useful result. Do not return a mutable internal list if callers must not alter it. A getter that leaks a live structure can bypass every carefully written validation method."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "An invariant at every state boundary",
+              "alt": "Construction establishes a valid state, public operations check requests and the resulting state continues to satisfy the same rules. Exposing raw mutation can break this route.",
+              "nodes": [
+                {
+                  "label": "Construction inputs",
+                  "detail": "Untrusted or unchecked values"
+                },
+                {
+                  "label": "Validate",
+                  "detail": "Reject blank titles and invalid durations"
+                },
+                {
+                  "label": "Valid object",
+                  "detail": "The invariant is established"
+                },
+                {
+                  "label": "Public operation",
+                  "detail": "Preserve the rule on every change"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-classes",
+            "java-list"
+          ]
+        },
+        {
+          "heading": "Construction and immutable components",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A constructor has the class name and no declared return type. It prepares a new instance and should reject invalid inputs before exposing an invalid object to callers. Use Objects.requireNonNull for required references and domain-specific checks for their contents. A final field cannot be reassigned after permitted initialization, but an object referenced by that field can still be mutable. Immutability needs the whole reachable state policy, not only a keyword."
+            },
+            {
+              "type": "paragraph",
+              "text": "Records, available in Java 17, are useful for transparent data carriers with generated accessors, equality and representation. A compact constructor can normalize or validate components. Record components are final, yet a record holding a mutable list is not deeply immutable. Consider defensive copies and immutable component types when that is the intended contract. Do not use a record merely to avoid thinking about invariants or the meaning of equality."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "A validated Java 17 record",
+              "source": "import java.util.Objects;\n\npublic class ObjectsDemo {\n    record Session(String title, int minutes) {\n        Session {\n            title = Objects.requireNonNull(title, \"title\").strip();\n            if (title.isEmpty() || minutes < 0) {\n                throw new IllegalArgumentException(\"invalid session\");\n            }\n        }\n    }\n    public static void main(String[] args) {\n        Session session = new Session(\" Java \", 25);\n        System.out.println(session.title() + \": \" + session.minutes());\n    }\n}",
+              "output": "Java: 25",
+              "filename": "ObjectsDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-classes",
+            "java-records",
+            "java-objects"
+          ]
+        },
+        {
+          "heading": "Identity, lifecycle, and simplicity",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Some objects represent values, such as a duration and title pair; others represent entities whose identity persists while state changes, such as a library account. That distinction affects equality and update design. A class is not automatically an entity, and a database identifier is not required for every tiny object. Choose the model that makes the application’s questions easiest to answer correctly."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keep construction side effects modest. Opening network connections or writing files inside every constructor can make object creation unexpectedly slow and hard to test. A factory or explicit application operation may better express work that can fail for environmental reasons. Start with a small validated object, show successful and rejected construction, then add behavior when a genuine state transition appears. A large inheritance diagram is not evidence that the domain model is useful."
+            }
+          ],
+          "referenceIds": [
+            "java-classes",
+            "java-objects"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-objects-one",
+          "prompt": "A field is private final List<String>. Does that prove callers can never observe its contents changing?",
+          "hint": "The field reference and the list object are different state.",
+          "solution": "No. final prevents reassignment of the field, but the list may still mutate, and aliases can expose those changes. Use a defensive copy and an appropriate unmodifiable representation when required, while remembering that mutable elements can still be shared."
+        },
+        {
+          "id": "java-objects-two",
+          "prompt": "Why might a setMinutes method that accepts any int weaken encapsulation?",
+          "hint": "A method boundary should preserve the object’s rules.",
+          "solution": "If negative minutes violate the invariant, an unrestricted setter permits an invalid state just as direct field access would. Validate the transition or expose a meaningful operation whose accepted values and failure behavior are explicit."
+        }
+      ],
+      "recap": [
+        "Encapsulation protects invariants through meaningful operations.",
+        "Final references and deeply immutable values are not the same guarantee.",
+        "Records reduce boilerplate but still need domain validation."
+      ]
+    },
+    {
+      "id": "java-interfaces",
+      "title": "Interfaces, composition, and substitution",
+      "summary": "Model useful capabilities and keep implementation choices behind clear contracts.",
+      "objectives": [
+        "Distinguish composition and inheritance",
+        "Explain dynamic dispatch",
+        "Check behavioral substitutability"
+      ],
+      "sections": [
+        {
+          "heading": "Interfaces describe capabilities",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An interface describes a capability that several implementations can provide. A report formatter might promise to turn a validated summary into text without specifying whether it uses plain text or another representation. The caller depends on the operation it needs, and implementations supply compatible behavior. An interface is valuable when that boundary is meaningful; creating one for every class by habit adds names without necessarily reducing coupling."
+            },
+            {
+              "type": "paragraph",
+              "text": "A class can implement several interfaces, allowing different capabilities without forcing a single inheritance tree to describe every relationship. Use small contracts that explain accepted inputs, output meaning and failure conditions. Matching a method signature is necessary but not sufficient for substitution: an implementation that unexpectedly mutates input or refuses previously valid values can break a caller even though the compiler accepts the type relationship."
+            }
+          ],
+          "referenceIds": [
+            "java-interfaces",
+            "java-classes"
+          ]
+        },
+        {
+          "heading": "Composition versus inheritance",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Composition gives an object collaborators and delegates selected work to them. A report service can receive a Formatter and keep record aggregation separate from presentation. That makes a test double or alternate formatter easy to supply without changing the aggregation logic. The dependency is explicit, and each component’s responsibility can remain small enough to explain in one sentence."
+            },
+            {
+              "type": "paragraph",
+              "text": "Inheritance says that a subclass is usable through its superclass contract and can customize permitted behavior. It is not simply a mechanism for stealing a few useful methods. A subclass that needs to disable most inherited operations may be signaling that the relationship is wrong. Prefer composition when you need one object’s behavior as a component, and use inheritance when a stable behavioral subtype relationship genuinely helps callers."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A stable capability boundary",
+              "alt": "The report service calls an interface contract. Different formatters implement that capability while the aggregation logic remains independent of their concrete class names.",
+              "nodes": [
+                {
+                  "label": "Report service",
+                  "detail": "Needs a formatting capability"
+                },
+                {
+                  "label": "Formatter interface",
+                  "detail": "format(title, minutes) contract"
+                },
+                {
+                  "label": "Plain formatter",
+                  "detail": "One compatible implementation"
+                },
+                {
+                  "label": "Alternative formatter",
+                  "detail": "Another implementation when required"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-interfaces",
+            "java-classes"
+          ]
+        },
+        {
+          "heading": "Dynamic dispatch and a stable boundary",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "For an overridable instance method, the implementation selected at runtime depends on the actual receiver object. This is dynamic dispatch. It differs from overload resolution, which selects among signatures using compile-time information. Static methods are not dynamically overridden in the same way, so avoid treating all methods with the same name as interchangeable dispatch mechanisms. Use the Override annotation to let the compiler check an intended override."
+            },
+            {
+              "type": "paragraph",
+              "text": "The example keeps formatting behind a small interface. The reporting code only knows how to call format, so changing the implementation does not require an if statement for every formatter class. That does not mean you should invent ten implementations in advance. Start with the needed boundary, test its behavioral expectations, and add another implementation when the application has a concrete use for it."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Inject a capability instead of selecting concrete classes",
+              "source": "public class InterfaceDemo {\n    interface Formatter {\n        String format(String title, int minutes);\n    }\n    static final class PlainFormatter implements Formatter {\n        @Override\n        public String format(String title, int minutes) {\n            return title + \": \" + minutes + \" minutes\";\n        }\n    }\n    static String report(Formatter formatter) {\n        return formatter.format(\"Java\", 25);\n    }\n    public static void main(String[] args) {\n        System.out.println(report(new PlainFormatter()));\n    }\n}",
+              "output": "Java: 25 minutes",
+              "filename": "InterfaceDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-interfaces",
+            "java-expressions"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-interfaces-one",
+          "prompt": "A subclass throws UnsupportedOperationException for most operations that its superclass promises. What design question should you ask?",
+          "hint": "Type compatibility alone does not prove a useful behavioral relationship.",
+          "solution": "Ask whether the subclass truly satisfies the parent contract. It may need composition with a smaller capability interface instead of inheritance. Review which operations callers rely on and whether the subtype preserves their accepted inputs, effects and failure expectations."
+        },
+        {
+          "id": "java-interfaces-two",
+          "prompt": "How does passing a Formatter help test a report without checking concrete class names?",
+          "hint": "The report only needs one capability.",
+          "solution": "A test can supply a small implementation that records its arguments or returns a predictable result. The report is checked against the interface behavior rather than a branch for each formatter type. Keep the fake faithful to the same input and output contract."
+        }
+      ],
+      "recap": [
+        "Interfaces expose capabilities and their behavioral expectations.",
+        "Composition makes collaborators explicit and replaceable.",
+        "Dynamic dispatch chooses an overridden implementation from the receiver."
+      ]
+    },
+    {
+      "id": "java-equality",
+      "title": "Equality, hashing, and stable keys",
+      "summary": "Define logical sameness before placing your objects in collections.",
+      "objectives": [
+        "Distinguish identity and value equality",
+        "Preserve the hash contract",
+        "Avoid mutable key state"
+      ],
+      "sections": [
+        {
+          "heading": "Identity and logical equality are different",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Two variables may identify the same object, or they may identify different objects that your domain considers equivalent. The == operator checks reference identity for objects; equals expresses logical equality when the class provides an appropriate implementation. Object’s default equals uses identity. A value-oriented type usually needs equality based on its relevant components, while an entity may define equality through a stable identifier. Decide the meaning before generating methods."
+            },
+            {
+              "type": "paragraph",
+              "text": "A correct equals implementation follows a contract including reflexivity, symmetry, transitivity and consistency while the relevant state is unchanged. It must return false for null. Violating those rules makes ordinary collection behavior confusing because a lookup can depend on which comparison direction or sequence of operations happens to occur. Equality is a domain policy with mathematical obligations, not just a convenient way to make one test pass."
+            }
+          ],
+          "referenceIds": [
+            "java-object",
+            "java-objects"
+          ]
+        },
+        {
+          "heading": "Hashing must agree with equality",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Hash-based collections use a hash value to narrow candidate locations and equality to distinguish matching keys. Equal objects must have equal hash codes. Unequal objects may share a hash code, so a hash is not a unique identifier and must not be treated as a secure fingerprint. When you override equals, implement the corresponding hashCode policy using the same stable equality-relevant state."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not mutate equality-relevant key state while an object is stored in a HashMap or HashSet. A later lookup may search using a different hash and fail to find an entry that is still present. Prefer immutable value keys or stable identifiers. Also distinguish reference aliasing from equality: creating a new key object with the same logical value should still find an equal key if the contract is designed for value lookup."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Hash lookup is a two-part contract",
+              "alt": "A stable key produces a hash used to select candidates. Equality then identifies the matching logical key; collisions do not establish equality.",
+              "nodes": [
+                {
+                  "label": "Lookup key",
+                  "detail": "A value with stable equality-relevant state"
+                },
+                {
+                  "label": "hashCode",
+                  "detail": "Narrow candidate locations"
+                },
+                {
+                  "label": "equals",
+                  "detail": "Identify a logically equal candidate"
+                },
+                {
+                  "label": "Associated value",
+                  "detail": "Return the matching mapping"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-object",
+            "java-hashmap",
+            "java-set"
+          ]
+        },
+        {
+          "heading": "A small record key and a numeric caveat",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A record provides component-based equals and hashCode methods appropriate for many transparent value carriers. The example uses a stable course key, constructs a separate equal key and retrieves the stored value. That demonstrates why a map is keyed by logical meaning rather than necessarily by one object identity. It does not imply every record is automatically a suitable key; mutable components or a poorly chosen domain representation can still undermine the intended semantics."
+            },
+            {
+              "type": "paragraph",
+              "text": "Read the equality contract of library classes as well. BigDecimal equals considers both numeric value and scale, while compareTo can consider differently scaled representations numerically equal. Thus 2.0 and 2.00 illustrate that sorted-collection ordering and hash-based equality can answer subtly different questions. Choose a normalization and comparison policy suitable for the domain instead of assuming every numeric-looking class has exactly the same equality rules."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Separate equal keys can find the same map entry",
+              "source": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class EqualityDemo {\n    record CourseKey(String code) {}\n    public static void main(String[] args) {\n        Map<CourseKey, Integer> minutes = new HashMap<>();\n        minutes.put(new CourseKey(\"java\"), 25);\n        System.out.println(minutes.get(new CourseKey(\"java\")));\n    }\n}",
+              "output": "25",
+              "filename": "EqualityDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-records",
+            "java-bigdecimal"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-equality-one",
+          "prompt": "Can two unequal objects have the same hashCode? What must a hash map do next?",
+          "hint": "Hashing narrows candidates rather than proving identity.",
+          "solution": "Yes. Hash collisions are permitted. The map still uses equality to distinguish candidate keys. A hash code alone is therefore not a unique object ID, and a correct implementation must preserve equal objects having equal hash codes."
+        },
+        {
+          "id": "java-equality-two",
+          "prompt": "Why is changing a key’s courseCode after inserting it into a HashMap dangerous?",
+          "hint": "Lookup uses the current equality/hash behavior, while insertion happened under the old state.",
+          "solution": "The key can move logically to a different hash category without being physically reinserted. A lookup may fail even though the entry remains stored. Use immutable key state or remove and reinsert under a carefully defined update policy."
+        }
+      ],
+      "recap": [
+        "Logical equality must obey a stable contract.",
+        "Equal values need equal hashes; collisions are allowed.",
+        "Immutable keys make lookup behavior easier to trust."
+      ]
+    },
+    {
+      "id": "java-generics",
+      "title": "Generics without incantations",
+      "summary": "Reason about type relationships by tracing what a method may read and write.",
+      "objectives": [
+        "Explain invariance",
+        "Use a bounded reader",
+        "Avoid raw-type leaks"
+      ],
+      "sections": [
+        {
+          "heading": "Generics communicate relationships between types",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A generic type expresses relationships that would otherwise require casts and informal comments. List<String> says the list is intended to contain String references, so an attempt to add an Integer is rejected during ordinary type checking. The benefit is not only saving a cast at retrieval; it also states the producer-and-consumer relationship where data enters the collection. Keep that relationship visible in method signatures."
+            },
+            {
+              "type": "paragraph",
+              "text": "Java generics are invariant: List<Integer> is not a subtype of List<Number>. If it were, code accepting List<Number> could insert a Double into a list that another caller expects to contain only Integer values. This is a type-safety problem even though Integer itself is a subtype of Number. Distinguish a relationship between element types from a relationship between mutable containers of those elements."
+            },
+            {
+              "type": "analogy",
+              "title": "A container contract has two directions",
+              "text": "A tray labeled apples can supply fruit, but a general fruit-delivery service cannot safely place an orange onto that apple-only tray. Reading and writing permissions must both fit the actual container.",
+              "limit": "Generics are a compile-time type relationship, not physical food sorting. Wildcards describe allowed operations through one reference and do not inspect or transform the container at runtime."
+            }
+          ],
+          "referenceIds": [
+            "java-generics",
+            "java-types"
+          ]
+        },
+        {
+          "heading": "Wildcards describe permitted use",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A parameter such as List<? extends Number> can provide Number values to a reader, but the method cannot safely add an arbitrary Number because the actual element subtype is unknown. A parameter such as List<? super Integer> can accept Integer values, while reads are only safely known as Object without further information. These are use-site constraints, not mysterious spellings to memorize without tracing what an unsafe operation would allow."
+            },
+            {
+              "type": "paragraph",
+              "text": "A helpful shorthand is producer extends, consumer super, but apply it to the particular method’s perspective. A source that your method reads is producing values for that method. A destination that your method writes is consuming them. If both reading and writing require exactly one relationship, a named type parameter may communicate it better. Start with the least complicated signature that expresses the actual operation."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Read numeric values without claiming you can insert arbitrary numbers",
+              "source": "import java.util.List;\n\npublic class GenericsDemo {\n    static double total(List<? extends Number> values) {\n        double result = 0;\n        for (Number value : values) {\n            result += value.doubleValue();\n        }\n        return result;\n    }\n    public static void main(String[] args) {\n        System.out.println(total(List.of(2, 3)));\n        System.out.println(total(List.of(1.5, 2.5)));\n    }\n}",
+              "output": "5.0\n4.0",
+              "filename": "GenericsDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-generics",
+            "java-language"
+          ]
+        },
+        {
+          "heading": "Erasure and raw-type escape hatches",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Much generic type information is checked at compile time and implemented through erasure; a generic declaration does not mean every type argument is a distinct runtime container class. Avoid raw types such as plain List because they discard useful checking and can allow incompatible values to enter. A later cast failure may then appear far from the original unsafe write, making the defect harder to diagnose."
+            },
+            {
+              "type": "paragraph",
+              "text": "Some runtime operations have restrictions, such as creating arrays of parameterized types or testing instanceof against a specific non-reifiable type argument. Do not respond to every restriction with an unchecked cast. First reconsider the data representation and whether a simpler collection or helper method expresses the requirement. When advanced interoperability truly needs an unchecked operation, isolate it, document why it is safe and test that boundary rather than spreading warnings across the project."
+            }
+          ],
+          "referenceIds": [
+            "java-types",
+            "java-generics"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-generics-one",
+          "prompt": "Why cannot a method taking List<? extends Number> safely add a Double?",
+          "hint": "The actual list might be a List<Integer>.",
+          "solution": "The wildcard promises that existing elements can be viewed as Number, but it does not reveal the exact accepted subtype for writes. Inserting a Double could violate an Integer-only list’s contract. Reading and writing require different guarantees."
+        },
+        {
+          "id": "java-generics-two",
+          "prompt": "A raw List causes a ClassCastException far from where a wrong value was inserted. What is the first design repair?",
+          "hint": "Restore the type relationship at the write boundary.",
+          "solution": "Use a parameterized collection type and correct method signatures so ordinary compilation rejects incompatible writes. Do not merely add a stronger cast at the failing read; that hides neither the bad value nor the original lost type information."
+        }
+      ],
+      "recap": [
+        "Generics state relationships where values enter and leave APIs.",
+        "Mutable generic containers are invariant for a reason.",
+        "Wildcards express safe use; raw types discard useful evidence."
+      ]
+    },
+    {
+      "id": "java-errors",
+      "title": "Exceptions, resources, and structured input",
+      "summary": "Report expected failures honestly and keep file handling separate from domain logic.",
+      "objectives": [
+        "Explain checked handling rules",
+        "Use try-with-resources",
+        "Distinguish format parsing from validation"
+      ],
+      "sections": [
+        {
+          "heading": "Failure has a type and a context",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Java reports many failures through exceptions. Checked exceptions must be caught or declared by applicable code; unchecked RuntimeException subclasses are not subject to that same compile-time obligation. This distinction is about language handling rules, not a universal ranking of severity or recoverability. An IOException can be an expected missing-file condition, while a NullPointerException often reveals a programming defect that should be fixed rather than hidden."
+            },
+            {
+              "type": "paragraph",
+              "text": "Catch a failure where you can respond usefully. A command boundary can translate an expected invalid file into a clear diagnostic and a nonzero status. A low-level parser may add a record number while preserving the original cause. Catching Exception and pretending the dataset was empty erases important distinctions and can produce a plausible but false successful report. Keep protected operations narrow enough that an unrelated defect is not mislabeled as bad input."
+            }
+          ],
+          "referenceIds": [
+            "java-exceptions",
+            "java-files"
+          ]
+        },
+        {
+          "heading": "Resources have deterministic lifecycles",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An open stream, reader or socket owns resources that should be released promptly. try-with-resources closes AutoCloseable resources when the block exits, including when an exception is thrown. Garbage collection manages object memory; it is not a promise that external resources will be released at the time your application needs them. Prefer the lifecycle construct that directly matches the resource contract."
+            },
+            {
+              "type": "paragraph",
+              "text": "Read and write text with an explicit character encoding when the format defines one. UTF-8 is a common portable choice, but invalid byte sequences and permission failures remain possible. A Path describes a location; it does not prove the file exists or remains unchanged between operations. For untrusted paths or large inputs, add appropriate size, location and concurrency assumptions rather than treating a convenient readAllLines call as a complete security design."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "A reader closes even when processing fails",
+              "source": "import java.io.BufferedReader;\nimport java.io.StringReader;\nimport java.io.IOException;\n\npublic class ResourcesDemo {\n    public static void main(String[] args) throws IOException {\n        String input = \"Java\\t25\\nPython\\t35\\n\";\n        int total = 0;\n        try (BufferedReader reader = new BufferedReader(new StringReader(input))) {\n            String line;\n            while ((line = reader.readLine()) != null) {\n                String[] fields = line.split(\"\\t\", -1);\n                total += Integer.parseInt(fields[1]);\n            }\n        }\n        System.out.println(total);\n    }\n}",
+              "output": "60",
+              "filename": "ResourcesDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-files",
+            "java-autocloseable"
+          ]
+        },
+        {
+          "heading": "Parsing and validation remain separate",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A file reader gives you characters or lines, not validated application records. Specify the input format before writing split calls. Real CSV can contain quoted delimiters and newlines, so splitting on commas is not a general CSV parser. This book’s capstone deliberately uses a restricted tab-separated format with an exact header and no embedded tab characters in titles. The restriction is documented and tested instead of being disguised as full CSV support."
+            },
+            {
+              "type": "paragraph",
+              "text": "For a file update, distinguish complete content generation from replacing an existing destination. Writing directly over a valuable file can leave it truncated if work fails midway. A temporary file and a documented replacement policy can reduce partial-write exposure, while durability, backups and hostile filesystem races need additional treatment. Test missing files, malformed records, encoding problems and destination failures alongside the ordinary successful path."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A trustworthy file boundary",
+              "alt": "Opening and decoding are environmental steps; parsing establishes syntax and validation establishes domain meaning. Only accepted records reach the calculation.",
+              "nodes": [
+                {
+                  "label": "Open resource",
+                  "detail": "A path and permissions may fail"
+                },
+                {
+                  "label": "Decode UTF-8",
+                  "detail": "Bytes become text under a declared format"
+                },
+                {
+                  "label": "Parse record syntax",
+                  "detail": "Identify fields under a restricted grammar"
+                },
+                {
+                  "label": "Validate values",
+                  "detail": "Check titles, ranges and limits"
+                },
+                {
+                  "label": "Use accepted records",
+                  "detail": "Compute a complete result"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-files",
+            "java-exceptions"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-errors-one",
+          "prompt": "Why is catch(Exception e) { return List.of(); } a dangerous file-import fallback?",
+          "hint": "A missing dataset and a genuine empty dataset become indistinguishable.",
+          "solution": "It can hide malformed input, permission errors and programming defects under a successful empty result. Catch the expected failure types at a boundary, preserve their cause when adding context, and expose a failure status instead of claiming that no records existed."
+        },
+        {
+          "id": "java-errors-two",
+          "prompt": "Why does ordinary garbage collection not replace try-with-resources for an open file?",
+          "hint": "Memory lifetime and an external resource’s useful lifetime are different.",
+          "solution": "Garbage collection does not guarantee prompt release at a specific point in control flow. try-with-resources deterministically attempts close when the scope exits, including exceptional exits. The resource still has its own close-failure behavior, which a robust application should understand."
+        }
+      ],
+      "recap": [
+        "Catch where a specific useful response is possible.",
+        "Resource lifetime deserves an explicit scope.",
+        "A parser recognizes a format; a validator enforces application meaning."
+      ]
+    },
+    {
+      "id": "java-streams",
+      "title": "Lambdas, streams, and deliberate pipelines",
+      "summary": "Use functional operations when they make data transformations easier to explain.",
+      "objectives": [
+        "Read a functional interface",
+        "Trace a lazy pipeline",
+        "Avoid unsafe external side effects"
+      ],
+      "sections": [
+        {
+          "heading": "Behavior as a value",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A functional interface has one abstract method and can serve as the target type of a lambda expression. A Predicate<String>, for example, represents a Boolean test of a string. The lambda supplies the behavior while the interface supplies the expected input and result relationship. This can make configurable filtering clearer than creating many tiny named classes, provided the lambda is short enough to understand at the call site."
+            },
+            {
+              "type": "paragraph",
+              "text": "A captured local variable must be final or effectively final. Capturing a reference does not make the referenced object immutable or thread-safe. A lambda that appends to an external mutable list still introduces a side effect and a coordination obligation if it runs concurrently. Keep behavior stateless where practical and do not infer safety from the compact syntax."
+            }
+          ],
+          "referenceIds": [
+            "java-predicate",
+            "java-expressions"
+          ]
+        },
+        {
+          "heading": "A stream is a pipeline, not a container",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A Stream describes a traversal and aggregate operations over a source. Intermediate operations such as filter and map are generally lazy; a terminal operation triggers the relevant processing. The stream does not own a new permanent copy of every element, and a consumed stream is not a reusable collection. Create a new stream from a repeatable source when another traversal is needed."
+            },
+            {
+              "type": "paragraph",
+              "text": "Explain a pipeline from left to right: source, selection, transformation and terminal result. If each stage has a clear responsibility, the code can be more readable than manual accumulator bookkeeping. If it hides nested branching, mutable external state and several unrelated actions, a loop may be better. Some optimizations can elide stages whose effects do not influence the result, so do not rely on incidental side effects in intermediate operations for essential application work."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "A clear sequential pipeline",
+              "source": "import java.util.List;\n\npublic class StreamsDemo {\n    public static void main(String[] args) {\n        List<Integer> minutes = List.of(25, -1, 40, 0);\n        int total = minutes.stream()\n                .filter(value -> value >= 0)\n                .mapToInt(Integer::intValue)\n                .sum();\n        System.out.println(total);\n    }\n}",
+              "output": "65",
+              "filename": "StreamsDemo.java"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A sequential stream pipeline",
+              "alt": "The source provides elements, the filter chooses accepted values, mapping selects the numeric representation and a terminal sum produces one result.",
+              "nodes": [
+                {
+                  "label": "Source",
+                  "detail": "List of duration values"
+                },
+                {
+                  "label": "filter",
+                  "detail": "Keep only values meeting the chosen rule"
+                },
+                {
+                  "label": "mapToInt",
+                  "detail": "Use a primitive numeric stream"
+                },
+                {
+                  "label": "sum",
+                  "detail": "Consume the pipeline into one total"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-stream"
+          ]
+        },
+        {
+          "heading": "Parallel is not a free speed switch",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A parallel stream can introduce concurrency, ordering differences and overhead. It is not automatically faster, especially for tiny inputs, blocking I/O or poorly splittable work. Behavioral parameters should satisfy the stream contract, including noninterference and appropriate statelessness. Appending to an ordinary shared ArrayList from a parallel pipeline is not a safe way to collect results."
+            },
+            {
+              "type": "paragraph",
+              "text": "Choose a collector or terminal operation that expresses the intended aggregate, and measure a representative workload before adding parallel execution. Keep resource-backed streams inside an appropriate try-with-resources scope when their API requires closing. In this foundation, sequential pipelines are enough to learn transformations and reductions without mixing in a concurrency model. Understanding one traversal precisely is more useful than benchmarking an accidental race."
+            }
+          ],
+          "referenceIds": [
+            "java-stream",
+            "java-arraylist"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-streams-one",
+          "prompt": "Why cannot a consumed Stream normally be traversed again like a List?",
+          "hint": "The stream represents an operation pipeline and traversal state.",
+          "solution": "A terminal operation consumes the stream. Obtain a new stream from the original repeatable collection for another traversal, or deliberately materialize results if reuse justifies storage. Do not treat a stream reference as a cached collection."
+        },
+        {
+          "id": "java-streams-two",
+          "prompt": "Why is externalList.add(value) inside a parallel forEach unsafe for an ordinary ArrayList?",
+          "hint": "Several tasks may mutate the same unsynchronized structure.",
+          "solution": "ArrayList does not provide the required concurrent structural-mutation guarantees. Use a suitable stream collection operation or an explicitly designed concurrent structure where its semantics fit. Better still, first determine whether parallelism is useful for this workload at all."
+        }
+      ],
+      "recap": [
+        "Functional interfaces give lambdas a typed contract.",
+        "A stream is a consumable pipeline with lazy stages and a terminal result.",
+        "Parallel execution adds obligations; it does not certify speed or safety."
+      ]
+    },
+    {
+      "id": "java-testing",
+      "title": "Testing and debugging with useful evidence",
+      "summary": "Test contracts, isolate failures, and keep discovered edge cases.",
+      "objectives": [
+        "Write independent expected values",
+        "Separate test levels",
+        "Avoid disabled assertions as validation"
+      ],
+      "sections": [
+        {
+          "heading": "Tests state observable promises",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A useful test controls inputs, invokes a behavior and compares the observation with an independently justified expectation. For a reading total, choose small durations that can be added by hand. Do not calculate the expected result by copying the same production algorithm, because the two sides can share the same bug. Test names should explain the rule being checked rather than the private method or line number they happen to execute."
+            },
+            {
+              "type": "paragraph",
+              "text": "Include successful inputs, boundary inputs and the specified failure cases. A nonnegative-duration validator needs zero, a positive value and a negative rejection. A parser needs a valid row, a missing field and a malformed number. These tests serve as examples for future maintainers as well as alarms for defects. A large test count without meaningful boundaries is weak evidence."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Evidence at several scales",
+              "alt": "Small contract tests isolate calculations; integration checks connect components; a command-level check verifies the actual user-facing invocation.",
+              "nodes": [
+                {
+                  "label": "Unit checks",
+                  "detail": "Small operation with controlled inputs"
+                },
+                {
+                  "label": "Integration checks",
+                  "detail": "Real parser, validator and temporary resource"
+                },
+                {
+                  "label": "Command checks",
+                  "detail": "Arguments, output and exit status"
+                },
+                {
+                  "label": "User observation",
+                  "detail": "Clarity and behavior in the intended workflow"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-language",
+            "java-exceptions"
+          ]
+        },
+        {
+          "heading": "Testing levels and controlled dependencies",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A unit test focuses on a small behavior with controlled collaborators. An integration test checks a meaningful connection such as a real temporary file passing through parsing, validation and aggregation. A command-level test additionally checks arguments, output and status. These layers complement one another. Unit tests alone cannot prove the launcher invokes the intended application path, while a single end-to-end happy path rarely explains exactly which small contract failed."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use temporary directories for filesystem tests and deterministic inputs for calculations. Avoid personal files, the current clock or a real network unless that environmental interaction is specifically under test. Inject a collaborator when it makes a dependency boundary meaningful, not merely to satisfy a testing fashion. Keep test code readable enough that a failed assertion helps you understand the intended behavior quickly."
+            }
+          ],
+          "referenceIds": [
+            "java-files",
+            "java-language"
+          ]
+        },
+        {
+          "heading": "Assertions and a standalone check harness",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The Java assert statement can be disabled at runtime, so do not use it as the only validation of external data. Mature projects commonly use a test framework and a build runner. To keep the capstone dependency-free, this guide also shows a tiny check method that throws AssertionError unconditionally when a test expectation fails. It is a teaching harness, not a replacement for the discovery, reporting and isolation features of a full test framework."
+            },
+            {
+              "type": "paragraph",
+              "text": "When a defect is found, preserve its smallest reproducing input as a regression check, fix the behavior and inspect neighboring cases. Passing tests demonstrate selected contracts under the checked conditions; they do not prove the absence of all defects or establish thread safety. Avoid making an assertion weaker solely to obtain a green result. First determine whether the implementation or the stated requirement is wrong."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "A dependency-free behavioral check",
+              "source": "public class ChecksDemo {\n    static int total(int[] values) {\n        int result = 0;\n        for (int value : values) {\n            if (value < 0) {\n                throw new IllegalArgumentException(\"negative duration\");\n            }\n            result = Math.addExact(result, value);\n        }\n        return result;\n    }\n    static void check(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        check(total(new int[]{20, 40}) == 60, \"two values\");\n        check(total(new int[]{}) == 0, \"empty input\");\n        check(total(new int[]{0}) == 0, \"observed zero\");\n        System.out.println(\"3 checks passed\");\n    }\n}",
+              "output": "3 checks passed",
+              "filename": "ChecksDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-statements",
+            "java-exceptions"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-testing-one",
+          "prompt": "Why should a negative-duration input be rejected with ordinary control flow rather than only assert minutes >= 0?",
+          "hint": "Runtime assertion settings can change.",
+          "solution": "Java assertions may be disabled, so external input could bypass the only check. Use an explicit condition that throws a documented exception or returns a validation result. Assertions can still document internal assumptions during development, but they are not the public input contract."
+        },
+        {
+          "id": "java-testing-two",
+          "prompt": "A unit test for aggregation passes, but the command prints the wrong file’s result. Which additional test level helps?",
+          "hint": "The connection from arguments to the loader was not covered.",
+          "solution": "Add a command or integration test using a temporary input path and a distinctive expected result, then verify arguments, output and status together. Keep the small aggregation tests too, because they isolate a different responsibility."
+        }
+      ],
+      "recap": [
+        "Tests should express behavior with independently justified expectations.",
+        "Unit, integration and command checks answer different questions.",
+        "A regression case keeps a fixed defect from becoming a forgotten story."
+      ]
+    },
+    {
+      "id": "java-concurrency",
+      "title": "A first safe model of concurrency",
+      "summary": "Recognize shared-state risks and manage small tasks with explicit lifecycle rules.",
+      "objectives": [
+        "Distinguish tasks from threads",
+        "Explain a lost update",
+        "Bound and observe task execution"
+      ],
+      "sections": [
+        {
+          "heading": "Tasks, threads, and shared state",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Concurrency means several activities can make progress during overlapping periods; parallelism means work is actually executing at the same time. A thread is one execution mechanism, while a task is a unit of work your program wants completed. Keep those concepts separate. An executor can manage task execution without each caller manually creating and tracking a new thread. That abstraction still needs limits, lifecycle management and a clear policy for failed tasks."
+            },
+            {
+              "type": "paragraph",
+              "text": "Shared mutable state creates coordination problems. Incrementing a plain integer involves reading, computing and writing, so two threads can lose an update when those steps interleave. The fact that a short program often prints the expected total does not prove the operation is safe. Concurrency defects depend on timing and memory visibility as well as the apparent sequence in one source file."
+            },
+            {
+              "type": "analogy",
+              "title": "Two clerks updating one ledger",
+              "text": "If two clerks both read a total of ten, independently add one and each writes eleven, one update disappears. A shared procedure must protect the whole read-modify-write action or avoid the shared update.",
+              "limit": "Thread execution also has language-defined visibility and ordering rules that a paper ledger does not model. The analogy explains a lost update, not the full Java Memory Model."
+            }
+          ],
+          "referenceIds": [
+            "java-executor",
+            "java-atomic"
+          ]
+        },
+        {
+          "heading": "Atomicity, locks, and invariants",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "AtomicInteger provides atomic operations for one integer state, such as incrementAndGet. It does not automatically make a multi-field business operation atomic. A transfer that changes two balances needs a consistency strategy for both changes together; two separate atomic counters can still expose an invalid intermediate relationship. Choose synchronization around the invariant that must hold, rather than around whichever individual field is easiest to protect."
+            },
+            {
+              "type": "paragraph",
+              "text": "A synchronized block or method can provide mutual exclusion and specified visibility guarantees through a shared monitor. Every participant accessing the protected invariant must follow the same locking policy. Holding a lock while performing slow I/O can unnecessarily block unrelated progress, and inconsistent lock ordering can deadlock. Prefer avoiding shared mutable state when results can be computed independently and combined afterward."
+            }
+          ],
+          "referenceIds": [
+            "java-memory",
+            "java-atomic"
+          ]
+        },
+        {
+          "heading": "Bound work and close the executor",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The example uses a fixed-size executor and a small known number of tasks, waits for every Future, and shuts the executor down in finally. Future.get can report task failure through ExecutionException, so do not silently ignore it. Interruption is a cooperation signal; if code cannot handle it fully, preserve the interrupted status when appropriate and let the application decide how to stop. Cancelling a task is not a universal guarantee that arbitrary code has already stopped."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not read this small example as a production job system. A fixed number of worker threads does not automatically mean an unbounded submission queue is safe for unlimited requests. Real services need backpressure, bounded queues, timeouts and a rejection policy. This book uses Java 17 APIs, so it does not assume newer executor AutoCloseable behavior or virtual-thread APIs. Learn those separately with the release-specific documentation when they solve a concrete problem."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Wait for each bounded demonstration task, then shut down",
+              "source": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.Future;\nimport java.util.concurrent.atomic.AtomicInteger;\n\npublic class TasksDemo {\n    public static void main(String[] args) throws Exception {\n        AtomicInteger counter = new AtomicInteger();\n        ExecutorService pool = Executors.newFixedThreadPool(2);\n        try {\n            List<Future<?>> tasks = new ArrayList<>();\n            for (int i = 0; i < 4; i++) {\n                tasks.add(pool.submit(() -> {\n                    counter.incrementAndGet();\n                }));\n            }\n            for (Future<?> task : tasks) {\n                task.get();\n            }\n            System.out.println(counter.get());\n        } finally {\n            pool.shutdown();\n        }\n    }\n}",
+              "output": "4",
+              "filename": "TasksDemo.java"
+            }
+          ],
+          "referenceIds": [
+            "java-executor",
+            "java-memory"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-concurrency-one",
+          "prompt": "Does using two AtomicInteger fields make a transfer between them one atomic business operation?",
+          "hint": "Each field operation can be atomic while the relationship between fields is temporarily inconsistent.",
+          "solution": "No. Updating one counter and then the other is still two operations. If the invariant concerns their combined state, use a coordination strategy covering the whole transition or redesign the state representation. Atomicity must match the business invariant."
+        },
+        {
+          "id": "java-concurrency-two",
+          "prompt": "Why must a program observe submitted Future results instead of only calling shutdown?",
+          "hint": "Task completion and task success are different facts.",
+          "solution": "Shutdown initiates lifecycle behavior but does not tell the caller that every task succeeded. Waiting on and inspecting futures exposes failures and permits a deliberate response. Add timeouts or cancellation policies where the workflow requires a bounded wait."
+        }
+      ],
+      "recap": [
+        "Concurrent progress introduces ordering and visibility obligations.",
+        "Atomic fields do not automatically protect multi-field invariants.",
+        "Executors need bounded workload assumptions and an explicit shutdown policy."
+      ]
+    },
+    {
+      "id": "java-projects",
+      "title": "Project structure, performance, and delivery",
+      "summary": "Keep the build understandable and optimize only a measured, meaningful problem.",
+      "objectives": [
+        "Explain classpath and packaging roles",
+        "Recognize JVM benchmark pitfalls",
+        "Preserve behavior during performance changes"
+      ],
+      "sections": [
+        {
+          "heading": "Organize a project around responsibilities",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Packages group related types and participate in fully qualified names. A source file with package learning.ledger belongs in a matching project structure for ordinary tool conventions, and compiled classes can be written into a separate output directory with javac -d. The classpath tells tools where to find compiled classes and resources. A missing-class error can therefore be an organization or launch configuration problem rather than a defect in the class itself."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use a build tool when dependency resolution, repeatable test execution and packaging justify it. The tool should record a release target and a reproducible workflow, not become an unexplained ritual. This book’s capstone stays in a small dependency-free shape so you can see the underlying compile and run steps. A future migration to Maven or Gradle should preserve the behavior tests rather than silently changing the application contract."
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "caption": "An explicit two-file compile and run workflow",
+              "source": "javac --release 17 -d out ReadingLedger.java ReadingLedgerChecks.java\njava -cp out ReadingLedger sessions.tsv\njava -cp out ReadingLedgerChecks\njar --create --file ledger.jar --main-class ReadingLedger -C out .\njava -jar ledger.jar sessions.tsv",
+              "output": "These commands compile the capstone, run its report and checks, then package and launch a JAR. They require a suitable installed JDK."
+            }
+          ],
+          "referenceIds": [
+            "java-javac",
+            "java-jar"
+          ]
+        },
+        {
+          "heading": "Measure the actual bottleneck",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Performance begins with the number and nature of operations. Repeated linear membership scans can become expensive as records grow, while a suitable set or map may reduce expected lookup work. Choosing a data structure changes memory use, ordering and equality obligations, so preserve those semantics when optimizing. Complexity is a model of growth, not a substitute for observing the intended workload."
+            },
+            {
+              "type": "paragraph",
+              "text": "Java execution can include class loading, compilation by the JVM, warmup and garbage collection. A single stopwatch measurement around a tiny loop can therefore be misleading. Use an appropriate benchmarking harness for serious microbenchmarks and a profiler for a whole application question. State the JDK, data size, warmup policy and measured operation with any result. Do not turn one laptop timing into a universal claim about a collection or language feature."
+            }
+          ],
+          "referenceIds": [
+            "java-arraylist",
+            "java-hashmap",
+            "java-jmh"
+          ]
+        },
+        {
+          "heading": "Memory and operational habits",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Garbage collection reclaims eligible object memory according to runtime behavior; it does not make memory unlimited or release every external resource promptly. Keeping unnecessary references in a long-lived collection can retain objects that are no longer useful. A growing cache needs a size and invalidation policy. Copying large structures for convenience may improve ownership clarity while increasing allocation pressure, so measure the tradeoff instead of assuming a keyword solves it."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keep development habits practical: compile with useful warnings, run tests before packaging, inspect diagnostics rather than suppressing them broadly, and keep secrets out of source code and command examples. A JAR groups classes and resources; it does not automatically bundle a compatible runtime or every external dependency. Know what the receiving user must install, which entry point launches, and how the program reports a failure after deployment."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A repeatable delivery loop",
+              "alt": "Source changes pass compilation and behavioral checks before packaging. A packaged artifact is then exercised through the same user-facing command contract.",
+              "nodes": [
+                {
+                  "label": "Source and configuration",
+                  "detail": "Record the release target"
+                },
+                {
+                  "label": "Compile",
+                  "detail": "Check types and APIs"
+                },
+                {
+                  "label": "Test",
+                  "detail": "Verify contracts and boundary cases"
+                },
+                {
+                  "label": "Package",
+                  "detail": "Group compiled classes and resources"
+                },
+                {
+                  "label": "Run and observe",
+                  "detail": "Check the real launch workflow"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-javac",
+            "java-jar",
+            "java-learn"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-projects-one",
+          "prompt": "Why is a successful JAR creation command not proof that another computer can run the application?",
+          "hint": "Packaging and runtime availability are separate concerns.",
+          "solution": "The other computer still needs a compatible runtime or an explicitly distributed runtime image, correct dependencies and a valid entry point. Exercise the packaged launch command in the intended environment and verify its output and failure status."
+        },
+        {
+          "id": "java-projects-two",
+          "prompt": "Why can a tiny one-run Java benchmark include costs unrelated to the steady-state operation you meant to measure?",
+          "hint": "The JVM and application may still be warming up.",
+          "solution": "Class loading, runtime compilation, initialization and garbage collection can dominate a small measurement. Use a suitable harness and a stated workload for serious comparisons, and profile the whole application before optimizing a guessed hotspot."
+        }
+      ],
+      "recap": [
+        "Build organization should make compile, test and launch reproducible.",
+        "Performance claims need a workload and runtime context.",
+        "Packaging does not remove runtime, dependency or lifecycle requirements."
+      ]
+    },
+    {
+      "id": "java-capstone",
+      "title": "Capstone: a validated reading-ledger application",
+      "summary": "Connect the language and API concepts in a complete tool with a separate contract check program.",
+      "objectives": [
+        "Explain a restricted file format",
+        "Separate I/O and a pure core",
+        "Compile, test and extend one documented workflow"
+      ],
+      "sections": [
+        {
+          "heading": "The complete application contract",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Our Java capstone reads a deliberately restricted tab-separated ledger. The first line must be exactly title followed by one tab and minutes. Every later line contains one nonblank title, one tab and a nonnegative int duration. Titles are trimmed and grouped case-sensitively. Embedded tabs or line breaks are outside this format; it is not a general CSV parser. Empty datasets contain the header only and produce an explicit no-sessions message plus a zero total."
+            },
+            {
+              "type": "paragraph",
+              "text": "The loader caps the file size and line count for this small local exercise, validates all rows before reporting success and uses UTF-8. A byte-size check before readAllLines is a useful classroom bound under a stable local-file assumption, not protection against a hostile concurrent writer. A production upload endpoint would need stronger streaming and access controls. Totals use long and checked addition so numeric overflow cannot silently wrap into a believable answer."
+            }
+          ],
+          "referenceIds": [
+            "java-files",
+            "java-integer",
+            "java-math"
+          ]
+        },
+        {
+          "heading": "Trace the responsibility boundaries",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The Session record validates and normalizes one accepted session. parseLines checks the exact header, row structure and numeric syntax, then constructs validated records. load owns filesystem access. summarize is a pure aggregation over accepted sessions, and render chooses deterministic sorted output. main handles the command boundary and expected errors. These separations let tests exercise most behavior without creating a real file."
+            },
+            {
+              "type": "paragraph",
+              "text": "Trace the fixture: Python 25 and Python 35 combine into 60, while Java 20 forms its own total. TreeMap determines the alphabetical title order for display. An invalid third row prevents any normal report from being printed. The command writes expected failure messages to standard error and exits with status 2. It does not swallow every Throwable, so unexpected programming defects are not mislabeled as an ordinary empty dataset."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "The ledger’s validation-to-report path",
+              "alt": "The loader produces text lines, the parser creates only valid Session objects, and a pure summary is rendered only after all required data succeeds.",
+              "nodes": [
+                {
+                  "label": "Arguments and loader",
+                  "detail": "Choose a file; enforce local exercise limits"
+                },
+                {
+                  "label": "Format parser",
+                  "detail": "Require the exact restricted header and rows"
+                },
+                {
+                  "label": "Session validation",
+                  "detail": "Trim titles; reject invalid duration values"
+                },
+                {
+                  "label": "Pure summary",
+                  "detail": "Combine values with checked arithmetic"
+                },
+                {
+                  "label": "Deterministic report",
+                  "detail": "Sort titles and print only complete results"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "java-hashmap",
+            "java-objects",
+            "java-exceptions"
+          ]
+        },
+        {
+          "heading": "Implementation, checks, and safe extensions",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Save the source as ReadingLedger.java, create sessions.tsv with the shown literal tab separators, and compile with javac --release 17 ReadingLedger.java ReadingLedgerChecks.java. Launch with java ReadingLedger sessions.tsv. The expected report is Java:20 minutes, Python:60 minutes and Total:80 minutes, each on its own line with a space after the colon. The separate check program throws on a failed expectation even when Java assertions are disabled."
+            },
+            {
+              "type": "paragraph",
+              "text": "The included check program covers grouping, empty data, zero duration and rejection of malformed or invalid rows. The example was compiled for Java 17 and run on Temurin 17.0.21.1+2. Command-level checks also confirmed the sample report and explicit failure statuses for a missing path, malformed UTF-8, oversized input and the invalid rows discussed here. Repeat those checks in your own environment, then extend one contract at a time while retaining the original fixtures and failure expectations as regression evidence."
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Complete dependency-free application; Java 17 target",
+              "source": "import java.io.IOException;\nimport java.nio.charset.StandardCharsets;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Objects;\nimport java.util.TreeMap;\n\npublic final class ReadingLedger {\n    static final long MAX_BYTES = 1_000_000;\n    static final int MAX_RECORDS = 10_000;\n\n    record Session(String title, int minutes) {\n        Session {\n            title = Objects.requireNonNull(title, \"title\").strip();\n            if (title.isEmpty() || minutes < 0) {\n                throw new IllegalArgumentException(\"invalid title or duration\");\n            }\n        }\n    }\n\n    static List<Session> parseLines(List<String> lines) {\n        if (lines.isEmpty() || !lines.get(0).equals(\"title\\tminutes\")) {\n            throw new IllegalArgumentException(\"expected header: title<TAB>minutes\");\n        }\n        if (lines.size() - 1 > MAX_RECORDS) {\n            throw new IllegalArgumentException(\"too many records\");\n        }\n        List<Session> sessions = new ArrayList<>();\n        for (int i = 1; i < lines.size(); i++) {\n            String[] fields = lines.get(i).split(\"\\t\", -1);\n            if (fields.length != 2) {\n                throw new IllegalArgumentException(\"row \" + (i + 1) + \": expected 2 fields\");\n            }\n            try {\n                int minutes = Integer.parseInt(fields[1]);\n                sessions.add(new Session(fields[0], minutes));\n            } catch (IllegalArgumentException error) {\n                throw new IllegalArgumentException(\"row \" + (i + 1) + \": \" + error.getMessage(), error);\n            }\n        }\n        return List.copyOf(sessions);\n    }\n\n    static List<Session> load(Path path) throws IOException {\n        if (Files.size(path) > MAX_BYTES) {\n            throw new IllegalArgumentException(\"file exceeds one-megabyte limit\");\n        }\n        return parseLines(Files.readAllLines(path, StandardCharsets.UTF_8));\n    }\n\n    static Map<String, Long> summarize(List<Session> sessions) {\n        Map<String, Long> totals = new TreeMap<>();\n        for (Session session : sessions) {\n            long previous = totals.getOrDefault(session.title(), 0L);\n            totals.put(session.title(), Math.addExact(previous, session.minutes()));\n        }\n        return totals;\n    }\n\n    static String render(Map<String, Long> totals) {\n        StringBuilder result = new StringBuilder();\n        long grandTotal = 0;\n        if (totals.isEmpty()) {\n            result.append(\"No sessions.\\n\");\n        }\n        for (Map.Entry<String, Long> entry : new TreeMap<>(totals).entrySet()) {\n            result.append(entry.getKey()).append(\": \").append(entry.getValue())\n                  .append(\" minutes\\n\");\n            grandTotal = Math.addExact(grandTotal, entry.getValue());\n        }\n        result.append(\"Total: \").append(grandTotal).append(\" minutes\\n\");\n        return result.toString();\n    }\n\n    public static void main(String[] args) {\n        if (args.length != 1) {\n            System.err.println(\"Usage: java ReadingLedger <sessions.tsv>\");\n            System.exit(2);\n            return;\n        }\n        try {\n            List<Session> sessions = load(Path.of(args[0]));\n            String report = render(summarize(sessions));\n            System.out.print(report);\n        } catch (IOException | IllegalArgumentException | ArithmeticException error) {\n            System.err.println(\"Error: \" + error.getMessage());\n            System.exit(2);\n        }\n    }\n}",
+              "output": "Java: 20 minutes\nPython: 60 minutes\nTotal: 80 minutes",
+              "filename": "ReadingLedger.java"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "caption": "Fixture: the separators below are literal tab characters",
+              "source": "title\tminutes\nPython\t25\nJava\t20\nPython\t35",
+              "filename": "sessions.tsv"
+            },
+            {
+              "type": "code",
+              "language": "java",
+              "caption": "Run java ReadingLedgerChecks after compiling both source files",
+              "source": "import java.util.List;\nimport java.util.Map;\n\npublic final class ReadingLedgerChecks {\n    static void check(boolean ok, String message) {\n        if (!ok) {\n            throw new AssertionError(message);\n        }\n    }\n    static void rejects(List<String> lines) {\n        try {\n            ReadingLedger.parseLines(lines);\n            throw new AssertionError(\"expected invalid input\");\n        } catch (IllegalArgumentException expected) {\n            // The parser rejected the invalid contract example.\n        }\n    }\n    public static void main(String[] args) {\n        var rows = ReadingLedger.parseLines(List.of(\n                \"title\\tminutes\", \"Python\\t25\", \" Python \\t35\", \"Java\\t20\"));\n        check(ReadingLedger.summarize(rows).equals(Map.of(\"Python\", 60L, \"Java\", 20L)),\n                \"group and normalize titles\");\n        check(ReadingLedger.render(Map.of()).equals(\"No sessions.\\nTotal: 0 minutes\\n\"),\n                \"empty report\");\n        check(ReadingLedger.parseLines(List.of(\"title\\tminutes\", \"Java\\t0\")).size() == 1,\n                \"zero duration\");\n        rejects(List.of(\"wrong header\"));\n        rejects(List.of(\"title\\tminutes\", \"Java\\t-1\"));\n        rejects(List.of(\"title\\tminutes\", \"Java\\tnot-a-number\"));\n        rejects(List.of(\"title\\tminutes\", \" \\t25\"));\n        rejects(List.of(\"title\\tminutes\", \"Java\\t25\\textra\"));\n        System.out.println(\"8 contract checks passed\");\n    }\n}",
+              "output": "8 contract checks passed",
+              "filename": "ReadingLedgerChecks.java"
+            }
+          ],
+          "referenceIds": [
+            "java-javac",
+            "java-files",
+            "java-exceptions"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "java-capstone-one",
+          "prompt": "Add a minimum-duration filter while ensuring invalid records never disappear silently. State the order of operations and two boundary checks.",
+          "hint": "A filter must operate after full required validation.",
+          "solution": "Parse and validate the threshold, load and validate every source row, then select sessions meeting the threshold before aggregation. Test a session exactly on the threshold and a malformed below-threshold record. The malformed record must still cause failure instead of being skipped before validation."
+        },
+        {
+          "id": "java-capstone-two",
+          "prompt": "Add a new report format through the Formatter interface idea. Which existing tests should remain unchanged?",
+          "hint": "Aggregation and presentation are distinct contracts.",
+          "solution": "Keep parser, Session validation and summarize checks unchanged. Add output-specific tests for the new formatter and a command-level check for its selection option. If changing presentation forces you to rewrite aggregation expectations, inspect whether the responsibilities have become unnecessarily coupled."
+        }
+      ],
+      "recap": [
+        "A complete application makes format limits and error statuses explicit.",
+        "Pure calculations and deterministic output simplify verification.",
+        "Compile for the stated release and repeat the contract and command-level checks in your own environment."
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "id": "java-check-1",
+      "chapterId": "java-execution",
+      "question": "Which tool compiles the source in this guide?",
+      "options": [
+        "jar",
+        "javac",
+        "javadoc only",
+        "The text editor itself"
+      ],
+      "answerIndex": 1,
+      "explanation": "javac checks and compiles source; the java launcher starts execution."
+    },
+    {
+      "id": "java-check-2",
+      "chapterId": "java-values",
+      "question": "What is the value of (double)(7 / 2)?",
+      "options": [
+        "3.0",
+        "3.5",
+        "7.0",
+        "A compile error in all cases"
+      ],
+      "answerIndex": 0,
+      "explanation": "Integer division happens before the outer conversion, so the lost fraction cannot be recovered."
+    },
+    {
+      "id": "java-check-3",
+      "chapterId": "java-text",
+      "question": "Which operation normally compares String contents?",
+      "options": [
+        "==",
+        "hashCode alone",
+        "equals",
+        "Reference reassignment"
+      ],
+      "answerIndex": 2,
+      "explanation": "equals expresses content equality; reference identity and hashing answer different questions."
+    },
+    {
+      "id": "java-check-4",
+      "chapterId": "java-flow",
+      "question": "For an array of length n, which final nonnegative index is ordinarily valid when n > 0?",
+      "options": [
+        "n",
+        "n + 1",
+        "Always 0 only",
+        "n - 1"
+      ],
+      "answerIndex": 3,
+      "explanation": "The indices begin at zero and end one before the length."
+    },
+    {
+      "id": "java-check-5",
+      "chapterId": "java-methods",
+      "question": "How does Java pass an object argument?",
+      "options": [
+        "By copying the entire object automatically",
+        "By copying the reference value",
+        "By allowing direct caller-variable rebinding",
+        "By converting it to text"
+      ],
+      "answerIndex": 1,
+      "explanation": "The parameter receives a reference value copy. Shared-object mutation can still be observed."
+    },
+    {
+      "id": "java-check-6",
+      "chapterId": "java-collections",
+      "question": "Which statement about List.of is correct?",
+      "options": [
+        "It returns an unmodifiable list",
+        "It always returns a growable ArrayList",
+        "It guarantees deep immutability of all elements",
+        "It permits every mutation"
+      ],
+      "answerIndex": 0,
+      "explanation": "The outer list is unmodifiable; element mutability remains a separate matter."
+    },
+    {
+      "id": "java-check-7",
+      "chapterId": "java-objects",
+      "question": "What does a final reference field guarantee by itself?",
+      "options": [
+        "Every reachable object is deeply immutable",
+        "The object is thread-safe",
+        "The field cannot be reassigned after permitted initialization",
+        "The reference must never be null"
+      ],
+      "answerIndex": 2,
+      "explanation": "Final assignment rules do not recursively freeze the referenced object or validate nullability."
+    },
+    {
+      "id": "java-check-8",
+      "chapterId": "java-interfaces",
+      "question": "Which fact is insufficient by itself for behavioral substitution?",
+      "options": [
+        "The implementation preserves accepted inputs",
+        "The implementation preserves documented effects",
+        "The implementation preserves failure expectations",
+        "The compiler accepts the interface type"
+      ],
+      "answerIndex": 3,
+      "explanation": "A matching type relationship still needs a compatible behavioral contract."
+    },
+    {
+      "id": "java-check-9",
+      "chapterId": "java-equality",
+      "question": "What must hold when two objects are equal according to equals?",
+      "options": [
+        "They must be the same reference",
+        "Their hash codes must be equal",
+        "They must have different hashes",
+        "Their toString output defines equality"
+      ],
+      "answerIndex": 1,
+      "explanation": "Equal objects need equal hashes. Unequal objects may still collide."
+    },
+    {
+      "id": "java-check-10",
+      "chapterId": "java-generics",
+      "question": "Why is List<Integer> not a subtype of List<Number>?",
+      "options": [
+        "A Number-accepting writer could insert a Double",
+        "Integer is not a Number",
+        "Java has no generic checking",
+        "Lists contain only primitives"
+      ],
+      "answerIndex": 0,
+      "explanation": "Container invariance prevents writes that violate the narrower element contract."
+    },
+    {
+      "id": "java-check-11",
+      "chapterId": "java-errors",
+      "question": "What does try-with-resources primarily express?",
+      "options": [
+        "A guarantee that all code succeeds",
+        "A replacement for input validation",
+        "A resource scope with close behavior on exit",
+        "Automatic retry of every exception"
+      ],
+      "answerIndex": 2,
+      "explanation": "It manages AutoCloseable lifecycles; it does not validate data or suppress the need to handle failures."
+    },
+    {
+      "id": "java-check-12",
+      "chapterId": "java-streams",
+      "question": "What generally triggers work in a lazy stream pipeline?",
+      "options": [
+        "Declaring any local variable",
+        "Creating a second reference",
+        "Calling toString on the source",
+        "A terminal operation"
+      ],
+      "answerIndex": 3,
+      "explanation": "Terminal operations consume the pipeline according to its semantics."
+    },
+    {
+      "id": "java-check-13",
+      "chapterId": "java-testing",
+      "question": "Why is assert unsuitable as the only validation of untrusted input?",
+      "options": [
+        "It is always too slow",
+        "It may be disabled at runtime",
+        "It only accepts strings",
+        "It always catches every exception"
+      ],
+      "answerIndex": 1,
+      "explanation": "Public validation must remain effective regardless of assertion enablement."
+    },
+    {
+      "id": "java-check-14",
+      "chapterId": "java-concurrency",
+      "question": "Does one AtomicInteger automatically make a two-field business invariant atomic?",
+      "options": [
+        "No; coordination must cover the whole invariant",
+        "Yes, even for unrelated fields",
+        "Only when printed",
+        "Only if its name includes atomic"
+      ],
+      "answerIndex": 0,
+      "explanation": "Atomic single-variable operations do not combine independent field changes into one transaction."
+    },
+    {
+      "id": "java-check-15",
+      "chapterId": "java-projects",
+      "question": "Which claim about a JAR is accurate?",
+      "options": [
+        "It always includes a full runtime",
+        "It proves all tests passed",
+        "It groups classes/resources but has separate runtime requirements",
+        "It removes classpath and entry-point concerns in every deployment"
+      ],
+      "answerIndex": 2,
+      "explanation": "Packaging is distinct from compatible runtime availability and dependency/launch correctness."
+    },
+    {
+      "id": "java-check-16",
+      "chapterId": "java-capstone",
+      "question": "Why validate the complete required input before printing a complete report?",
+      "options": [
+        "To avoid using types",
+        "To hide malformed records",
+        "To eliminate failure statuses",
+        "To avoid partial output looking like full success"
+      ],
+      "answerIndex": 3,
+      "explanation": "A later bad record should not leave earlier results presented as a complete successful report."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "JDK",
+      "definition": "Development kit including the compiler and other Java tools.",
+      "chapterId": "java-execution"
+    },
+    {
+      "term": "JVM",
+      "definition": "Runtime machine that loads and executes class bytecode under Java semantics.",
+      "chapterId": "java-execution"
+    },
+    {
+      "term": "Bytecode",
+      "definition": "Instructions stored in class files for execution by a JVM.",
+      "chapterId": "java-execution"
+    },
+    {
+      "term": "Primitive",
+      "definition": "A language-defined non-reference value type such as int or boolean.",
+      "chapterId": "java-values"
+    },
+    {
+      "term": "Reference",
+      "definition": "A value identifying an object or representing null.",
+      "chapterId": "java-values"
+    },
+    {
+      "term": "Overflow",
+      "definition": "An arithmetic result outside the representable numeric range.",
+      "chapterId": "java-values"
+    },
+    {
+      "term": "Boxing",
+      "definition": "Conversion between a primitive value and a corresponding wrapper representation.",
+      "chapterId": "java-collections"
+    },
+    {
+      "term": "Null",
+      "definition": "Reference value that identifies no object.",
+      "chapterId": "java-values"
+    },
+    {
+      "term": "UTF-16 code unit",
+      "definition": "A16-bit unit used in the Java String representation model.",
+      "chapterId": "java-text"
+    },
+    {
+      "term": "Invariant",
+      "definition": "Rule that valid state or repeated operations preserve.",
+      "chapterId": "java-flow"
+    },
+    {
+      "term": "Parameter",
+      "definition": "Local input variable declared by a method.",
+      "chapterId": "java-methods"
+    },
+    {
+      "term": "Pass-by-value",
+      "definition": "Calling rule that supplies copied argument values to parameters.",
+      "chapterId": "java-methods"
+    },
+    {
+      "term": "Overloading",
+      "definition": "Several methods sharing a name with different applicable parameter signatures.",
+      "chapterId": "java-methods"
+    },
+    {
+      "term": "List",
+      "definition": "Collection abstraction representing an ordered sequence.",
+      "chapterId": "java-collections"
+    },
+    {
+      "term": "Set",
+      "definition": "Collection abstraction representing distinct elements under equality.",
+      "chapterId": "java-collections"
+    },
+    {
+      "term": "Map",
+      "definition": "Association of keys with values.",
+      "chapterId": "java-collections"
+    },
+    {
+      "term": "Defensive copy",
+      "definition": "A deliberate copy preventing unwanted sharing through an API boundary.",
+      "chapterId": "java-objects"
+    },
+    {
+      "term": "Record",
+      "definition": "A transparent data-carrier class form with generated component-oriented members.",
+      "chapterId": "java-objects"
+    },
+    {
+      "term": "Encapsulation",
+      "definition": "Designing access and operations to preserve internal rules.",
+      "chapterId": "java-objects"
+    },
+    {
+      "term": "Interface",
+      "definition": "A declared capability contract implemented by classes.",
+      "chapterId": "java-interfaces"
+    },
+    {
+      "term": "Composition",
+      "definition": "Combining behavior through collaborators rather than subclassing.",
+      "chapterId": "java-interfaces"
+    },
+    {
+      "term": "Dynamic dispatch",
+      "definition": "Runtime selection of an overridden instance method based on the receiver.",
+      "chapterId": "java-interfaces"
+    },
+    {
+      "term": "Hash collision",
+      "definition": "Different keys producing the same hash value.",
+      "chapterId": "java-equality"
+    },
+    {
+      "term": "Invariance",
+      "definition": "Absence of an automatic subtype relationship between mutable generic containers of related element types.",
+      "chapterId": "java-generics"
+    },
+    {
+      "term": "Wildcard",
+      "definition": "A type-use form expressing a bounded or unknown generic argument.",
+      "chapterId": "java-generics"
+    },
+    {
+      "term": "Erasure",
+      "definition": "Translation strategy removing much generic type-argument detail after compile-time checking.",
+      "chapterId": "java-generics"
+    },
+    {
+      "term": "Checked exception",
+      "definition": "Exception subject to applicable compile-time catch-or-declare rules.",
+      "chapterId": "java-errors"
+    },
+    {
+      "term": "AutoCloseable",
+      "definition": "Resource contract supporting explicit close behavior.",
+      "chapterId": "java-errors"
+    },
+    {
+      "term": "Functional interface",
+      "definition": "An interface with one abstract method usable as a lambda target.",
+      "chapterId": "java-streams"
+    },
+    {
+      "term": "Terminal operation",
+      "definition": "A stream operation that consumes a pipeline into a result or effect.",
+      "chapterId": "java-streams"
+    },
+    {
+      "term": "Regression check",
+      "definition": "An executable example preserving a previously fixed behavior.",
+      "chapterId": "java-testing"
+    },
+    {
+      "term": "Atomicity",
+      "definition": "An operation’s indivisibility under its stated concurrency model.",
+      "chapterId": "java-concurrency"
+    },
+    {
+      "term": "Executor",
+      "definition": "Abstraction managing the execution of submitted tasks.",
+      "chapterId": "java-concurrency"
+    },
+    {
+      "term": "Future",
+      "definition": "Handle for observing a submitted computation’s result, completion or failure.",
+      "chapterId": "java-concurrency"
+    },
+    {
+      "term": "Classpath",
+      "definition": "Search configuration used to locate classes and resources.",
+      "chapterId": "java-projects"
+    },
+    {
+      "term": "JAR",
+      "definition": "Archive grouping Java classes and resources with optional launch metadata.",
+      "chapterId": "java-projects"
+    }
+  ],
+  "references": [
+    {
+      "id": "java-learn",
+      "title": "Dev.java learning index",
+      "url": "https://dev.java/learn/",
+      "provider": "Oracle Java developer education",
+      "kind": "docs",
+      "why": "Official structured routes into Java; rolling index may include features newer than this edition."
+    },
+    {
+      "id": "java-javac",
+      "title": "Java 17 javac command",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/specs/man/javac.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Compiler invocation, release targets, output and classpath behavior."
+    },
+    {
+      "id": "java-language",
+      "title": "Java Language Specification, JavaSE 17 edition",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/index.html",
+      "provider": "Oracle and Java language specification authors",
+      "kind": "docs",
+      "why": "Normative language rules when tutorial shorthand is insufficient."
+    },
+    {
+      "id": "java-types",
+      "title": "Java 17 specification: types, values and variables",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Primitive/reference values, generics and variable rules."
+    },
+    {
+      "id": "java-classes",
+      "title": "Java 17 specification: classes",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Fields, methods, constructors and class inheritance."
+    },
+    {
+      "id": "java-records",
+      "title": "Java 17 specification: record classes",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.10",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Record components, constructors and generated members."
+    },
+    {
+      "id": "java-statements",
+      "title": "Java 17 specification: statements",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Control flow, resource scopes and assertions."
+    },
+    {
+      "id": "java-expressions",
+      "title": "Java 17 specification: expressions",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Evaluation, conversions, method invocation and lambdas."
+    },
+    {
+      "id": "java-interfaces",
+      "title": "Java 17 specification: interfaces",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-9.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Capabilities, interface methods and inheritance relationships."
+    },
+    {
+      "id": "java-exceptions",
+      "title": "Java 17 specification: exceptions",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-11.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Checked and unchecked exception handling rules."
+    },
+    {
+      "id": "java-memory",
+      "title": "Java 17 specification: threads and locks",
+      "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "The formal memory-model and synchronization rules beyond this introductory chapter."
+    },
+    {
+      "id": "java-string",
+      "title": "Java 17 String API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Text immutability, UTF-16 representation and content operations."
+    },
+    {
+      "id": "java-objects",
+      "title": "Java 17 Objects API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Objects.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Null checking and equality helper contracts."
+    },
+    {
+      "id": "java-object",
+      "title": "Java 17 Object API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "equals and hashCode requirements."
+    },
+    {
+      "id": "java-math",
+      "title": "Java 17 Math API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Math.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Checked arithmetic operations and numerical behavior."
+    },
+    {
+      "id": "java-integer",
+      "title": "Java 17 Integer API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Integer.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Parsing, numeric range and wrapper behavior."
+    },
+    {
+      "id": "java-bigdecimal",
+      "title": "Java 17 BigDecimal API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/math/BigDecimal.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Decimal representation, rounding, equality and comparison."
+    },
+    {
+      "id": "java-locale",
+      "title": "Java 17 Locale API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Locale.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Locale-sensitive behavior and the root locale."
+    },
+    {
+      "id": "java-list",
+      "title": "Java 17 List API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Sequence contracts and unmodifiable factories."
+    },
+    {
+      "id": "java-arraylist",
+      "title": "Java 17 ArrayList API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ArrayList.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Resizable-array behavior, complexity and synchronization caveats."
+    },
+    {
+      "id": "java-set",
+      "title": "Java 17 Set API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Set.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Distinct membership and equality obligations."
+    },
+    {
+      "id": "java-hashmap",
+      "title": "Java 17 HashMap API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/HashMap.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Hash-based lookup, ordering limits and shared access."
+    },
+    {
+      "id": "java-arrays",
+      "title": "Java 17 Arrays API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Arrays.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Array utilities and backed-list behavior."
+    },
+    {
+      "id": "java-generics",
+      "title": "Dev.java generics and functional-programming learning route",
+      "url": "https://dev.java/learn/language/fp/",
+      "provider": "Oracle Java developer education",
+      "kind": "docs",
+      "why": "Further guided study after the foundational wildcard explanation; rolling content."
+    },
+    {
+      "id": "java-files",
+      "title": "Java 17 Files API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Files.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "File operations, text reading and resource-related behavior."
+    },
+    {
+      "id": "java-autocloseable",
+      "title": "Java 17 AutoCloseable API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/AutoCloseable.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "The resource lifecycle contract used by try-with-resources."
+    },
+    {
+      "id": "java-predicate",
+      "title": "Java 17 Predicate API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Predicate.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "A small functional interface with Boolean output."
+    },
+    {
+      "id": "java-stream",
+      "title": "Java 17 Stream API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/Stream.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Laziness, stream consumption, side effects and parallel obligations."
+    },
+    {
+      "id": "java-executor",
+      "title": "Java 17 ExecutorService API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ExecutorService.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Task submission, futures, shutdown and interruption."
+    },
+    {
+      "id": "java-atomic",
+      "title": "Java 17 AtomicInteger API",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Atomic single-integer operations and their scope."
+    },
+    {
+      "id": "java-jar",
+      "title": "Java 17 jar command",
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/specs/man/jar.html",
+      "provider": "Oracle",
+      "kind": "docs",
+      "why": "Archive creation and main-entry metadata."
+    },
+    {
+      "id": "java-jmh",
+      "title": "OpenJDK Java Microbenchmark Harness",
+      "url": "https://github.com/openjdk/jmh",
+      "provider": "OpenJDK Code Tools project",
+      "kind": "docs",
+      "why": "A suitable starting point for serious JVM microbenchmark methodology."
+    },
+    {
+      "id": "java-video",
+      "title": "Inside Java Newscast: official video explanations",
+      "url": "https://inside.java/newscast",
+      "provider": "Oracle Java developer relations",
+      "kind": "video-course",
+      "why": "Optional official short-form video discussions; choose an episode matching your JDK and topic rather than assuming every feature is in Java 17."
+    },
+    {
+      "id": "ol-java",
+      "title": "Continue in the OpenLearning Java library",
+      "url": "https://ankit-kotnala.github.io/OpenLearning/courses/java/",
+      "provider": "OpenLearning",
+      "kind": "docs",
+      "why": "Platform chapters, practice and community improvement links."
+    }
+  ]
+}

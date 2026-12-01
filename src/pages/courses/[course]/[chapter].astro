@@ -1,0 +1,40 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ReadingNavigation from '../../../components/ReadingNavigation.astro';
+import { starterChapters, curriculumCourses, courseChapters, courseQuestions, type StarterChapter } from '../../../data/library';
+import { siteUrl } from '../../../utils/paths';
+import { repositoryUrl } from '../../../data/community';
+export function getStaticPaths() { return starterChapters.map(chapter => ({ params: { course: chapter.courseId, chapter: chapter.id }, props: { chapter } })); }
+const { chapter } = Astro.props as { chapter: StarterChapter };
+const course = curriculumCourses.find(course => course.id === chapter.courseId)!;
+const siblings = courseChapters(course.id);
+const position = siblings.findIndex(item => item.id === chapter.id);
+const previous = siblings[position - 1], next = siblings[position + 1];
+const minutes = Math.max(3, Math.ceil(chapter.sections.flatMap(section => section.paragraphs).join(' ').split(/\s+/).length / 180));
+---
+<SiteLayout title={`${chapter.title} · OpenLearning`} description={chapter.summary}>
+  <div class="shell course-overview research-course reading-workspace" data-reading-workspace data-reading-progress-id={`chapter-${chapter.id}`}>
+    <Breadcrumbs items={[{ label: 'Courses', href: '/paths/' }, { label: course.title, href: `/courses/${course.id}/` }, { label: chapter.title }]} />
+    <div class="research-layout reading-layout">
+      <aside class="reading-sidebar"><ReadingNavigation course={course} chapter={chapter} siblings={siblings} /></aside>
+      <details class="reading-mobile-navigation"><summary>Chapters & contents <span>{position + 1} of {siblings.length}</span></summary><ReadingNavigation course={course} chapter={chapter} siblings={siblings} /></details>
+      <article class="research-main research-article">
+        <div class="reading-toolbar" aria-label="Reading controls">
+          <span>{minutes} min read</span>
+          <div><button type="button" data-reading-smaller aria-label="Decrease text size">A−</button><button type="button" data-reading-larger aria-label="Increase text size">A+</button><button type="button" data-reading-focus aria-pressed="false">Focus mode</button></div>
+        </div>
+        <header class="course-intro"><div class="course-intro-kicker"><span>{course.title}</span><span class="research-status">Community draft</span></div><h1>{chapter.title}</h1><p class="course-description">{chapter.summary}</p></header>
+        <div class="research-objectives"><strong>What you’ll learn</strong><ul>{chapter.objectives.map(objective => <li>{objective}</li>)}</ul></div>
+        {chapter.sections.map((section,index) => <section id={`section-${index + 1}`}><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.code && <figure class="reading-code"><figcaption>{section.code.language} · Worked example</figcaption><pre tabindex="0" aria-label={`${section.code.language} example`}><code>{section.code.source}</code></pre></figure>}</section>)}
+        <section id="try-it"><h2>Try it yourself</h2><p>{chapter.exercise.prompt}</p><details class="research-module"><summary>Show a possible solution</summary><p class="research-solution">{chapter.exercise.solution}</p></details></section>
+        <section id="chapter-practice" class="reading-checkpoint"><h2>Put the idea to work</h2><p>Try {courseQuestions(course.id).length} questions across {course.title.toLowerCase()}. Check your reasoning, read the explanation, then revisit anything that needs another pass.</p><a class="button button-outline" href={siteUrl(`/practice/?course=${course.id}`)}>Practise this subject</a></section>
+        <section id="sources"><h2>Go to the source</h2><p>Use these primary references to explore the details and check version-specific behaviour.</p><ul class="reading-sources">{chapter.references.map(reference => <li><a href={reference.url} target="_blank" rel="noreferrer">{reference.label}</a></li>)}</ul></section>
+        <div class="reading-completion"><button class="button button-lime" type="button" data-reading-complete>Mark chapter as read</button><p>Saved in this browser. Signed-in progress syncs to your account.</p></div>
+        <nav class="reading-next" aria-label="Continue reading">{previous ? <a href={siteUrl(`/courses/${course.id}/${previous.id}/`)}><small>Previous chapter</small><strong>{previous.title}</strong></a> : <a href={siteUrl(`/courses/${course.id}/`)}><small>Course overview</small><strong>{course.title}</strong></a>}{next ? <a href={siteUrl(`/courses/${course.id}/${next.id}/`)}><small>Next chapter</small><strong>{next.title}</strong></a> : <a href={siteUrl(`/practice/?course=${course.id}`)}><small>Keep learning</small><strong>Practise this subject</strong></a>}</nav>
+        <footer class="research-credits"><p>Original learning material · CC BY-SA 4.0. This community draft is open for review.</p><a href={`${repositoryUrl}/edit/main/content-library/lesson-drafts.json`} target="_blank" rel="noreferrer">Improve this chapter on GitHub</a></footer>
+      </article>
+    </div>
+  </div>
+  <script>import '../../../scripts/reading-experience';</script>
+</SiteLayout>

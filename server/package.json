@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env dev.mjs",
     "init-db": "node --env-file-if-exists=.env scripts/init-db.mjs",
+    "import-library": "node --env-file-if-exists=.env scripts/import-library.mjs",
     "test": "node --test"
   },
   "dependencies": {

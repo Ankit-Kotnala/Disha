@@ -1,0 +1,15 @@
+{
+  "status": "verified",
+  "database": "openlearning",
+  "importedAt": "2026-11-30T22:19:31.514Z",
+  "collections": {
+    "learning_courses": 29,
+    "learning_lesson_plans": 467,
+    "learning_lesson_drafts": 40,
+    "learning_resources": 142,
+    "learning_study_guides": 8,
+    "learning_questions": 126,
+    "learning_study_books": 8
+  },
+  "importId": "f96e71f9544fa8f0ac56ac99c215a8e8a58f22a8029ef0d39aa609e92644600c"
+}

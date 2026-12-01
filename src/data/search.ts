@@ -1,7 +1,9 @@
 import { getPath, lessons, paths, topics } from "./learning";
+import { curriculumCourses, starterChapters, studyGuides } from './library';
 
 // Keep the full search page and the landing-page suggestions in sync as the library grows.
 export const searchEntries = [
+  {title:'Study guides',description:'Illustrated technology books with worked examples, exercises, solutions, and video references.',type:'Library',href:'/study-guides/',context:'Read online or download PDF',external:false,search:'study guides pdf books illustrated diagrams offline download notes'},
   ...lessons.map((lesson) => ({
     title: lesson.title,
     description: lesson.summary,
@@ -24,9 +26,12 @@ export const searchEntries = [
     title: topic.name,
     description: topic.description,
     type: "Topic",
-    href: topic.pathSlug ? `/paths/${topic.pathSlug}/` : topic.resource ?? "/contribute/",
-    context: topic.pathSlug ? topic.category : topic.resource ? "External resource" : "Coming soon · suggest this topic",
-    external: !topic.pathSlug && Boolean(topic.resource),
+    href: topic.courseHref ?? (topic.pathSlug ? `/paths/${topic.pathSlug}/` : topic.resource ?? "/contribute/"),
+    context: topic.courseHref ? 'Learning library' : topic.pathSlug ? topic.category : topic.resource ? "External resource" : "Coming soon · suggest this topic",
+    external: !topic.courseHref && !topic.pathSlug && Boolean(topic.resource),
     search: `${topic.name} ${topic.category} ${topic.description}`.toLowerCase(),
   })),
+  ...curriculumCourses.map(course => ({ title: course.title, description: course.description, type: 'Library', href: `/courses/${course.id}/`, context: 'Curriculum & references', external: false, search: [course.title,course.description, ...course.modules.flatMap(module => module.lessons.map(lesson => lesson.title))].join(' ').toLowerCase() })),
+  ...starterChapters.map(chapter => ({ title: chapter.title, description: chapter.summary, type: 'Chapter', href: `/courses/${chapter.courseId}/${chapter.id}/`, context: 'Community draft', external: false, search: [chapter.title,chapter.summary,chapter.courseId,...chapter.objectives].join(' ').toLowerCase() })),
+  ...studyGuides.map(guide => ({ title: guide.title, description: guide.description, type: 'PDF', href: guide.href, context: 'Downloadable study guide', external: false, search: [guide.title,guide.courseId,'pdf study guide notes download'].join(' ').toLowerCase() })),
 ];

@@ -1,0 +1,157 @@
+{
+  "runtime": "openjdk version \"17.0.21.1\" 2026-11-17\nOpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)\nOpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)",
+  "officialAsset": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_aarch64_mac_hotspot_17.0.21.1_2.tar.gz",
+  "checksum": "2a88ccb044a8fb00957be93245da6357c11b55717511509d147cbcc5d93b2109",
+  "downloadBytes": 186220273,
+  "compilationExitCode": 0,
+  "compilerOutput": "",
+  "sourceBlocks": 16,
+  "runs": [
+    {
+      "class": "Hello",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "Study minutes: 75",
+      "stderr": ""
+    },
+    {
+      "class": "ValuesDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "3\n3.5\n3.0\n-2147483648",
+      "stderr": ""
+    },
+    {
+      "class": "TextDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "false\ntrue\njava: 25",
+      "stderr": ""
+    },
+    {
+      "class": "FlowDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "65",
+      "stderr": ""
+    },
+    {
+      "class": "CallsDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "[Python, Java]",
+      "stderr": ""
+    },
+    {
+      "class": "CollectionsDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "{Java=20, Python=60}",
+      "stderr": ""
+    },
+    {
+      "class": "ObjectsDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "Java: 25",
+      "stderr": ""
+    },
+    {
+      "class": "InterfaceDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "Java: 25 minutes",
+      "stderr": ""
+    },
+    {
+      "class": "EqualityDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "25",
+      "stderr": ""
+    },
+    {
+      "class": "GenericsDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "5.0\n4.0",
+      "stderr": ""
+    },
+    {
+      "class": "ResourcesDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "60",
+      "stderr": ""
+    },
+    {
+      "class": "StreamsDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "65",
+      "stderr": ""
+    },
+    {
+      "class": "ChecksDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "3 checks passed",
+      "stderr": ""
+    },
+    {
+      "class": "TasksDemo",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "4",
+      "stderr": ""
+    },
+    {
+      "class": "ReadingLedgerChecks",
+      "exitCode": 0,
+      "expectedOutputMatched": true,
+      "stdout": "8 contract checks passed",
+      "stderr": ""
+    }
+  ],
+  "capstone": {
+    "exitCode": 0,
+    "stdout": "Java: 20 minutes\nPython: 60 minutes\nTotal: 80 minutes\n",
+    "passed": true
+  },
+  "failureCases": [
+    {
+      "case": "negative",
+      "passed": true
+    },
+    {
+      "case": "nonnumeric",
+      "passed": true
+    },
+    {
+      "case": "blank-title",
+      "passed": true
+    },
+    {
+      "case": "extra-field",
+      "passed": true
+    },
+    {
+      "case": "wrong-header",
+      "passed": true
+    },
+    {
+      "case": "missing-file",
+      "passed": true
+    },
+    {
+      "case": "malformed-utf8",
+      "passed": true
+    },
+    {
+      "case": "oversized",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "temporaryCompilerRemoved": true
+}

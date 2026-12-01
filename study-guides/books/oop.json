@@ -1,0 +1,1913 @@
+{
+  "courseId": "oop",
+  "subject": "Object-oriented programming and design",
+  "title": "Object-oriented design: clear models, reliable behavior",
+  "subtitle": "A practical study book about objects, contracts, composition, and a complete circulation-desk project",
+  "description": "Learn to design understandable object models, protect invariants, choose composition or inheritance, isolate dependencies, and test behavior using runnable Python examples.",
+  "audience": "Learners who know variables, functions, and basic collections, plus developers who want clearer design judgment beyond class syntax.",
+  "prerequisites": [
+    "Basic Python functions, exceptions, lists, and dictionaries",
+    "Python 3.11 or newer for runnable examples",
+    "No prior design-pattern vocabulary required"
+  ],
+  "outcomes": [
+    "Distinguish entity identity from value equality",
+    "Protect invariants with clear commands and failure guarantees",
+    "Choose composition, protocols, and inheritance for explicit reasons",
+    "Build test seams without a dependency-injection framework",
+    "Implement and test a scoped circulation model"
+  ],
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "scopeNotes": [
+    "Runnable examples use Python 3.11+ standard-library features. Cross-language notes describe Java/C++ distinctions but do not present them as interchangeable language mechanics.",
+    "The capstone is single-process and in-memory. Database concurrency, authentication, distributed transactions, and delivery guarantees are extension topics rather than hidden promises.",
+    "This book teaches design reasoning and a substantial foundational workflow; it does not claim that every design pattern is appropriate or covered.",
+    "Original explanations and diagrams are CC BY-SA 4.0; original code is MIT. Linked external references retain their own terms."
+  ],
+  "chapters": [
+    {
+      "id": "model-before-syntax",
+      "title": "Start with a model, not a class diagram",
+      "summary": "Choose what the program needs to represent before choosing syntax.",
+      "objectives": [
+        "Distinguish domain behavior from a list of nouns",
+        "Explain when a function or record is enough"
+      ],
+      "sections": [
+        {
+          "heading": "Model one useful slice of the world",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Object-oriented programming groups state and behavior behind interfaces that other code can use. The useful question is not how many classes a program has. It is whether a reader can understand which objects are responsible for which rules, and whether those rules remain true as the program changes. A design with three clear objects can be stronger than a diagram containing thirty vague ones."
+            },
+            {
+              "type": "paragraph",
+              "text": "A model is intentionally incomplete. A library circulation program needs to know whether a particular copy is available, but it may not need the book cover's exact color or the shelf's manufacturing date. Begin with a concrete use case: a member checks out an available copy. Write the inputs, successful outcome, and failure cases. That gives you behavior to design instead of an unlimited collection of possible real-world details."
+            },
+            {
+              "type": "paragraph",
+              "text": "Not every noun deserves a class with behavior. A title string can remain a string. A conversion can remain a function. A group of independently meaningful fields can be a record. Introduce an object boundary when it protects a rule, coordinates a lifecycle, or gives callers a useful stable way to request behavior. OOP is a tool for managing relationships, not a requirement to turn every line into a method."
+            },
+            {
+              "type": "analogy",
+              "title": "A service desk, not an open filing cabinet",
+              "text": "A caller asks a service desk to perform a meaningful task. The desk checks its rules and keeps its internal filing arrangement private.",
+              "limit": "Objects are software contracts, not necessarily people or physical desks. A badly chosen service interface can still expose too much or hide important outcomes."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "A function is enough for an independent calculation",
+              "source": "def total_pages(page_counts):\n    page_counts = tuple(page_counts)\n    if any(count < 0 for count in page_counts):\n        raise ValueError(\"negative page count\")\n    return sum(page_counts)\n\nprint(total_pages([120, 80, 200]))",
+              "output": "400"
+            }
+          ],
+          "referenceIds": [
+            "py-classes",
+            "mit-oop"
+          ]
+        },
+        {
+          "heading": "Name responsibilities in verbs as well as nouns",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A domain vocabulary becomes useful when it includes actions and rules. Book is a noun; loan, return, and reserve may be actions or records depending on the use case. A single catalog title may have many physical copies, so a title and a borrowable copy should not be confused. If availability belongs to a copy, storing it on a shared title record will produce the wrong behavior as soon as two copies exist."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use small scenarios to challenge the model. What if a member borrows two different copies of the same title? What if a returned copy has an outstanding reservation? What if a checkout request is repeated? You do not need to implement every feature immediately, but identifying the boundary of today's model prevents accidental promises about tomorrow's features."
+            },
+            {
+              "type": "paragraph",
+              "text": "A good first design can be a few data values and functions with explicit inputs. When several operations must preserve the same state rule, an object boundary may make that coordination clearer. Evaluate the design by how safely it expresses the required changes and how easily it can be tested, rather than by whether it matches a fashionable diagram."
+            }
+          ],
+          "referenceIds": [
+            "py-classes",
+            "fowler-di"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "model-before-syntax-1",
+          "prompt": "Write a use case and two failures for a reading-list application before proposing classes.",
+          "hint": "Describe observable behavior first.",
+          "solution": "One use case is: add a title to a member’s list and return its position. Failures might include an empty title and a duplicate entry when duplicates are forbidden. The contract should state whether an existing entry is returned or an error is raised. Only then decide whether a ReadingList object is needed to preserve ordering and uniqueness."
+        },
+        {
+          "id": "model-before-syntax-2",
+          "prompt": "Why might CatalogTitle and BookCopy be separate concepts?",
+          "hint": "Consider two physical copies of one title.",
+          "solution": "A title describes shared bibliographic information. A copy has its own identity and borrowing state. If one copy is checked out, another can remain available. Combining the concepts would make availability ambiguous or force duplicated title information into every operation."
+        }
+      ],
+      "recap": [
+        "Model the use case you actually need.",
+        "An object boundary should protect a useful responsibility."
+      ]
+    },
+    {
+      "id": "objects-identity-and-aliasing",
+      "title": "Objects, identity, and shared references",
+      "summary": "Trace what changes and who can observe it.",
+      "objectives": [
+        "Distinguish identity from value equality",
+        "Recognize aliasing and shallow copies"
+      ],
+      "sections": [
+        {
+          "heading": "Two names can refer to one object",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An object has an identity, a type, and a value or state. Two names may refer to the same object. If the object is mutable, a change made through one name can be visible through another. This is aliasing. In Python, assignment binds a name to an object; it does not automatically clone the object's state into a separate independent instance."
+            },
+            {
+              "type": "paragraph",
+              "text": "Equality asks whether two objects should count as equal according to their type's comparison behavior. Identity asks whether they are the very same object. Use equality for ordinary value comparisons. Identity checks are useful for special singleton markers such as None or when the model explicitly cares about one particular object. Do not use observed identity of small integers or interned strings as an application contract."
+            },
+            {
+              "type": "paragraph",
+              "text": "Draw a simple arrow from each name to the object it reaches. Then trace mutations on the object, not on the arrow. Reassigning a name changes that one binding; appending to a shared list changes the shared list. This distinction explains many beginner bugs in caches, default arguments, and nested data structures."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "Aliasing and a shallow copy",
+              "source": "first = {\"tags\": [\"python\"]}\nsecond = first\nthird = first.copy()\nsecond[\"tags\"].append(\"oop\")\nprint(first is second)\nprint(first is third)\nprint(third[\"tags\"])",
+              "output": "True\nFalse\n['python', 'oop']"
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "A shallow copy does not clone nested objects",
+              "alt": "The first and second names share one dictionary. The third name reaches a different dictionary, but both dictionaries still reach the same nested tag list.",
+              "nodes": [
+                {
+                  "label": "Same outer object",
+                  "detail": "first and second reach one dictionary"
+                },
+                {
+                  "label": "New outer object",
+                  "detail": "third reaches a shallow dictionary copy"
+                },
+                {
+                  "label": "Shared nested list",
+                  "detail": "Both dictionaries still refer to the tags list"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "py-model",
+            "py-classes"
+          ]
+        },
+        {
+          "heading": "Sharing is a design decision",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A shallow copy creates a new outer container and copies its references. That is often exactly what you want for immutable elements, but it does not create deep independence for nested mutable objects. A deep copy recursively copies supported contents, yet even that is not a universal domain operation. A copied database connection or identity-bearing entity may not make sense at all."
+            },
+            {
+              "type": "paragraph",
+              "text": "Decide which objects are entities and which are values. A library copy with an assigned identifier remains the same entity while its status changes. A duration of thirty minutes is a value that can be replaced by an equal duration without changing identity-sensitive behavior. The distinction helps determine equality, copying, caching, and persistence rules."
+            },
+            {
+              "type": "paragraph",
+              "text": "Reduce unnecessary sharing when it makes reasoning difficult. Return an immutable view or a copy when callers should not mutate internal collections. When sharing is intentional, document who may change the state and at what boundaries. Encapsulation becomes much easier when the ownership and aliasing story is explicit."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Concept",
+                "Question",
+                "Library example"
+              ],
+              "rows": [
+                [
+                  "Identity",
+                  "Is this the same domain entity?",
+                  "Copy C-7 remains C-7 after a return"
+                ],
+                [
+                  "Value equality",
+                  "Are the relevant components equal?",
+                  "Two fourteen-day durations compare equal"
+                ],
+                [
+                  "Aliasing",
+                  "Do names reach the same mutable object?",
+                  "Two controllers share one active-loan dictionary"
+                ],
+                [
+                  "Snapshot",
+                  "What was observed at this moment?",
+                  "A tuple of immutable Loan values"
+                ]
+              ]
+            }
+          ],
+          "referenceIds": [
+            "py-copy",
+            "py-model"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "objects-identity-and-aliasing-1",
+          "prompt": "Why does third see the appended tag even though first is third is false?",
+          "hint": "Follow the nested list reference.",
+          "solution": "The dictionary copy is shallow. The outer dictionaries are different objects, but their tags entries initially refer to the same list. Appending through either path changes that list. Copy the nested value deliberately or use immutable nested values if independence is required."
+        },
+        {
+          "id": "objects-identity-and-aliasing-2",
+          "prompt": "Should copying a Member entity automatically create a new registered member?",
+          "hint": "Separate a data snapshot from identity creation.",
+          "solution": "Usually no. A snapshot can describe the same member at a moment in time, while registration is a distinct operation that assigns a new identity and enforces uniqueness. A generic deep copy cannot decide those business rules safely."
+        }
+      ],
+      "recap": [
+        "Assignment, shallow copy, and domain duplication are different operations.",
+        "Make intentional sharing visible in the model."
+      ]
+    },
+    {
+      "id": "encapsulation-and-invariants",
+      "title": "Encapsulation protects a rule",
+      "summary": "Give callers safe operations instead of unrestricted field edits.",
+      "objectives": [
+        "Define and preserve an invariant",
+        "Avoid leaking mutable internal representation"
+      ],
+      "sections": [
+        {
+          "heading": "Private-looking names do not replace a contract",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An invariant is a statement that should hold whenever a public operation has successfully completed. A reading budget may never be negative. A checkout collection may contain each copy identifier at most once. Write that statement before selecting private fields or adding property methods. Without a rule to preserve, hiding fields can become ceremony without a clear benefit."
+            },
+            {
+              "type": "paragraph",
+              "text": "Python uses naming conventions rather than Java-style mandatory private access for ordinary attributes. A leading underscore marks an implementation detail for cooperative callers. Name mangling with two leading underscores solves a different accidental-name-collision problem; it is not a security boundary. Other languages enforce different access controls, but no access modifier repairs a logically incorrect public operation."
+            },
+            {
+              "type": "paragraph",
+              "text": "Prefer commands that express the intended change. spend(minutes) can validate a nonnegative amount and prevent overspending. A generic set_remaining method forces callers to reconstruct the rules and can allow transitions that should never occur. A useful interface narrows the number of ways the object can become invalid."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "Guard the state transition, not only the initial value",
+              "source": "class ReadingBudget:\n    def __init__(self, minutes):\n        if minutes < 0:\n            raise ValueError(\"negative budget\")\n        self._remaining = minutes\n\n    @property\n    def remaining(self):\n        return self._remaining\n\n    def spend(self, minutes):\n        if minutes < 0 or minutes > self._remaining:\n            raise ValueError(\"invalid spend\")\n        self._remaining -= minutes\n\nbudget = ReadingBudget(30)\nbudget.spend(12)\nprint(budget.remaining)",
+              "output": "18"
+            }
+          ],
+          "referenceIds": [
+            "py-classes",
+            "py-model"
+          ]
+        },
+        {
+          "heading": "Representation leaks can bypass an otherwise careful interface",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Suppose an object stores a list of current loans and returns that exact list from a property. A caller can remove an entry directly, bypassing return validation, audit events, or related state updates. Even if the attribute itself has no setter, the returned list can still be mutable. Read-only access to a reference is not the same as an immutable result."
+            },
+            {
+              "type": "paragraph",
+              "text": "Return a tuple snapshot when callers only need to inspect identifiers, or return carefully chosen value objects. If the collection contains mutable entities, a tuple prevents changing the collection structure but does not freeze those entities. Document the depth of the protection. Otherwise a shallow read-only wrapper can create a false sense of safety."
+            },
+            {
+              "type": "paragraph",
+              "text": "A boundary should also state its failure guarantee. If spend raises because the amount is too large, the remaining budget should be unchanged. Check the conditions before mutation, then apply the change once. A test should verify both the error and the object's state afterward. This pattern scales from a small class to a transaction that coordinates several records."
+            }
+          ],
+          "referenceIds": [
+            "py-model",
+            "py-copy"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "encapsulation-and-invariants-1",
+          "prompt": "A property returns self._items, where _items is a list. Is the list protected because the property has no setter?",
+          "hint": "Try calling append on the returned value.",
+          "solution": "No. The caller receives the same mutable list and can modify it without rebinding the property. Return a suitable snapshot or an interface that exposes only the required operations. Consider nested mutable objects separately."
+        },
+        {
+          "id": "encapsulation-and-invariants-2",
+          "prompt": "What should a test check after an overspend raises ValueError?",
+          "hint": "An exception alone is not the entire contract.",
+          "solution": "Confirm that remaining still equals its previous valid value. A failed operation should not partially apply the prohibited transition. Also test spending exactly the remaining amount and spending zero if zero is allowed by the contract."
+        }
+      ],
+      "recap": [
+        "Protect state transitions with meaningful commands.",
+        "Failure behavior includes what remains unchanged."
+      ]
+    },
+    {
+      "id": "construction-and-lifecycle",
+      "title": "Construction, lifetime, and usable objects",
+      "summary": "Establish valid state without surprising side effects.",
+      "objectives": [
+        "Construct valid objects or fail clearly",
+        "Separate resource acquisition and domain setup"
+      ],
+      "sections": [
+        {
+          "heading": "A constructor establishes the starting promise",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A constructor gives an object its initial state. After successful construction, callers should know which operations are valid. Requiring every caller to remember a separate initialize method creates a period in which the object exists but is not ready. If such a lifecycle is necessary, represent the states explicitly instead of relying on an undocumented sequence of calls."
+            },
+            {
+              "type": "paragraph",
+              "text": "Validate essential inputs before storing a state that other methods assume to be valid. A positive capacity, nonempty identifier, or supported currency is part of the domain contract. Avoid silently repairing invalid values unless normalization is explicitly intended. Converting a misspelled currency to a default currency may produce a plausible but incorrect financial result."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keep unpredictable external work out of ordinary domain constructors where possible. A constructor that sends an email, opens a remote connection, or reads a changing clock makes object creation difficult to test and retry. A separate orchestration boundary can acquire the external result and pass a validated value or collaborator into the domain object."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "A constructor establishes one explicit valid state",
+              "source": "class Shelf:\n    def __init__(self, capacity):\n        if not isinstance(capacity, int) or isinstance(capacity, bool):\n            raise TypeError(\"capacity must be an integer\")\n        if capacity < 1:\n            raise ValueError(\"capacity must be positive\")\n        self._capacity = capacity\n        self._titles = []\n\n    def add(self, title):\n        if len(self._titles) >= self._capacity:\n            raise ValueError(\"shelf is full\")\n        self._titles.append(title)\n\n    def titles(self):\n        return tuple(self._titles)\n\nshelf = Shelf(2)\nshelf.add(\"Networks\")\nprint(shelf.titles())",
+              "output": "('Networks',)"
+            }
+          ],
+          "referenceIds": [
+            "py-classes",
+            "fowler-di"
+          ]
+        },
+        {
+          "heading": "Resource cleanup is a distinct lifecycle concern",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A domain object such as Money is usually a value with no external resource to close. A file, database session, or lock has an acquisition and release lifecycle. In Python, a context manager expresses work that should be followed by cleanup, even when an exception leaves the block. This is different from hoping that a finalizer happens to run at a convenient time."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not use object destruction timing as a business event. A loan is not returned because the last Python reference to a Loan object disappears. Returning a physical copy is an explicit domain command that must be recorded. Memory lifetime, resource lifetime, and business lifecycle can overlap, but they are not interchangeable concepts."
+            },
+            {
+              "type": "paragraph",
+              "text": "When an object has several legitimate states, make the allowed transitions part of its interface. Construction might create a draft reservation, confirm might establish a confirmed reservation, and cancel might move it to a terminal state. A caller should receive a clear result when a transition is not allowed. Testing sequences then becomes as important as testing individual methods."
+            }
+          ],
+          "referenceIds": [
+            "py-context",
+            "py-model"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "construction-and-lifecycle-1",
+          "prompt": "Why should destroying a Loan object not mean that a library book has been returned?",
+          "hint": "Compare process memory with the real-world event.",
+          "solution": "An object can be discarded because a request ended, a cache was cleared, or a process stopped. None of those events proves a physical return. The return must be an explicit validated operation persisted according to the application’s reliability needs."
+        },
+        {
+          "id": "construction-and-lifecycle-2",
+          "prompt": "What problem appears if a constructor sends a welcome email and the caller retries after a timeout?",
+          "hint": "Consider an uncertain external outcome.",
+          "solution": "The first email may already have been sent even if the caller did not see success. Reconstructing the object can send another email. Keep domain creation separate from external notification, and use an explicit idempotency or delivery policy where duplicate side effects matter."
+        }
+      ],
+      "recap": [
+        "Successful construction should establish usable state.",
+        "Business events must not depend on memory cleanup timing."
+      ]
+    },
+    {
+      "id": "value-objects-and-equality",
+      "title": "Value objects, equality, and hashing",
+      "summary": "Make equal values behave consistently.",
+      "objectives": [
+        "Choose value equality deliberately",
+        "Keep hash keys stable and validate shallow immutability"
+      ],
+      "sections": [
+        {
+          "heading": "A value is defined by meaning, not by its address",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A value object represents a meaningful quantity or description, such as a duration, date range, or amount in one currency. If two values have the same relevant components, substituting one for the other should not change the calculation. Entity objects instead often carry stable identity even when their descriptive fields change. Choose the equality policy that matches the domain."
+            },
+            {
+              "type": "paragraph",
+              "text": "A small immutable data class can be an effective value representation in Python. frozen=True prevents ordinary attribute reassignment through the generated interface, but it does not deeply freeze mutable members. A frozen object containing a list can still expose a mutable list. Use immutable components when stable value behavior is required."
+            },
+            {
+              "type": "paragraph",
+              "text": "An amount should include its unit. Two hundred cents and two hundred rupees are not equal quantities merely because both contain the integer 200. Addition should reject incompatible currencies or require an explicit conversion step. Good types eliminate ambiguous combinations before those combinations become accounting errors."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "An immutable amount with an explicit unit",
+              "source": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Money:\n    cents: int\n    currency: str\n\n    def add(self, other):\n        if self.currency != other.currency:\n            raise ValueError(\"currency mismatch\")\n        return Money(self.cents + other.cents, self.currency)\n\nfirst = Money(250, \"USD\")\nsecond = Money(250, \"USD\")\nprint(first == second)\nprint(first.add(second))",
+              "output": "True\nMoney(cents=500, currency='USD')"
+            }
+          ],
+          "referenceIds": [
+            "py-dataclasses",
+            "py-model"
+          ]
+        },
+        {
+          "heading": "Hashing adds a stronger stability obligation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A hash-based collection uses a hash value to find candidate keys and equality to decide whether a key matches. Objects that compare equal must have equal hash values. If fields used for hashing change after insertion, a collection may no longer find the object where it expects. This is why mutable identity-bearing objects usually make poor keys when equality depends on changing fields."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not treat a data class as automatic domain validation. Generated initialization and comparison methods save boilerplate, but your rules still need implementation. The small Money example assumes integer cents and a previously validated currency string. A production value type should define accepted currencies, integer validation, rounding at boundaries, overflow concerns in other languages, and display rules."
+            },
+            {
+              "type": "paragraph",
+              "text": "When a value changes, returning a new value can make reasoning easier than mutating a shared one. A price calculation can produce a new Money result while the original remains unchanged. This supports tests and safe sharing, but it may allocate additional objects. Measure actual performance concerns before giving up a clear value model for an optimization you have not demonstrated."
+            }
+          ],
+          "referenceIds": [
+            "py-dataclasses",
+            "py-model"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "value-objects-and-equality-1",
+          "prompt": "Can a frozen data class containing a list be considered deeply immutable?",
+          "hint": "Try mutating the list without assigning a new attribute.",
+          "solution": "No. Frozen initialization blocks ordinary attribute rebinding, not mutation inside a contained list. Use a tuple of immutable values or define a stronger representation policy when deep immutability matters."
+        },
+        {
+          "id": "value-objects-and-equality-2",
+          "prompt": "What must be true of hash values when two keys compare equal?",
+          "hint": "Think about how a hash table finds a candidate bucket.",
+          "solution": "Equal objects must have equal hashes. The reverse is not required: collisions are allowed and resolved by equality checks. Fields used in equality and hashing should remain stable while the object is used as a key."
+        }
+      ],
+      "recap": [
+        "Equality is a domain decision.",
+        "Generated methods do not supply missing business validation."
+      ]
+    },
+    {
+      "id": "composition-and-delegation",
+      "title": "Composition and delegation",
+      "summary": "Build behavior by connecting focused collaborators.",
+      "objectives": [
+        "Distinguish has-a relationships from is-a promises",
+        "Delegate one responsibility without hiding ownership"
+      ],
+      "sections": [
+        {
+          "heading": "Use collaborators when responsibilities vary independently",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Composition means that an object uses other objects to perform parts of its work. A reading report can use a formatter and a delivery service without being a kind of formatter or a kind of email. The relationships are has-a or uses-a relationships. This keeps separate reasons for change from being forced into one inheritance hierarchy."
+            },
+            {
+              "type": "paragraph",
+              "text": "Delegation is the act of forwarding a responsibility to a collaborator. A coordinator can validate a request, ask a policy for a decision, and ask a repository to store the result. It should not merely forward every method of a large object under a new name. The boundary is useful when it expresses a smaller contract, adds a real policy, or isolates a dependency."
+            },
+            {
+              "type": "paragraph",
+              "text": "Composition does not mean sharing is automatically safe. Decide who creates the collaborator, who owns its resource lifecycle, and whether it can be reused concurrently. A formatter with no mutable state is easier to share than a formatter that stores the current customer and the last generated result in instance fields."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "A report uses a formatter rather than inheriting from it",
+              "source": "class TextFormatter:\n    def format(self, title, minutes):\n        return f\"{title}: {minutes} min\"\n\nclass Report:\n    def __init__(self, formatter):\n        self._formatter = formatter\n\n    def render(self, title, minutes):\n        if minutes < 0:\n            raise ValueError(\"negative minutes\")\n        return self._formatter.format(title, minutes)\n\nprint(Report(TextFormatter()).render(\"Networks\", 45))",
+              "output": "Networks: 45 min"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A coordinator delegates one concern",
+              "alt": "Report owns the reporting workflow and uses a formatter through a narrow operation. It does not inherit formatter identity or unrelated methods.",
+              "nodes": [
+                {
+                  "label": "Caller",
+                  "detail": "Requests a rendered report"
+                },
+                {
+                  "label": "Report",
+                  "detail": "Checks reporting rules"
+                },
+                {
+                  "label": "Formatter",
+                  "detail": "Decides textual representation"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "fowler-di",
+            "py-classes"
+          ]
+        },
+        {
+          "heading": "Choose composition for a reason, not as another slogan",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Inheritance can be appropriate for a stable behavioral family, so prefer composition is a heuristic rather than a prohibition. Ask whether a subtype can honestly fulfill every relevant promise of the parent interface. If the relationship is simply reuse this helper implementation, a composed helper often states that intent more accurately."
+            },
+            {
+              "type": "paragraph",
+              "text": "A decorator is one useful composition pattern: it presents the same small interface while adding behavior around a collaborator, such as timing, caching, or logging. The added behavior must preserve the original contract. A cache that returns stale authorization decisions or logs secret arguments may violate the contract even though its method signatures match perfectly."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not introduce a separate class for every one-line operation. In Python, a function can be a suitable collaborator when only one operation varies. A small interface should make the design easier to explain and test, not require readers to jump through ten empty layers to find the real calculation. Start from the concrete variation the program actually needs."
+            }
+          ],
+          "referenceIds": [
+            "fowler-di",
+            "py-model"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "composition-and-delegation-1",
+          "prompt": "Why should Report not inherit from EmailSender merely to send its output?",
+          "hint": "Ask whether every Report is an EmailSender.",
+          "solution": "Sending is a dependency of one reporting workflow, not the identity of a report. Compose a sender or pass a sending function into the coordinator. This makes a file-based or in-memory delivery option possible without inventing misleading subtypes."
+        },
+        {
+          "id": "composition-and-delegation-2",
+          "prompt": "When is a function a better collaborator than a class?",
+          "hint": "Count the independent operations and state.",
+          "solution": "When variation is a single operation with no related lifecycle or state, a callable can be enough. A class becomes useful when several operations share a contract, when state must be protected, or when a resource lifecycle needs a clear owner."
+        }
+      ],
+      "recap": [
+        "Separate responsibilities that change independently.",
+        "A collaborator can be a function when that is enough."
+      ]
+    },
+    {
+      "id": "polymorphism-and-protocols",
+      "title": "Polymorphism through a real contract",
+      "summary": "Let different implementations support the same useful behavior.",
+      "objectives": [
+        "Explain dynamic dispatch without requiring inheritance",
+        "Separate interface compatibility from semantic compatibility"
+      ],
+      "sections": [
+        {
+          "heading": "Callers depend on promised behavior",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Polymorphism lets one caller use different implementations through a common contract. A lesson renderer may write to a terminal sink, a file sink, or an in-memory sink used by tests. The caller needs the write operation and its behavior; it should not need a chain of type checks for every possible implementation."
+            },
+            {
+              "type": "paragraph",
+              "text": "Python supports structural use: an object can be passed to code that calls methods it provides, without inheriting from a particular base class. A typing.Protocol can document this structure for static tools. Type annotations do not, by themselves, enforce every runtime input rule. A runtime-checkable protocol also does not prove that an implementation preserves the intended meaning of its methods."
+            },
+            {
+              "type": "paragraph",
+              "text": "A contract includes more than a name and parameter count. Does write append or replace? Is it allowed to fail? Does success mean buffered locally or durably stored? Does it mutate the passed value? Two objects can share a method name and still violate each other's expectations. State the relevant behavioral promises before declaring them interchangeable."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "Different implementations satisfy a narrow structural interface",
+              "source": "from typing import Protocol\n\nclass Sink(Protocol):\n    def write(self, text: str) -> None: ...\n\nclass MemorySink:\n    def __init__(self):\n        self.lines = []\n    def write(self, text):\n        self.lines.append(text)\n\ndef publish(sink: Sink, text: str):\n    sink.write(text)\n\nmemory = MemorySink()\npublish(memory, \"One useful idea\")\nprint(memory.lines)",
+              "output": "['One useful idea']"
+            }
+          ],
+          "referenceIds": [
+            "py-protocols",
+            "py-abc"
+          ]
+        },
+        {
+          "heading": "Choose the smallest interface the caller needs",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An interface with many unrelated operations forces implementations to support behavior they do not naturally provide. A read-only source should not need a delete operation that always raises not supported. Split interfaces around the needs of callers when those needs differ meaningfully. This is often called interface segregation, but the practical goal is a usable honest contract."
+            },
+            {
+              "type": "paragraph",
+              "text": "An abstract base class can express a deliberately named family and prevent instantiation until required abstract methods are implemented. A protocol can express structural expectations without requiring that inheritance relationship. Neither is automatically better. Use the form that communicates the relationship and fits the tools your project uses."
+            },
+            {
+              "type": "paragraph",
+              "text": "When implementations cross an external boundary, test the contract against the real adapter as well as a test double. An in-memory repository may preserve insertion order while the database adapter does not. If ordering is required, include it in the contract and verify it. Otherwise a test suite can accidentally teach the application to depend on properties only the fake implementation happens to provide."
+            }
+          ],
+          "referenceIds": [
+            "py-protocols",
+            "py-abc",
+            "py-unittest"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "polymorphism-and-protocols-1",
+          "prompt": "A FileSink.write buffers data while another implementation writes durably. Are they always interchangeable?",
+          "hint": "Read the caller’s required success meaning.",
+          "solution": "Only if the contract permits both meanings or the caller does not depend on durability. If successful return promises durable storage, a merely buffered implementation does not fulfill it. Add an explicit flush or commit contract when that distinction matters."
+        },
+        {
+          "id": "polymorphism-and-protocols-2",
+          "prompt": "Does inheriting from an abstract base class prove correct behavior?",
+          "hint": "Separate required method presence from postconditions.",
+          "solution": "No. It can require method definitions and communicate a family, but an implementation may still return incorrect results or violate state rules. Contract tests and concrete behavioral review remain necessary."
+        }
+      ],
+      "recap": [
+        "Polymorphism is about behavior, not only method names.",
+        "An interface should be small enough to implement honestly."
+      ]
+    },
+    {
+      "id": "inheritance-and-substitutability",
+      "title": "Inheritance and substitutability",
+      "summary": "Use a subtype only when callers can keep their expectations.",
+      "objectives": [
+        "Apply behavioral substitution to a concrete example",
+        "Avoid strengthening preconditions or weakening promises"
+      ],
+      "sections": [
+        {
+          "heading": "A subtype inherits obligations",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Inheritance can express that one type belongs to a behavioral family. If a caller accepts the parent interface, a subtype should not surprise the caller by requiring stricter inputs or delivering weaker outcomes than that interface promises. The principle is usually associated with Liskov and Wing's work on behavioral subtyping. Its practical purpose is reliable reasoning about callers that do not know the concrete subtype."
+            },
+            {
+              "type": "paragraph",
+              "text": "Suppose an account interface promises that withdraw accepts any nonnegative amount up to the current balance. A subtype that suddenly requires every withdrawal to be at least one hundred violates a caller's expectations. The subtype may have a reasonable real-world policy, but it is not a faithful implementation of that particular interface. Change the abstraction or model the policy as a collaborator rather than forcing the relationship."
+            },
+            {
+              "type": "paragraph",
+              "text": "The classic rectangle and square problem is another warning about mutable contracts. If a Rectangle interface permits setting width while keeping height unchanged, a Square subtype cannot maintain equal sides and preserve that setter promise simultaneously. The issue is not that squares are mathematically unrelated to rectangles. The problem is that the mutable programming interface exposes incompatible behavior."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A subtype must preserve caller assumptions",
+              "alt": "The caller knows the interface contract. Any selected implementation must accept the promised inputs and preserve its stated outcomes.",
+              "nodes": [
+                {
+                  "label": "Caller expectation",
+                  "detail": "The interface defines accepted inputs and outcomes"
+                },
+                {
+                  "label": "Implementation choice",
+                  "detail": "A subtype may change the internal mechanism"
+                },
+                {
+                  "label": "Behavioral obligation",
+                  "detail": "The observable contract must still hold"
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "A small compatible family",
+              "source": "class Discount:\n    def apply(self, cents):\n        if cents < 0:\n            raise ValueError(\"negative price\")\n        return cents\n\nclass TenPercentOff(Discount):\n    def apply(self, cents):\n        if cents < 0:\n            raise ValueError(\"negative price\")\n        return cents - cents // 10\n\nfor policy in (Discount(), TenPercentOff()):\n    print(policy.apply(1000))",
+              "output": "1000\n900"
+            }
+          ],
+          "referenceIds": [
+            "liskov-wing",
+            "py-classes"
+          ]
+        },
+        {
+          "heading": "Use inheritance for a stable abstraction, not a shortcut",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Implementation inheritance can create hidden coupling when a subclass depends on undocumented details of parent methods. A parent refactor can then break the subclass even when ordinary callers would not notice a change. Prefer a narrow documented extension point, or use composition when the goal is to reuse an algorithm while changing one policy."
+            },
+            {
+              "type": "paragraph",
+              "text": "A subclass should not need to neutralize inherited operations constantly. Repeated methods that raise not implemented for ordinary parent capabilities suggest that the parent interface groups incompatible responsibilities. Instead of forcing ReadOnlyRepository to inherit delete and save, define a read interface and a separate write interface when callers genuinely have different needs."
+            },
+            {
+              "type": "paragraph",
+              "text": "In C++, polymorphic deletion through a base pointer requires an appropriate virtual destructor on the base. In Java, method dispatch and final methods have their own rules. In Python, method resolution follows its documented resolution order. These language mechanisms differ, but the behavioral question remains the same: can callers continue relying on the abstraction's promises? Learn the mechanism and the contract together."
+            }
+          ],
+          "referenceIds": [
+            "py-classes",
+            "core",
+            "liskov-wing"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "inheritance-and-substitutability-1",
+          "prompt": "Why does a read-only repository that inherits save but always rejects it create a design problem?",
+          "hint": "Consider a caller using the parent’s ordinary write contract.",
+          "solution": "A caller that receives the parent type expects save to perform a permitted write or fail only for documented conditions. A subtype that rejects every write cannot fulfill that capability. Depend on a read-only interface for readers and a write-capable interface for writers instead."
+        },
+        {
+          "id": "inheritance-and-substitutability-2",
+          "prompt": "Can a subtype accept more inputs than the parent contract requires?",
+          "hint": "Think about existing callers rather than new capabilities.",
+          "solution": "Accepting additional inputs is usually compatible with callers that already stay within the parent’s accepted set, provided the original promises remain true. Rejecting previously valid inputs is the dangerous strengthening of preconditions. Additional behavior still needs clear documentation for callers using the concrete type."
+        }
+      ],
+      "recap": [
+        "An is-a relationship is a behavioral promise.",
+        "Reuse alone is a weak reason to create inheritance."
+      ]
+    },
+    {
+      "id": "failure-and-atomic-operations",
+      "title": "Failures and atomic domain operations",
+      "summary": "Specify what success and failure each leave behind.",
+      "objectives": [
+        "Validate before mutation",
+        "Distinguish in-memory atomicity from durable transactions"
+      ],
+      "sections": [
+        {
+          "heading": "A method can fail after it has changed something",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A method that performs several assignments can expose partial state if a later step fails. Imagine checkout removing a copy from availability before discovering that the member has reached a loan limit. The error message may be correct while the stored state is now wrong. A robust contract includes a failure guarantee, not only a successful return value."
+            },
+            {
+              "type": "paragraph",
+              "text": "For a small in-memory object, collect and validate all required facts first, then perform the state transition as one deliberate step. If several mutable objects must change together, define which component coordinates the invariant. Scattering one operation across unrelated setters makes it difficult to find the boundary where all relevant rules are checked."
+            },
+            {
+              "type": "paragraph",
+              "text": "This approach does not make external operations atomic automatically. Sending a message and updating a database can fail between the two actions. A memory rollback cannot unsend an email. When crossing a durable or distributed boundary, use the storage and delivery mechanisms appropriate to that boundary, and state what retries or reconciliation will do."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "Validate both values before changing the balance",
+              "source": "class Wallet:\n    def __init__(self, cents):\n        if cents < 0:\n            raise ValueError(\"negative balance\")\n        self._cents = cents\n\n    @property\n    def cents(self):\n        return self._cents\n\n    def pay(self, amount):\n        if amount < 0 or amount > self._cents:\n            raise ValueError(\"payment rejected\")\n        self._cents -= amount\n\nwallet = Wallet(500)\ntry:\n    wallet.pay(700)\nexcept ValueError:\n    print(\"rejected\")\nprint(wallet.cents)",
+              "output": "rejected\n500"
+            }
+          ],
+          "referenceIds": [
+            "py-exceptions",
+            "py-context",
+            "fowler-di"
+          ]
+        },
+        {
+          "heading": "Error categories help callers respond",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An expected domain rejection, such as no available copy, differs from a programmer error, such as passing an object without a required operation. A network timeout differs again because the remote outcome may be unknown. Name and represent these categories so callers can decide whether to ask the user for another choice, retry safely, or alert a developer."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not catch Exception and turn every failure into success. That can conceal broken assumptions, corrupted data, or unexpected adapter failures. Catch a specific error at a boundary where you can add useful context or select a valid recovery path. Preserve the original cause when translating errors so operational diagnosis remains possible."
+            },
+            {
+              "type": "paragraph",
+              "text": "Tests should verify sequences around failure. Begin with a valid state, request a prohibited transition, confirm the rejection, then perform another valid transition. If the later valid operation fails unexpectedly, the earlier failure may have damaged the object. These tests reveal problems that isolated success-only examples often miss."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Outcome",
+                "Typical response",
+                "Preserve this distinction"
+              ],
+              "rows": [
+                [
+                  "Expected rejection",
+                  "Ask for another valid choice",
+                  "An unavailable copy is not a successful checkout"
+                ],
+                [
+                  "Malformed input",
+                  "Validate and explain the boundary error",
+                  "Do not guess a plausible replacement value"
+                ],
+                [
+                  "Unknown remote outcome",
+                  "Use a deliberate retry or reconciliation policy",
+                  "A timeout does not prove nothing happened"
+                ],
+                [
+                  "Programming defect",
+                  "Fail visibly and investigate",
+                  "Do not disguise it as routine success"
+                ]
+              ]
+            }
+          ],
+          "referenceIds": [
+            "py-exceptions",
+            "py-unittest"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "failure-and-atomic-operations-1",
+          "prompt": "What is missing from a test that only asserts checkout raises when a limit is exceeded?",
+          "hint": "Inspect both affected records afterward.",
+          "solution": "It should also verify that the copy remains available, the member’s existing loans are unchanged, and no successful-checkout event was recorded. The rejected command must preserve the stated invariant, not merely produce the expected exception type."
+        },
+        {
+          "id": "failure-and-atomic-operations-2",
+          "prompt": "Can an in-memory rollback undo an already sent email?",
+          "hint": "Separate local state from external effects.",
+          "solution": "No. Once an external side effect has occurred, changing local fields cannot retract it. Move side-effect coordination into an explicit application workflow with a suitable delivery, idempotency, or reconciliation policy. Keep the pure domain decision testable separately."
+        }
+      ],
+      "recap": [
+        "Failure guarantees belong in the contract.",
+        "Local state safety does not imply distributed atomicity."
+      ]
+    },
+    {
+      "id": "dependencies-and-test-seams",
+      "title": "Dependencies and test seams",
+      "summary": "Pass collaborators where they are needed and keep policy visible.",
+      "objectives": [
+        "Use constructor injection without requiring a framework",
+        "Isolate time, storage, and network dependencies"
+      ],
+      "sections": [
+        {
+          "heading": "Hidden dependencies make behavior harder to reproduce",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A dependency is something a component needs in order to do its job. Some dependencies are obvious parameters. Others are hidden global variables, a system clock read in the middle of a calculation, or a database client created inside a method. Hidden dependencies make tests sensitive to environment and timing, and make reuse harder to reason about."
+            },
+            {
+              "type": "paragraph",
+              "text": "Dependency injection means supplying a required collaborator instead of letting the component locate or construct it invisibly. A constructor parameter is often enough. No container or framework is required. The caller wires the concrete application at its edge, while the core depends on a smaller useful contract."
+            },
+            {
+              "type": "paragraph",
+              "text": "Inject variation that matters. If a due-date calculation depends on today's date, accept a date value or a clock collaborator. If a policy needs a loan count, accept the relevant count or a narrow repository operation. Do not inject every local variable as a separate service. The goal is explicit dependencies and reproducible decisions, not maximal configuration."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "A fixed clock makes a due-date example deterministic",
+              "source": "from datetime import date, timedelta\n\nclass LoanPolicy:\n    def __init__(self, today):\n        self._today = today\n\n    def due_date(self, days):\n        if days < 1:\n            raise ValueError(\"positive loan period required\")\n        return self._today() + timedelta(days=days)\n\npolicy = LoanPolicy(lambda: date(2026, 12, 1))\nprint(policy.due_date(14))",
+              "output": "2026-12-15"
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "Keep replaceable adapters at the edge",
+              "alt": "Application wiring supplies a real or test collaborator through a narrow interface. Domain rules remain independent from external setup details.",
+              "nodes": [
+                {
+                  "label": "Application wiring",
+                  "detail": "Chooses a clock and a repository"
+                },
+                {
+                  "label": "Use-case service",
+                  "detail": "Coordinates one operation"
+                },
+                {
+                  "label": "Domain policy",
+                  "detail": "Calculates from explicit facts"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "fowler-di",
+            "py-protocols"
+          ]
+        },
+        {
+          "heading": "A seam is useful only when its contract is honest",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A test seam is a boundary at which one implementation can be replaced with another for a test. A memory repository can make a use-case test fast and deterministic. A fixed clock can make an overdue calculation repeatable. These replacements are valuable when they obey the same relevant contract as production collaborators."
+            },
+            {
+              "type": "paragraph",
+              "text": "An in-memory fake may accidentally provide stronger properties than the real adapter. It may preserve order without an order clause, never time out, or return shared live objects where the real database returns reconstructed values. Write adapter contract tests for behaviors the application relies on. Unit tests of the core and integration tests of the adapter answer different questions."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keep the direction of dependency clear. A domain policy should not import a database driver's connection type merely to count current loans. A narrow interface or already retrieved value can express what it needs. This makes a later storage change less likely to force edits throughout the model, while still allowing the application boundary to use concrete tools directly."
+            }
+          ],
+          "referenceIds": [
+            "fowler-di",
+            "py-unittest",
+            "py-mock"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "dependencies-and-test-seams-1",
+          "prompt": "How can you test an overdue calculation without changing the machine clock?",
+          "hint": "Identify the smallest changing input.",
+          "solution": "Pass a fixed date into the calculation, or supply a clock callable returning that date. Test before, on, and after the due date. The production wiring supplies the real clock, while the domain calculation stays deterministic."
+        },
+        {
+          "id": "dependencies-and-test-seams-2",
+          "prompt": "Why are a memory fake and a real adapter integration test both useful?",
+          "hint": "They observe different boundaries.",
+          "solution": "A fake isolates the use-case logic and makes failures easy to reproduce. An adapter integration test verifies real query behavior, serialization, ordering, transactions, and error translation. A passing fake-based test cannot establish that the production adapter fulfills those contracts."
+        }
+      ],
+      "recap": [
+        "Constructor injection can be plain parameters.",
+        "Test the adapter contract as well as the core logic."
+      ]
+    },
+    {
+      "id": "testing-behavior",
+      "title": "Test behavior, not private arrangement",
+      "summary": "Use observable contracts to make refactoring safe.",
+      "objectives": [
+        "Choose meaningful examples and boundary checks",
+        "Avoid brittle tests of internal call sequences"
+      ],
+      "sections": [
+        {
+          "heading": "A test is an executable claim about a contract",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A useful unit test begins with a meaningful state, performs one operation, and checks an observable outcome. Arrange, act, assert is a helpful shape, but the value comes from the scenario. A test named test_method_1 says little; a name such as rejected_payment_preserves_balance explains the promise being protected."
+            },
+            {
+              "type": "paragraph",
+              "text": "Cover boundaries and failure paths deliberately. For a capacity-limited shelf, test adding below capacity, exactly reaching capacity, and rejecting one more item. Then confirm the contents remain unchanged after the rejection. Repeating an operation can expose hidden state that a single call misses. Equality, copying, and serialization often deserve their own examples."
+            },
+            {
+              "type": "paragraph",
+              "text": "Prefer assertions through the public interface when possible. A test that inspects a private list layout can fail after a harmless switch to a dictionary. If the representation detail is not part of the promised behavior, such a failure discourages safe refactoring. Public outcomes, invariants, and explicit adapter contracts form a more durable testing boundary."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "A test verifies rejection and the remaining state",
+              "source": "import unittest\n\nclass Counter:\n    def __init__(self):\n        self._value = 0\n    @property\n    def value(self):\n        return self._value\n    def add(self, amount):\n        if amount < 0:\n            raise ValueError(\"negative increment\")\n        self._value += amount\n\nclass CounterTests(unittest.TestCase):\n    def test_rejected_increment_keeps_value(self):\n        counter = Counter()\n        counter.add(3)\n        with self.assertRaises(ValueError):\n            counter.add(-1)\n        self.assertEqual(counter.value, 3)\n\nif __name__ == \"__main__\":\n    unittest.main()",
+              "output": "One test passes; unittest reports OK on its diagnostic stream."
+            }
+          ],
+          "referenceIds": [
+            "py-unittest",
+            "py-mock"
+          ]
+        },
+        {
+          "heading": "Use test doubles for a purpose",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A stub supplies predefined answers. A fake implements a simplified working version, such as a memory repository. A mock can verify interactions, such as whether a notification boundary was called with a required event. The terms vary between tools, so explain the role rather than relying on the label alone."
+            },
+            {
+              "type": "paragraph",
+              "text": "Interaction checks are appropriate when the interaction itself is the contract, but over-specifying every internal call makes tests fragile. If a report returns the correct result, a harmless change from two helper calls to one should not break ten tests unless that call pattern was itself required. Verify externally meaningful effects and use the fewest interaction assumptions needed."
+            },
+            {
+              "type": "paragraph",
+              "text": "A broad test suite is still not a proof of every possible behavior. Keep tests focused on risks and documented examples, use type checking and code review where useful, and test real boundaries separately. When a bug is found, reduce it to a small failing example and retain the example as a regression check. That turns a misunderstanding into lasting project knowledge."
+            }
+          ],
+          "referenceIds": [
+            "py-unittest",
+            "py-mock"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "testing-behavior-1",
+          "prompt": "A test fails after replacing a private list with a dictionary, but every public result is unchanged. What should you review?",
+          "hint": "Ask whether the test protected a real requirement.",
+          "solution": "Review whether the test was coupled to representation. If order or duplicate behavior is a public requirement, assert it through the public interface. If the private list was incidental, update the test to observe the contract so future safe refactoring remains possible."
+        },
+        {
+          "id": "testing-behavior-2",
+          "prompt": "When is verifying that a notification method was called meaningful?",
+          "hint": "Identify an externally required effect.",
+          "solution": "It is meaningful when sending or scheduling the notification is part of the use-case contract, especially when actual delivery is outside the unit test. Verify the required event and relevant fields. Avoid asserting unrelated internal helper calls that merely reflect the current implementation."
+        }
+      ],
+      "recap": [
+        "Test failure state as carefully as success state.",
+        "Private representation is usually not a public contract."
+      ]
+    },
+    {
+      "id": "state-and-behavior",
+      "title": "State machines make lifecycle rules visible",
+      "summary": "Replace scattered flags with named transitions when the lifecycle demands it.",
+      "objectives": [
+        "Model allowed transitions explicitly",
+        "Test invalid transitions and repeated commands"
+      ],
+      "sections": [
+        {
+          "heading": "Several booleans can describe impossible combinations",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A reservation with is_pending, is_confirmed, and is_cancelled flags can accidentally become confirmed and cancelled at the same time. When states are mutually exclusive, one named state often expresses the model more clearly. An enum gives the states names and prevents arbitrary spellings from silently becoming new states."
+            },
+            {
+              "type": "paragraph",
+              "text": "A state machine describes which transitions are allowed and what each transition does. A pending reservation may be confirmed or cancelled. A cancelled reservation may be terminal in today's model. A confirmed reservation may have a separate cancellation policy. These are domain decisions, not conclusions supplied by enum syntax."
+            },
+            {
+              "type": "paragraph",
+              "text": "Commands should enforce the transition table. Setting a status field directly bypasses the rule. A confirm method can reject a cancelled reservation and make a repeated confirmation either a no-op or a documented rejection. Choose one policy and test it. Repeated requests are common in real interfaces, so their meaning should not be accidental."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "A small explicit lifecycle",
+              "source": "from enum import Enum\n\nclass State(Enum):\n    PENDING = \"pending\"\n    CONFIRMED = \"confirmed\"\n    CANCELLED = \"cancelled\"\n\nclass Reservation:\n    def __init__(self):\n        self._state = State.PENDING\n    @property\n    def state(self):\n        return self._state\n    def confirm(self):\n        if self._state is not State.PENDING:\n            raise ValueError(\"cannot confirm this reservation\")\n        self._state = State.CONFIRMED\n\nreservation = Reservation()\nreservation.confirm()\nprint(reservation.state.value)",
+              "output": "confirmed"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "One allowed transition",
+              "alt": "A pending reservation can follow a defined transition into confirmed state; future commands must check the new state rather than relying on old flags.",
+              "nodes": [
+                {
+                  "label": "Pending",
+                  "detail": "Awaiting a decision"
+                },
+                {
+                  "label": "Confirm command",
+                  "detail": "Checks the current state and policy"
+                },
+                {
+                  "label": "Confirmed",
+                  "detail": "The operation has a new set of permitted commands"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "py-enum",
+            "py-classes"
+          ]
+        },
+        {
+          "heading": "A state name is not the whole invariant",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A confirmed reservation may also require a nonempty member identifier, a valid copy identifier, and a confirmation timestamp. Those relationships must be maintained with the state. Changing only the enum can still leave an impossible record. Treat the transition as a coordinated operation that establishes all required facts or rejects without partial mutation."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not create a separate class for every state unless the behavior is complex enough to justify it. A small transition table and one enum may be clearer. The state pattern becomes useful when many operations vary by state and conditional branches have become difficult to maintain. Patterns should reduce complexity in a real problem, not demonstrate that the author knows pattern names."
+            },
+            {
+              "type": "paragraph",
+              "text": "When state is persisted, concurrent commands need a storage-level consistency policy. Two processes can both read pending and attempt incompatible transitions. An in-memory if statement does not coordinate them. Version checks, transactions, or another appropriate mechanism must protect the durable transition. The domain model states the rule; the persistence boundary must enforce it across competing callers."
+            }
+          ],
+          "referenceIds": [
+            "py-enum",
+            "py-unittest",
+            "fowler-di"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "state-and-behavior-1",
+          "prompt": "List the invalid flag combination avoided by one Reservation state enum.",
+          "hint": "Consider confirmed and cancelled at once.",
+          "solution": "With independent booleans, both flags can be true even if the domain forbids that combination. One enum value expresses exactly one named state at a time. Related facts such as identifiers and timestamps still require their own invariant checks."
+        },
+        {
+          "id": "state-and-behavior-2",
+          "prompt": "Why is an in-memory pending check insufficient when two servers update the same reservation?",
+          "hint": "Interleave their reads before their writes.",
+          "solution": "Both can read pending before either writes, then apply conflicting transitions. The durable update needs a consistency mechanism such as a transaction or version-based conditional update. A class’s local method checks only the state it currently sees."
+        }
+      ],
+      "recap": [
+        "Model mutually exclusive states explicitly.",
+        "Persisted transitions require persisted consistency rules."
+      ]
+    },
+    {
+      "id": "persistence-and-boundaries",
+      "title": "Persistence without exposing the whole object",
+      "summary": "Translate data deliberately at the application edge.",
+      "objectives": [
+        "Separate domain objects from transport records",
+        "Validate reconstructed data and avoid unsafe object loading"
+      ],
+      "sections": [
+        {
+          "heading": "A database row is a representation, not the domain itself",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A domain object expresses behavior and rules. A JSON object, database row, or HTTP body is a representation used for storage or communication. Those representations may use different field names, optional fields, and versioning rules. Treating them as the same thing can force transport details into every domain method."
+            },
+            {
+              "type": "paragraph",
+              "text": "A data transfer object is a simple representation used to cross a boundary. It should contain the information the receiver needs, not every internal field reachable from the original object. Sending an entire member object can expose email addresses, internal flags, or nested relationships that the interface never intended to publish."
+            },
+            {
+              "type": "paragraph",
+              "text": "Reconstruction is another input boundary. A record loaded from storage can be old, malformed, or inconsistent with current rules. Validate the relevant facts before using it as a trusted domain value. If historical records require migration, define that process rather than silently changing their meaning in an ordinary getter."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "Use an explicit public representation",
+              "source": "import json\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass PublicBook:\n    copy_id: str\n    title: str\n\ndef to_json(book):\n    return json.dumps({\"copy_id\": book.copy_id, \"title\": book.title},\n                      sort_keys=True)\n\nprint(to_json(PublicBook(\"C-7\", \"Networks\")))",
+              "output": "{\"copy_id\": \"C-7\", \"title\": \"Networks\"}"
+            }
+          ],
+          "referenceIds": [
+            "py-json",
+            "py-dataclasses"
+          ]
+        },
+        {
+          "heading": "Identity and consistency survive beyond one process",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An entity's identity should not be its current memory address. A stable identifier lets a program recognize the same copy after a restart, across a network response, or inside a saved loan record. The identifier's uniqueness rules need a clear authority. Two independent processes choosing the next integer from an old snapshot can create collisions without coordination."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not serialize arbitrary executable objects from untrusted sources. Formats that reconstruct object behavior can introduce security risks. A plain data format with explicit validation is easier to inspect, version, and constrain. Even JSON requires limits on size, accepted fields, and value ranges; a harmless-looking format does not eliminate input validation."
+            },
+            {
+              "type": "paragraph",
+              "text": "A repository abstraction can express operations the use case needs, such as get_copy and save_loan. Avoid an abstraction that merely reproduces every database-driver method under a new name. Define ordering, transaction boundaries, missing-record behavior, and concurrent-update handling where callers rely on them. A narrow repository is useful because of its contract, not because every application must have a class named Repository."
+            }
+          ],
+          "referenceIds": [
+            "py-json",
+            "fowler-di",
+            "py-model"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "persistence-and-boundaries-1",
+          "prompt": "Why should a public API not automatically serialize every field of a Member object?",
+          "hint": "Consider fields added later for internal operations.",
+          "solution": "Internal fields may include private data, security flags, or implementation relationships. Automatic whole-object output can expose them when the class changes. Define an explicit public data representation and test its allowed fields."
+        },
+        {
+          "id": "persistence-and-boundaries-2",
+          "prompt": "Why is an object’s memory identity unsuitable as a saved copy identifier?",
+          "hint": "Consider restarting the application.",
+          "solution": "Memory identity is local to a runtime object and does not provide durable domain uniqueness across restarts or processes. Assign and store a stable domain identifier with a defined uniqueness policy, then reconstruct objects using that identifier."
+        }
+      ],
+      "recap": [
+        "Storage and transport are explicit translation boundaries.",
+        "Persisted identity needs a stable domain policy."
+      ]
+    },
+    {
+      "id": "design-principles-and-refactoring",
+      "title": "Design principles as questions, not commandments",
+      "summary": "Use principles to diagnose change pressure without adding unnecessary layers.",
+      "objectives": [
+        "Apply cohesion and dependency principles pragmatically",
+        "Refactor under behavioral tests"
+      ],
+      "sections": [
+        {
+          "heading": "Ask what changes together",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Cohesion describes how closely a component's responsibilities belong together. Coupling describes how strongly components depend on each other's details. A class that calculates loan policy and formats HTML changes for two unrelated reasons. Separating those responsibilities can reduce the chance that a visual change damages a domain rule."
+            },
+            {
+              "type": "paragraph",
+              "text": "The single-responsibility principle is often reduced to one method per class, which misses its purpose. A class can have several operations that maintain one coherent rule. Conversely, one enormous method can combine unrelated responsibilities. Ask which stakeholder or rule causes a change, and whether that change should require editing this component."
+            },
+            {
+              "type": "paragraph",
+              "text": "The open-closed principle encourages stable extension points when new implementations are a real source of variation. It does not mean never edit existing code. A policy interface can make adding another discount straightforward, but a speculative interface for a feature nobody needs can make today's code harder to understand. Prefer evidence from actual changes over imagined future flexibility."
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "Inject one real variation without a hierarchy",
+              "source": "def full_price(cents):\n    return cents\n\ndef member_price(cents):\n    return cents - cents // 10\n\nclass CheckoutPrice:\n    def __init__(self, policy):\n        self._policy = policy\n    def calculate(self, cents):\n        if cents < 0:\n            raise ValueError(\"negative price\")\n        return self._policy(cents)\n\nprint(CheckoutPrice(full_price).calculate(1000))\nprint(CheckoutPrice(member_price).calculate(1000))",
+              "output": "1000\n900"
+            }
+          ],
+          "referenceIds": [
+            "fowler-di",
+            "liskov-wing",
+            "py-protocols"
+          ]
+        },
+        {
+          "heading": "Refactor while preserving behavior",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Refactoring changes internal structure while preserving the relevant observable behavior. Begin by writing tests for the existing contract, including awkward boundaries. Then make one small structural change and run those checks. If a behavior is intentionally changing, describe that separately so a reviewer can distinguish a refactor from a new policy."
+            },
+            {
+              "type": "paragraph",
+              "text": "A useful dependency direction keeps high-level policy from depending on low-level setup details. A calculation should not need a specific database connection merely to add two values. That does not require an abstraction around every library call. A direct standard-library call inside a well-bounded adapter can be simpler and clearer than a generic wrapper with no independent contract."
+            },
+            {
+              "type": "paragraph",
+              "text": "Smells are investigation prompts, not automatic verdicts. A long parameter list may indicate missing grouping, or it may be an honest representation of an operation with many inputs. A duplicated line may be harmless, while duplicated business rules can drift dangerously. Read the behavior, understand the change pressure, and choose the smallest improvement that reduces a demonstrated risk."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A safe refactoring loop",
+              "alt": "Capture the observable behavior, change one structural concern, and check that the agreed contract still holds before continuing.",
+              "nodes": [
+                {
+                  "label": "Observe",
+                  "detail": "Identify a real difficulty or defect risk"
+                },
+                {
+                  "label": "Specify",
+                  "detail": "Protect relevant behavior with examples"
+                },
+                {
+                  "label": "Restructure",
+                  "detail": "Make one focused internal change"
+                },
+                {
+                  "label": "Verify",
+                  "detail": "Run tests and review the new explanation"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "fowler-di",
+            "py-unittest"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "design-principles-and-refactoring-1",
+          "prompt": "A class has eight methods that all maintain the same reservation invariant. Does method count alone prove poor responsibility design?",
+          "hint": "Look for independent reasons to change.",
+          "solution": "No. Several related operations can form one cohesive lifecycle. Review whether they share one meaningful responsibility and whether unrelated policies are mixed in. Counting methods is not a substitute for understanding behavior and change pressure."
+        },
+        {
+          "id": "design-principles-and-refactoring-2",
+          "prompt": "When should you introduce a policy interface?",
+          "hint": "Look for actual interchangeable behavior.",
+          "solution": "Introduce it when callers need to work with meaningful alternatives, when a boundary needs testing, or when repeated changes reveal a stable seam. Avoid creating speculative layers solely because a future requirement might someday appear."
+        }
+      ],
+      "recap": [
+        "Principles support judgment; they do not replace it.",
+        "Refactor one demonstrated problem under behavioral checks."
+      ]
+    },
+    {
+      "id": "capstone-library-circulation",
+      "title": "Capstone: model a small circulation desk",
+      "summary": "Build a complete original model, then test the claims it makes.",
+      "objectives": [
+        "Combine value objects, state rules, composition, and tests",
+        "Explain exactly where concurrency and persistence remain outside scope"
+      ],
+      "sections": [
+        {
+          "heading": "State the rules before reading the implementation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The capstone tracks a fixed set of copy identifiers and active loans. Each copy can have at most one active loan. A member can have at most two active loans by default. A successful checkout creates an immutable Loan value with a due date fourteen days after the injected clock's date. A return requires the matching member and copy. Rejected operations leave active loans unchanged."
+            },
+            {
+              "type": "paragraph",
+              "text": "The model is intentionally single-process and in-memory. It does not establish that a member is registered, send notifications, calculate fines, handle reservations, or coordinate concurrent database writes. Those are useful extensions, but calling them complete without implementation would hide the actual boundary of the program. A small model is trustworthy when its scope is explicit and its rules are observable."
+            },
+            {
+              "type": "paragraph",
+              "text": "Circulation owns the mutable collection of active loans. Callers receive Loan values and tuple snapshots rather than the internal dictionary. The clock is a supplied callable, so tests do not depend on the real date. The service validates before storing the new loan, then performs one dictionary update. This organization provides a clear local failure boundary while remaining honest about the absence of a durable transaction."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A focused circulation model",
+              "alt": "The caller requests checkout from Circulation. Circulation checks the fixed copy catalog and current active loans, then returns an immutable Loan value.",
+              "nodes": [
+                {
+                  "label": "Caller",
+                  "detail": "Supplies member and copy identifiers"
+                },
+                {
+                  "label": "Circulation",
+                  "detail": "Owns and validates active-loan state"
+                },
+                {
+                  "label": "Loan value",
+                  "detail": "Returns copy, member, and due date"
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "Python 3.11+",
+              "caption": "Save as circulation.py and run with Python 3.11+",
+              "source": "from dataclasses import dataclass\nfrom datetime import date, timedelta\n\nclass LoanRejected(ValueError):\n    pass\n\n@dataclass(frozen=True)\nclass Loan:\n    copy_id: str\n    member_id: str\n    due: date\n\nclass Circulation:\n    \"\"\"Single-process teaching model; not a concurrent database service.\"\"\"\n    def __init__(self, copy_ids, today, limit=2):\n        if limit < 1:\n            raise ValueError(\"positive limit required\")\n        self._copies = frozenset(copy_ids)\n        if any(not isinstance(value, str) or not value for value in self._copies):\n            raise ValueError(\"nonempty copy identifiers required\")\n        self._today = today\n        self._limit = limit\n        self._loans = {}\n\n    def loans_for(self, member_id):\n        return tuple(loan for loan in self._loans.values()\n                     if loan.member_id == member_id)\n\n    def checkout(self, member_id, copy_id):\n        if not isinstance(member_id, str) or not member_id:\n            raise LoanRejected(\"member identifier required\")\n        if copy_id not in self._copies:\n            raise LoanRejected(\"unknown copy\")\n        if copy_id in self._loans:\n            raise LoanRejected(\"copy already on loan\")\n        if len(self.loans_for(member_id)) >= self._limit:\n            raise LoanRejected(\"member limit reached\")\n        loan = Loan(copy_id, member_id, self._today() + timedelta(days=14))\n        self._loans[copy_id] = loan\n        return loan\n\n    def return_copy(self, member_id, copy_id):\n        loan = self._loans.get(copy_id)\n        if loan is None or loan.member_id != member_id:\n            raise LoanRejected(\"matching loan not found\")\n        del self._loans[copy_id]\n        return loan\n\ndef expect_rejected(action):\n    try:\n        action()\n    except LoanRejected:\n        return\n    raise AssertionError(\"expected a rejected operation\")\n\ndef main():\n    service = Circulation([\"C-1\", \"C-2\", \"C-3\"],\n                          lambda: date(2026, 12, 1), limit=2)\n    first = service.checkout(\"M-1\", \"C-1\")\n    assert first.due == date(2026, 12, 15)\n    expect_rejected(lambda: service.checkout(\"M-2\", \"C-1\"))\n    service.checkout(\"M-1\", \"C-2\")\n    expect_rejected(lambda: service.checkout(\"M-1\", \"C-3\"))\n    assert len(service.loans_for(\"M-1\")) == 2\n    expect_rejected(lambda: service.return_copy(\"M-2\", \"C-1\"))\n    assert len(service.loans_for(\"M-1\")) == 2\n    service.return_copy(\"M-1\", \"C-1\")\n    service.checkout(\"M-1\", \"C-3\")\n    expect_rejected(lambda: service.checkout(\"M-1\", \"missing\"))\n    print(\"2 active loans; all boundary checks passed\")\n\nif __name__ == \"__main__\":\n    main()",
+              "output": "2 active loans; all boundary checks passed",
+              "filename": "circulation.py"
+            }
+          ],
+          "referenceIds": [
+            "py-dataclasses",
+            "py-unittest",
+            "fowler-di"
+          ]
+        },
+        {
+          "heading": "Use the tests as an explanation of the design",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The first checkout establishes a due date of 15 December 2026 from a fixed date of 1 December. A second member cannot borrow the same copy. After the first member takes a second copy, a third checkout is rejected because the member has reached the limit. A wrong-member return is rejected without changing the two active loans. Returning the correct copy frees one slot, allowing a later checkout."
+            },
+            {
+              "type": "paragraph",
+              "text": "Extend the test set before extending the implementation. Cover an empty catalog, an empty member identifier, an unknown copy, exactly the limit, one beyond the limit, a successful return, a repeated return, and returning a copy borrowed by another member. Check the state after each rejected operation. The included assertions are learning checks, not a replacement for runtime input validation; Python can disable assert statements in optimized mode."
+            },
+            {
+              "type": "paragraph",
+              "text": "The model uses the copy identifier as a dictionary key, making the one-active-loan-per-copy rule visible in the representation. That representation helps, but the check followed by update is not safe across independent processes. A persistent implementation needs a unique active-copy constraint and a transaction or another appropriate concurrency mechanism to protect the member limit. Test those adapter guarantees against the actual storage system."
+            },
+            {
+              "type": "paragraph",
+              "text": "For a next project, add a repository boundary, a registered-member lookup, and a notification event after successful checkout. Keep notification delivery failure separate from whether the loan exists. Add a due-date policy collaborator only when real variation such as member categories or closure dates appears. Every extension should name its contract, its failure behavior, and the new test that demonstrates it."
+            }
+          ],
+          "referenceIds": [
+            "py-unittest",
+            "py-mock",
+            "fowler-di"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "capstone-library-circulation-1",
+          "prompt": "Add a test for a repeated return. What should remain true after the second return is rejected?",
+          "hint": "Compare the active-loan state before and after the rejection.",
+          "solution": "Return a known loan successfully, record the remaining loans, then attempt the same return again and expect LoanRejected. Confirm that the remaining loans are identical to the recorded snapshot. This tests both the rejection and the failure guarantee rather than only the exception type."
+        },
+        {
+          "id": "capstone-library-circulation-2",
+          "prompt": "How would persistence change the guarantees required by checkout?",
+          "hint": "Consider two workers approving the same copy or member simultaneously.",
+          "solution": "The adapter needs durable enforcement of one active loan per copy and coordinated checking of the member limit. A transaction, suitable locking, or a correctly designed conditional update must protect the operation across workers. An in-memory fake can test workflow decisions but cannot prove that the real database enforces those competing updates."
+        }
+      ],
+      "recap": [
+        "A small complete model is better than an undefined universal one.",
+        "Test state after failure and name external guarantees separately."
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "id": "oop-check-1",
+      "question": "When is a class boundary most useful?",
+      "options": [
+        "When it protects a coherent rule or lifecycle",
+        "Whenever a noun appears in a sentence",
+        "Only when it has at least ten methods",
+        "Only to avoid writing functions"
+      ],
+      "answerIndex": 0,
+      "explanation": "A meaningful boundary makes responsibilities and rules easier to maintain. Class count is not a quality measure.",
+      "chapterId": "model-before-syntax"
+    },
+    {
+      "id": "oop-check-2",
+      "question": "What does a shallow dictionary copy do to an existing nested list?",
+      "options": [
+        "Always recursively copies the list",
+        "Initially keeps a reference to the same list",
+        "Converts the list to a tuple",
+        "Deletes the list"
+      ],
+      "answerIndex": 1,
+      "explanation": "The new outer dictionary contains copied references. Nested mutable objects can still be shared.",
+      "chapterId": "objects-identity-and-aliasing"
+    },
+    {
+      "id": "oop-check-3",
+      "question": "A read-only property returns the exact internal list. What can a caller still do?",
+      "options": [
+        "Nothing at all",
+        "Only read its length",
+        "Mutate the list through the returned reference",
+        "Change the class name automatically"
+      ],
+      "answerIndex": 2,
+      "explanation": "Preventing attribute rebinding does not prevent mutation of a returned mutable object.",
+      "chapterId": "encapsulation-and-invariants"
+    },
+    {
+      "id": "oop-check-4",
+      "question": "Which event should mark the business return of a book?",
+      "options": [
+        "The Loan object becoming unreachable",
+        "The process shutting down",
+        "A garbage collector pass",
+        "An explicit validated return command"
+      ],
+      "answerIndex": 3,
+      "explanation": "Memory lifecycle is not evidence of a real-world return. The business event must be represented explicitly.",
+      "chapterId": "construction-and-lifecycle"
+    },
+    {
+      "id": "oop-check-5",
+      "question": "If two objects compare equal and are hashable, what must hold?",
+      "options": [
+        "Their hashes are equal",
+        "Their identities are identical",
+        "They must be mutable",
+        "Their display strings must differ"
+      ],
+      "answerIndex": 0,
+      "explanation": "Equal keys must have equal hash values, though different keys may still collide.",
+      "chapterId": "value-objects-and-equality"
+    },
+    {
+      "id": "oop-check-6",
+      "question": "A Report uses a Formatter. Which relationship usually expresses that?",
+      "options": [
+        "Report is necessarily a subtype of Formatter",
+        "Report delegates formatting to a collaborator",
+        "Formatter must inherit every Report method",
+        "Both must be global singletons"
+      ],
+      "answerIndex": 1,
+      "explanation": "Formatting is a separate responsibility used by the reporting workflow, rather than report identity.",
+      "chapterId": "composition-and-delegation"
+    },
+    {
+      "id": "oop-check-7",
+      "question": "What does method-name compatibility fail to prove?",
+      "options": [
+        "That a method can be named",
+        "That the object can exist",
+        "That its behavioral promises match the caller’s needs",
+        "That a function can receive arguments"
+      ],
+      "answerIndex": 2,
+      "explanation": "Append versus replace, durability, mutation, and failure semantics remain part of the contract.",
+      "chapterId": "polymorphism-and-protocols"
+    },
+    {
+      "id": "oop-check-8",
+      "question": "A subtype rejects an input that the parent contract promises to accept. What is the concern?",
+      "options": [
+        "It has too few fields",
+        "It uses a short name",
+        "It compiles too quickly",
+        "It strengthens a precondition and can break parent-typed callers"
+      ],
+      "answerIndex": 3,
+      "explanation": "Behavioral substitution requires preserving the promises on which existing callers rely.",
+      "chapterId": "inheritance-and-substitutability"
+    },
+    {
+      "id": "oop-check-9",
+      "question": "What should a rejected overspend leave behind?",
+      "options": [
+        "The prior valid balance",
+        "A negative balance plus an exception",
+        "A randomly reset balance",
+        "A partially applied payment"
+      ],
+      "answerIndex": 0,
+      "explanation": "The failure guarantee includes preserving the valid state when the prohibited operation is rejected.",
+      "chapterId": "failure-and-atomic-operations"
+    },
+    {
+      "id": "oop-check-10",
+      "question": "How can a due-date policy be tested deterministically?",
+      "options": [
+        "Wait until the real date matches the test",
+        "Supply a fixed date or clock collaborator",
+        "Disable every assertion",
+        "Use a global mutable date without restoration"
+      ],
+      "answerIndex": 1,
+      "explanation": "An explicit clock dependency makes before/on/after boundary cases repeatable without changing the machine clock.",
+      "chapterId": "dependencies-and-test-seams"
+    },
+    {
+      "id": "oop-check-11",
+      "question": "Which assertion best supports safe internal refactoring?",
+      "options": [
+        "The private list is always stored at a particular attribute",
+        "A helper is called exactly three times even when that count is incidental",
+        "The public operation returns the promised result and preserves its invariant",
+        "The file contains a certain number of blank lines"
+      ],
+      "answerIndex": 2,
+      "explanation": "Public behavior and meaningful boundary effects survive harmless representation changes.",
+      "chapterId": "testing-behavior"
+    },
+    {
+      "id": "oop-check-12",
+      "question": "What does an enum alone fail to enforce?",
+      "options": [
+        "A named value",
+        "A consistent spelling",
+        "One selected enum member",
+        "All related domain facts and allowed transition policies"
+      ],
+      "answerIndex": 3,
+      "explanation": "State names help, but identifiers, timestamps, transitions, and concurrency constraints still need implementation.",
+      "chapterId": "state-and-behavior"
+    },
+    {
+      "id": "oop-check-13",
+      "question": "Why use an explicit public data representation?",
+      "options": [
+        "To expose only the promised fields and control boundary changes",
+        "To serialize every internal object automatically",
+        "To make validation unnecessary",
+        "To use memory addresses as permanent identifiers"
+      ],
+      "answerIndex": 0,
+      "explanation": "An explicit representation prevents accidental exposure and keeps transport details separate from domain rules.",
+      "chapterId": "persistence-and-boundaries"
+    },
+    {
+      "id": "oop-check-14",
+      "question": "What is a good reason to add a policy interface?",
+      "options": [
+        "Every method should have its own class",
+        "A real variation or test boundary needs a stable narrow contract",
+        "Interfaces always make code faster",
+        "The project has too few files"
+      ],
+      "answerIndex": 1,
+      "explanation": "Introduce a seam to solve demonstrated change pressure, not merely to add speculative flexibility.",
+      "chapterId": "design-principles-and-refactoring"
+    },
+    {
+      "id": "oop-check-15",
+      "question": "Does the in-memory checkout check coordinate two independent database workers?",
+      "options": [
+        "Always",
+        "Only if both use Python",
+        "No; the durable adapter needs its own consistency mechanism",
+        "Only if the method name begins with check"
+      ],
+      "answerIndex": 2,
+      "explanation": "Local checks cannot prevent both workers from approving conflicting updates based on earlier snapshots.",
+      "chapterId": "capstone-library-circulation"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Object",
+      "definition": "A runtime instance with identity, type, and value or state.",
+      "chapterId": "objects-identity-and-aliasing"
+    },
+    {
+      "term": "Class",
+      "definition": "A definition that groups behavior and describes how instances are created.",
+      "chapterId": "model-before-syntax"
+    },
+    {
+      "term": "Entity",
+      "definition": "A domain object recognized by stable identity while its descriptive state may change.",
+      "chapterId": "objects-identity-and-aliasing"
+    },
+    {
+      "term": "Value object",
+      "definition": "A value defined by meaningful components rather than identity.",
+      "chapterId": "value-objects-and-equality"
+    },
+    {
+      "term": "Identity",
+      "definition": "Whether two references reach the very same object.",
+      "chapterId": "objects-identity-and-aliasing"
+    },
+    {
+      "term": "Equality",
+      "definition": "Whether a type’s comparison says two values should count as equal.",
+      "chapterId": "value-objects-and-equality"
+    },
+    {
+      "term": "Aliasing",
+      "definition": "Several names or references reaching the same object.",
+      "chapterId": "objects-identity-and-aliasing"
+    },
+    {
+      "term": "Shallow copy",
+      "definition": "A new outer structure containing references to existing nested values.",
+      "chapterId": "objects-identity-and-aliasing"
+    },
+    {
+      "term": "Invariant",
+      "definition": "A rule preserved at defined public boundaries.",
+      "chapterId": "encapsulation-and-invariants"
+    },
+    {
+      "term": "Encapsulation",
+      "definition": "A boundary that hides representation and exposes operations preserving a contract.",
+      "chapterId": "encapsulation-and-invariants"
+    },
+    {
+      "term": "Constructor",
+      "definition": "Initialization behavior that establishes an object’s starting state.",
+      "chapterId": "construction-and-lifecycle"
+    },
+    {
+      "term": "Lifecycle",
+      "definition": "The meaningful states and transitions of a resource or domain concept.",
+      "chapterId": "construction-and-lifecycle"
+    },
+    {
+      "term": "Immutability",
+      "definition": "A policy that prevents relevant state from changing after creation.",
+      "chapterId": "value-objects-and-equality"
+    },
+    {
+      "term": "Hash contract",
+      "definition": "Equal hashable objects must have equal hashes, with key-relevant state stable during use.",
+      "chapterId": "value-objects-and-equality"
+    },
+    {
+      "term": "Composition",
+      "definition": "Building an object’s behavior from collaborators it contains or uses.",
+      "chapterId": "composition-and-delegation"
+    },
+    {
+      "term": "Delegation",
+      "definition": "Passing a focused responsibility to another component.",
+      "chapterId": "composition-and-delegation"
+    },
+    {
+      "term": "Polymorphism",
+      "definition": "Using different implementations through a common behavioral contract.",
+      "chapterId": "polymorphism-and-protocols"
+    },
+    {
+      "term": "Protocol",
+      "definition": "A structural description of operations a caller expects.",
+      "chapterId": "polymorphism-and-protocols"
+    },
+    {
+      "term": "Abstract base class",
+      "definition": "An explicit type family that can require implementations of abstract methods.",
+      "chapterId": "polymorphism-and-protocols"
+    },
+    {
+      "term": "Precondition",
+      "definition": "A fact a caller must satisfy before an operation.",
+      "chapterId": "inheritance-and-substitutability"
+    },
+    {
+      "term": "Postcondition",
+      "definition": "A fact an operation promises after successful completion.",
+      "chapterId": "inheritance-and-substitutability"
+    },
+    {
+      "term": "Substitutability",
+      "definition": "The ability to use a subtype while retaining the parent contract’s expectations.",
+      "chapterId": "inheritance-and-substitutability"
+    },
+    {
+      "term": "Failure guarantee",
+      "definition": "The promised result and state after an operation fails.",
+      "chapterId": "failure-and-atomic-operations"
+    },
+    {
+      "term": "Dependency injection",
+      "definition": "Supplying required collaborators instead of locating them invisibly inside a component.",
+      "chapterId": "dependencies-and-test-seams"
+    },
+    {
+      "term": "Test seam",
+      "definition": "A boundary where an implementation can be replaced to isolate behavior in a test.",
+      "chapterId": "dependencies-and-test-seams"
+    },
+    {
+      "term": "Fake",
+      "definition": "A simplified working implementation used in tests.",
+      "chapterId": "testing-behavior"
+    },
+    {
+      "term": "Mock",
+      "definition": "A test double commonly used to verify meaningful interactions.",
+      "chapterId": "testing-behavior"
+    },
+    {
+      "term": "State machine",
+      "definition": "Named states and defined transitions between them.",
+      "chapterId": "state-and-behavior"
+    },
+    {
+      "term": "Data transfer object",
+      "definition": "An explicit data representation used across a storage or communication boundary.",
+      "chapterId": "persistence-and-boundaries"
+    },
+    {
+      "term": "Cohesion",
+      "definition": "How closely a component’s responsibilities belong together.",
+      "chapterId": "design-principles-and-refactoring"
+    },
+    {
+      "term": "Coupling",
+      "definition": "The degree to which components rely on each other’s details.",
+      "chapterId": "design-principles-and-refactoring"
+    },
+    {
+      "term": "Refactoring",
+      "definition": "Changing internal structure while preserving relevant observable behavior.",
+      "chapterId": "design-principles-and-refactoring"
+    }
+  ],
+  "references": [
+    {
+      "id": "py-classes",
+      "title": "Python tutorial: classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Review class syntax, instance state, inheritance, and method binding."
+    },
+    {
+      "id": "py-model",
+      "title": "Python data model",
+      "url": "https://docs.python.org/3/reference/datamodel.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Verify identity, equality, hashing, object behavior, and special-method contracts."
+    },
+    {
+      "id": "py-copy",
+      "title": "Shallow and deep copying",
+      "url": "https://docs.python.org/3/library/copy.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Study aliasing and why copying a container does not define a domain-duplication policy."
+    },
+    {
+      "id": "py-dataclasses",
+      "title": "Data classes",
+      "url": "https://docs.python.org/3/library/dataclasses.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Check generated methods, frozen instances, and default-factory behavior."
+    },
+    {
+      "id": "py-protocols",
+      "title": "typing.Protocol and structural typing",
+      "url": "https://docs.python.org/3/library/typing.html#typing.Protocol",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Document structural expectations while distinguishing static typing from runtime validation."
+    },
+    {
+      "id": "py-abc",
+      "title": "Abstract base classes",
+      "url": "https://docs.python.org/3/library/abc.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Compare explicit abstract families with structural protocols."
+    },
+    {
+      "id": "py-context",
+      "title": "Context managers and contextlib",
+      "url": "https://docs.python.org/3/library/contextlib.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Manage resource scopes without treating finalization as a business event."
+    },
+    {
+      "id": "py-unittest",
+      "title": "unittest",
+      "url": "https://docs.python.org/3/library/unittest.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Build behavior-focused tests, exception checks, and repeatable test suites."
+    },
+    {
+      "id": "py-mock",
+      "title": "unittest.mock",
+      "url": "https://docs.python.org/3/library/unittest.mock.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Use test doubles to isolate meaningful boundaries without over-specifying internals."
+    },
+    {
+      "id": "py-enum",
+      "title": "enum",
+      "url": "https://docs.python.org/3/library/enum.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Represent named mutually exclusive states and understand the remaining domain rules."
+    },
+    {
+      "id": "py-json",
+      "title": "JSON serialization",
+      "url": "https://docs.python.org/3/library/json.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Translate explicit data representations and apply limits at external boundaries."
+    },
+    {
+      "id": "py-exceptions",
+      "title": "Python tutorial: errors and exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Understand specific exception handling and cleanup while preserving useful failure information."
+    },
+    {
+      "id": "fowler-di",
+      "title": "Inversion of Control Containers and Dependency Injection",
+      "url": "https://martinfowler.com/articles/injection.html",
+      "provider": "Martin Fowler",
+      "kind": "paper",
+      "why": "Read the original author’s explanation of dependency wiring and alternatives; no framework is required."
+    },
+    {
+      "id": "liskov-wing",
+      "title": "A Behavioral Notion of Subtyping",
+      "url": "https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf",
+      "provider": "Barbara Liskov and Jeannette Wing",
+      "kind": "paper",
+      "why": "Explore the formal origin of behavioral substitutability beyond the guide’s practical examples."
+    },
+    {
+      "id": "core",
+      "title": "C++ Core Guidelines: class and interface design",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "provider": "ISO C++ Foundation community",
+      "kind": "docs",
+      "why": "Compare object and interface design across languages; C++ mechanics differ from Python."
+    },
+    {
+      "id": "mit-oop",
+      "title": "MIT 6.0001 Lecture 8: Object Oriented Programming",
+      "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-8-object-oriented-programming/",
+      "provider": "MIT OpenCourseWare",
+      "kind": "video-course",
+      "why": "Watch the official 2016 lecture for another introduction. Historical course examples use an older Python version; this book’s runnable examples target Python 3.11+."
+    }
+  ]
+}

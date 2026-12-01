@@ -1,0 +1,1903 @@
+{
+  "courseId": "cpp",
+  "subject": "Modern C++",
+  "title": "Modern C++: values, ownership, and reliable programs",
+  "subtitle": "A practical C++17 study book with diagrams, worked programs, and a complete study-log project",
+  "description": "Learn to reason about C++17 programs from types and functions through resource lifetime, containers, algorithms, testing, and an integrated capstone.",
+  "audience": "Beginners who have written a few small programs, and developers revisiting C++ with an ownership-first approach.",
+  "prerequisites": [
+    "Basic terminal navigation and file editing",
+    "A compiler with C++17 support",
+    "Willingness to predict and test small examples"
+  ],
+  "outcomes": [
+    "Build a C++17 executable and diagnose build stages",
+    "Choose clear value, borrowing, and ownership interfaces",
+    "Use standard containers and algorithms with valid lifetimes",
+    "Design class invariants and report input errors honestly",
+    "Build and test a complete study-log summary"
+  ],
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "scopeNotes": [
+    "Executable examples target C++17. C++20 concepts, ranges, coroutines, modules, advanced metaprogramming, ABI design, and lock-free algorithms need further study.",
+    "Examples are original teaching material. External sources retain their own licenses and are linked rather than copied.",
+    "Compiler flags shown use GCC/Clang syntax on a Unix-like shell. Adapt commands for your platform.",
+    "No guide can substitute for compiling, tracing, and modifying the examples. Runtime checks and boundaries are deliberately part of the learning path."
+  ],
+  "chapters": [
+    {
+      "id": "build-and-run",
+      "title": "From source file to running program",
+      "summary": "Make the build process visible before adding language complexity.",
+      "objectives": [
+        "Compile and run a C++17 program",
+        "Separate compiler, linker, and runtime failures"
+      ],
+      "sections": [
+        {
+          "heading": "The tools perform different jobs",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A C++ program begins as text, not as an executable. Save a source file with a .cpp extension and ask a compiler to translate it. The build also connects your compiled code to library code. The operating system then starts the executable. These are separate events, so a successful build does not prove that the program will calculate the correct answer."
+            },
+            {
+              "type": "paragraph",
+              "text": "Treat the first compiler error as a clue about structure. A missing closing brace can cause later lines to produce confusing messages. Fix the earliest meaningful error, build again, and observe what changed. A linker error about an undefined reference usually means a required definition was not provided to the final build. A runtime failure happens after a program has already been built."
+            },
+            {
+              "type": "paragraph",
+              "text": "For the examples in this book, use a compiler that supports C++17. GCC and Clang accept -std=c++17. Visual Studio uses a different command-line syntax. The command shown below is for a Unix-like shell with a compiler available as c++. An editor can run that command for you, but learning its parts makes editor problems much easier to diagnose."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Save as hello.cpp, compile, then run",
+              "source": "#include <iostream>\nint main() {\n    std::cout << \"OpenLearning\\n\";\n}\n// Shell commands, not C++ statements:\n// c++ -std=c++17 -Wall -Wextra -pedantic hello.cpp -o hello\n// ./hello",
+              "output": "OpenLearning",
+              "filename": "hello.cpp"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A build is a pipeline",
+              "alt": "Source is translated into object code; the linker combines definitions into an executable; the operating system starts it.",
+              "nodes": [
+                {
+                  "label": "Source files",
+                  "detail": "Text that expresses the program"
+                },
+                {
+                  "label": "Compiler",
+                  "detail": "Checks and translates each translation unit"
+                },
+                {
+                  "label": "Linker",
+                  "detail": "Connects definitions and libraries"
+                },
+                {
+                  "label": "Executable",
+                  "detail": "A program the operating system can start"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "gcc-warnings",
+            "cmake"
+          ]
+        },
+        {
+          "heading": "A repeatable working loop",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A useful learning loop is predict, build, run, explain, and change. Before running a small program, write the expected output. If the output differs, keep both the expectation and the observation. The gap tells you which mental model needs work. Random editing may produce the desired output once while leaving the original misunderstanding intact."
+            },
+            {
+              "type": "paragraph",
+              "text": "Warnings are not all possible mistakes, and -Wall does not literally enable every warning. Start with a practical warning set and investigate its messages. Do not silence a warning merely to obtain a clean screen. An implicit conversion, unused variable, or suspicious comparison often reveals that your program expresses a different idea from the one you intended."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keep each chapter's complete example in a separate directory. This avoids accidentally compiling several main functions into one executable. Record the command and compiler version beside a bug report. For a multi-file project, learn a build tool such as CMake after you understand a direct compiler invocation. The build tool records the dependency graph; it does not replace the compiler or make incorrect source code correct."
+            }
+          ],
+          "referenceIds": [
+            "gcc-warnings",
+            "cmake"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "build-and-run-1",
+          "prompt": "Introduce a missing semicolon, then restore it. Which stage reports the error?",
+          "hint": "Do not run an old executable after a failed build.",
+          "solution": "The compiler reports a syntax error while translating the source. After restoring the semicolon, build again and run the newly produced executable. Running a previous executable would test an earlier program and could hide the failure."
+        },
+        {
+          "id": "build-and-run-2",
+          "prompt": "Explain why changing a header may require rebuilding several files.",
+          "hint": "A translation unit includes the declarations it uses.",
+          "solution": "Including a header makes its relevant text part of each translation unit during preprocessing. A changed declaration can affect every source file that includes it. A dependency-aware build tool rebuilds those units and relinks the result rather than assuming only the edited file matters."
+        }
+      ],
+      "recap": [
+        "Keep build, link, and runtime errors distinct.",
+        "A repeatable command is part of a reproducible example."
+      ]
+    },
+    {
+      "id": "values-types-and-expressions",
+      "title": "Values, types, and honest arithmetic",
+      "summary": "Use types to express meaning and expose assumptions.",
+      "objectives": [
+        "Distinguish integer and floating-point arithmetic",
+        "Avoid uninitialized values and narrowing conversions"
+      ],
+      "sections": [
+        {
+          "heading": "Types are part of the calculation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A type describes the values an object can represent and the operations that make sense for it. An int is useful for small whole-number calculations, a double for approximate real-number calculations, and bool for a truth value. A character and a string are different types. A type name does not automatically state the real-world unit, so document whether a quantity is bytes, seconds, cents, or meters."
+            },
+            {
+              "type": "paragraph",
+              "text": "Initialize variables when they are created. Reading an uninitialized local integer is not a way to obtain a random number; it is an error with undefined behavior. Braced initialization is a useful default because it rejects many narrowing conversions. The compiler can reject int count{2.7}, making the lost fraction explicit rather than silently accepting a different quantity."
+            },
+            {
+              "type": "paragraph",
+              "text": "Integer division discards the fractional part toward zero. The expression 7 / 2 produces 3 because both operands are integers. Assigning that result to a double afterward does not recover the lost fraction. Convert an operand before division when a fractional result is intended. Before dividing, also decide what a zero denominator means in the domain."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "The types of the operands decide the operation",
+              "source": "#include <iostream>\nint main() {\n    int completed{7};\n    int sessions{2};\n    double average = static_cast<double>(completed) / sessions;\n    std::cout << completed / sessions << '\\n';\n    std::cout << average << '\\n';\n}",
+              "output": "3\n3.5"
+            },
+            {
+              "type": "analogy",
+              "title": "A labeled measuring cup",
+              "text": "Think of a numeric object as a measuring cup with a particular capacity and markings. A larger cup may hold more; a different marking system changes interpretation.",
+              "limit": "Machine arithmetic is discrete and type-dependent. The analogy does not imply that values beyond the representable range spill in a predictable way."
+            }
+          ],
+          "referenceIds": [
+            "ms-types"
+          ]
+        },
+        {
+          "heading": "Boundaries and representation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Integer types have finite ranges. Signed integer overflow is undefined behavior; unsigned arithmetic wraps modulo its range. Neither fact makes unchecked financial or size calculations acceptable. Check a boundary before an operation when the input can approach the limit. In particular, multiplying before comparing can overflow before your comparison has a chance to protect anything."
+            },
+            {
+              "type": "paragraph",
+              "text": "Floating-point numbers represent a finite set of approximations. The fact that a decimal value looks short on a screen does not mean it has an exact binary representation. For money, a small teaching program can use integer minor units such as cents and an explicit currency. That design still needs policies for rounding, overflow, tax rules, and currencies whose minor units differ."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use auto when the initializer makes the type obvious or when spelling a long iterator type would add noise. It does not remove the type: auto n = 4 deduces an integer, while auto n = 4.0 deduces a double. Prefer meaningful names over clever type tricks. A well-named variable plus a straightforward expression is easier to review than a compact expression that mixes units and conversions."
+            }
+          ],
+          "referenceIds": [
+            "ms-types",
+            "clang-ubsan"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "values-types-and-expressions-1",
+          "prompt": "Why does double x = 5 / 2 produce 2 rather than 2.5?",
+          "hint": "Look at the operands before the assignment.",
+          "solution": "Both operands are integers, so integer division happens first and produces the integer 2. Conversion then stores 2.0 in x. Use 5.0 / 2 or explicitly convert one operand before division."
+        },
+        {
+          "id": "values-types-and-expressions-2",
+          "prompt": "Represent a book price of 129.99 and a quantity of three without floating-point money.",
+          "hint": "Name the minor unit.",
+          "solution": "Store price_cents as 12999 and quantity as 3, then calculate 38997 cents after checking the multiplication range. Format the quotient and remainder when displaying the value. This avoids binary decimal approximation but does not supply currency conversion or business rounding rules."
+        }
+      ],
+      "recap": [
+        "Initialize every local value before use.",
+        "Choose units and boundary behavior before choosing a numeric type."
+      ]
+    },
+    {
+      "id": "control-and-functions",
+      "title": "Control flow and functions that say what they do",
+      "summary": "Turn a calculation into a small, testable contract.",
+      "objectives": [
+        "Trace branches and loops",
+        "Separate returned results from input and display"
+      ],
+      "sections": [
+        {
+          "heading": "Trace the path, not just the final line",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A branch chooses which statement to execute next. A loop repeats a section until its rule says to stop. Read a loop by writing down its initial state, its condition, its body, and its state change. If the state never approaches a stopping condition, a while loop can run indefinitely. An off-by-one error usually means the chosen interval was never made precise."
+            },
+            {
+              "type": "paragraph",
+              "text": "Half-open intervals are common in C++: begin is included and end is excluded. For three elements, the valid indexes are zero, one, and two. The condition index < size expresses that interval. The condition index <= size includes one invalid position. Prefer a range-based for loop when you only need each value and do not need its position."
+            },
+            {
+              "type": "paragraph",
+              "text": "A function gives a useful operation a name. Parameters describe required inputs; its return value describes a result. Keep reading from the terminal and printing messages outside a calculation when possible. A function that computes a total should be reusable in a command-line tool, a test, or a graphical interface without requiring a human to type anything."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "A calculation with no input/output dependency",
+              "source": "#include <cstddef>\n#include <iostream>\n#include <vector>\nstd::size_t count_at_least(const std::vector<int>& values, int limit) {\n    std::size_t count{0};\n    for (int value : values) {\n        if (value >= limit) { ++count; }\n    }\n    return count;\n}\nint main() {\n    std::cout << count_at_least({4, 8, 8}, 8) << '\\n';\n    std::cout << count_at_least({}, 8) << '\\n';\n}",
+              "output": "2\n0"
+            }
+          ],
+          "referenceIds": [
+            "tour",
+            "core"
+          ]
+        },
+        {
+          "heading": "Contracts make small functions dependable",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A useful function contract answers three questions: what inputs are accepted, what result is promised, and what happens when the promise cannot be met? The name count_at_least suggests that equality is included, but a test for a value exactly equal to the limit makes that meaning concrete. The empty vector should return zero because it contains no qualifying values."
+            },
+            {
+              "type": "paragraph",
+              "text": "A loop invariant is a fact that remains true while a loop progresses. In this example, count equals the number of qualifying values visited so far. Before the first iteration, no values have been visited and count is zero. Each iteration preserves the statement by adding one exactly when the current value qualifies. At the end, every value has been visited, so the invariant describes the final answer."
+            },
+            {
+              "type": "paragraph",
+              "text": "Avoid using global mutable variables to pass results between functions. Hidden state makes repeated calls depend on earlier calls, which complicates tests and reuse. It is fine for a function to modify an object when that is the operation's explicit purpose; make that purpose visible in its name and parameter types. Small, explicit contracts are the starting point for larger reliable programs."
+            }
+          ],
+          "referenceIds": [
+            "core"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "control-and-functions-1",
+          "prompt": "Change the example to count values strictly above the limit. What must change besides the code?",
+          "hint": "Compare the name and equality boundary.",
+          "solution": "Use > instead of >=, rename the function count_above, and update the equal-to-limit test. A code change without a contract change leaves callers guessing which behavior is intended."
+        },
+        {
+          "id": "control-and-functions-2",
+          "prompt": "Trace count_at_least({2, 5, 1}, 3) one iteration at a time.",
+          "hint": "Record visited values and count.",
+          "solution": "Initially count is zero. Visiting 2 leaves it zero; visiting 5 increases it to one; visiting 1 leaves it one. The returned result is one, and the invariant explains why no additional adjustment is necessary after the loop."
+        }
+      ],
+      "recap": [
+        "Use a half-open interval when indexing.",
+        "Test a boundary, not only a typical input."
+      ]
+    },
+    {
+      "id": "references-const-and-borrowing",
+      "title": "References, const, and borrowing",
+      "summary": "Explain who may change an object without confusing that with ownership.",
+      "objectives": [
+        "Distinguish value, reference, and const reference parameters",
+        "Recognize a dangling reference"
+      ],
+      "sections": [
+        {
+          "heading": "A reference is another way to reach an object",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Passing an int by value creates a separate parameter value. Changing that parameter does not change the caller's integer. Passing by non-const reference lets the function operate on the caller's object. A const reference lets the function read through that reference without modifying the object through it. These choices express an interface decision, not merely a performance trick."
+            },
+            {
+              "type": "paragraph",
+              "text": "A reference must refer to an object when initialized and cannot later be reseated to refer to another object. Assignment through a reference changes the referred-to object. A pointer can represent a missing object with nullptr and can be assigned a different address. Choose a pointer when optional presence is part of the contract; otherwise a reference often expresses required presence more clearly."
+            },
+            {
+              "type": "paragraph",
+              "text": "Neither a raw reference nor a raw pointer normally owns its target. The owner must keep the target alive for the whole borrowing period. Returning a reference to a local variable is wrong because the local object is destroyed when the function returns. The reference's existence does not extend that object's lifetime."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Copying a value and borrowing a value",
+              "source": "#include <iostream>\nint change_copy(int value) { value = 90; return value; }\nvoid add_one(int& value) { ++value; }\nint read(const int& value) { return value; }\nint main() {\n    int score{4};\n    std::cout << change_copy(score) << '\\n';\n    add_one(score);\n    std::cout << read(score) << '\\n';\n}",
+              "output": "90\n5"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "An owner and two observers",
+              "alt": "The vector owns its elements. References can observe an element only while that element remains alive at a valid location.",
+              "nodes": [
+                {
+                  "label": "Owner",
+                  "detail": "Controls an object and its lifetime"
+                },
+                {
+                  "label": "Borrowed reference",
+                  "detail": "Provides access without owning the object"
+                },
+                {
+                  "label": "Operation",
+                  "detail": "Must finish before the borrow becomes invalid"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "ms-references",
+            "core"
+          ]
+        },
+        {
+          "heading": "Const protects an access path, not every possible alias",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Const is an important promise, but it is specific. A const reference prevents modification through that access path. Another non-const alias may still modify an originally non-const object. That is why a const reference alone is not a concurrency guarantee. Similarly, a const pointer and a pointer to const mean different things: one constrains reassignment of the pointer, the other constrains access to the pointed-to value."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not return a borrowed object just to avoid an imagined expensive copy. Returning a value is often clearer, and modern C++ can construct results directly in their destination in many cases. Returning a local std::string by value is a normal safe design. Returning a std::string_view into that same local string is not: the view is non-owning and would outlive its characters."
+            },
+            {
+              "type": "paragraph",
+              "text": "When reading unfamiliar code, draw two separate annotations: where the object lives and which names can reach it. Then identify operations that can destroy, replace, or relocate it. This catches many lifetime mistakes earlier than staring at pointer syntax. Borrowing is safe only when the interface and the surrounding lifetime agree."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Parameter form",
+                "Meaning for a normal call",
+                "Ownership"
+              ],
+              "rows": [
+                [
+                  "T value",
+                  "Use a separate parameter value",
+                  "A value is copied or moved into the parameter"
+                ],
+                [
+                  "const T& value",
+                  "Read the existing object during a valid borrow",
+                  "No ownership transfer"
+                ],
+                [
+                  "T& value",
+                  "May modify the existing object",
+                  "No ownership transfer"
+                ],
+                [
+                  "std::unique_ptr<T> value",
+                  "Receive exclusive ownership",
+                  "Ownership is transferred by a move"
+                ]
+              ]
+            }
+          ],
+          "referenceIds": [
+            "ms-references",
+            "ms-vector",
+            "core"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "references-const-and-borrowing-1",
+          "prompt": "Why is returning const int& from a function that creates a local int still unsafe?",
+          "hint": "Const controls mutation, not lifetime.",
+          "solution": "The local integer is destroyed when the function returns. The returned reference then refers to an object whose lifetime has ended. Const does not revive it or transfer ownership. Return int by value instead."
+        },
+        {
+          "id": "references-const-and-borrowing-2",
+          "prompt": "Choose parameter forms for incrementing a counter and reading a large vector.",
+          "hint": "Make the intended effect visible.",
+          "solution": "Use int& for an operation whose contract increments the caller’s counter. Use const std::vector<int>& to read an existing large vector without copying it. If a vector must be retained beyond the call, document and represent that ownership separately rather than keeping a borrowed reference accidentally."
+        }
+      ],
+      "recap": [
+        "Borrowing and ownership answer different questions.",
+        "Const is not a lifetime extension or a locking mechanism."
+      ]
+    },
+    {
+      "id": "strings-vectors-and-containers",
+      "title": "Strings, vectors, and container choices",
+      "summary": "Let standard containers manage ordinary storage.",
+      "objectives": [
+        "Use vector size and checked access correctly",
+        "Choose ordered and hash-based lookup deliberately"
+      ],
+      "sections": [
+        {
+          "heading": "A vector is a growing sequence, not an infinite array",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A std::vector stores a sequence of elements and manages the storage needed for them. Its size is the number of constructed elements. Its capacity describes how many elements can fit before storage must grow. reserve changes capacity when necessary; it does not create elements. resize changes size and constructs or removes elements as required."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use push_back to append an element. Use at when checked indexing is useful: it throws an exception for an index outside the current size. Operator [] does not perform the same required bounds check. Neither form makes a logically wrong index correct. Often a range-based loop expresses the operation without needing an index at all."
+            },
+            {
+              "type": "paragraph",
+              "text": "When a vector grows beyond its capacity, it can allocate new storage and move or copy its elements. Pointers, references, and iterators into the old storage can become invalid. Even without reallocation, insertion or erasure can invalidate positions at or after the affected point. Consult the specific operation's rules instead of assuming that every container behaves the same way."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Capacity is not size",
+              "source": "#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> scores;\n    scores.reserve(10);\n    scores.push_back(6);\n    scores.push_back(9);\n    std::cout << scores.size() << '\\n';\n    std::cout << scores.at(1) << '\\n';\n}",
+              "output": "2\n9"
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "Size and spare capacity",
+              "alt": "Only the first two positions contain elements; remaining reserved storage does not make additional indexes valid.",
+              "nodes": [
+                {
+                  "label": "Constructed elements",
+                  "detail": "Indexes 0 and 1 are valid; size is 2"
+                },
+                {
+                  "label": "Reserved storage",
+                  "detail": "Space may exist for later elements"
+                },
+                {
+                  "label": "Append operation",
+                  "detail": "Constructs another element and increases size"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "ms-vector",
+            "gcc-debug"
+          ]
+        },
+        {
+          "heading": "Choose a container for the operation you need",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A std::string owns a sequence of characters. Its length is not necessarily the number of user-perceived characters in Unicode text. An introductory ASCII parser can process bytes, but a production internationalized editor needs a richer text model. Be explicit about the scope of a text example rather than silently promising universal language handling."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use std::map when sorted keys and ordered traversal are part of the requirement. Use std::unordered_map when average-case hash lookup fits the problem and ordering is not required. A hash table does not promise that its printed order will remain stable across runs or implementations. Sorting the final result before display can make a report deterministic without changing how it was collected."
+            },
+            {
+              "type": "paragraph",
+              "text": "Start with vector for a normal sequence unless another operation justifies a different choice. A linked list is not automatically faster because insertion sounds cheap: locating the insertion point and accessing scattered memory also cost time. Think about the whole workload, its size, and its access pattern. Measure a representative program before replacing a straightforward container with a more complicated structure."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Container",
+                "Useful starting requirement",
+                "Do not assume"
+              ],
+              "rows": [
+                [
+                  "vector",
+                  "Ordered sequence and random access",
+                  "Borrowed element addresses survive growth"
+                ],
+                [
+                  "map",
+                  "Keys traversed in sorted order",
+                  "All operations have constant cost"
+                ],
+                [
+                  "unordered_map",
+                  "Average-case hash lookup",
+                  "Iteration gives a stable display order"
+                ],
+                [
+                  "string",
+                  "Owned character sequence",
+                  "Byte count equals visible character count"
+                ]
+              ]
+            }
+          ],
+          "referenceIds": [
+            "ms-vector",
+            "ms-algorithms",
+            "tour"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "strings-vectors-and-containers-1",
+          "prompt": "What is wrong with reserving ten elements and then assigning values[5] before any push_back?",
+          "hint": "Check size rather than capacity.",
+          "solution": "The vector still has size zero, so index five is outside its constructed elements. Use resize if six elements should exist, or append elements with push_back. Reserving capacity only prepares storage for future growth."
+        },
+        {
+          "id": "strings-vectors-and-containers-2",
+          "prompt": "Design a deterministic word-frequency display using a hash table.",
+          "hint": "Separate collection from presentation.",
+          "solution": "Count words in an unordered_map if its average lookup behavior is appropriate. Copy key/count pairs to a vector, sort them by the intended display rule, and print that vector. Never rely on the hash table’s iteration order as an accidental user interface."
+        }
+      ],
+      "recap": [
+        "Capacity and size are different contracts.",
+        "Invalidation is an operation-specific rule."
+      ]
+    },
+    {
+      "id": "classes-and-invariants",
+      "title": "Classes that keep their promises",
+      "summary": "Make invalid state difficult to construct and easy to detect.",
+      "objectives": [
+        "Define an invariant and protect it",
+        "Use constructors and const member functions"
+      ],
+      "sections": [
+        {
+          "heading": "A class is a boundary around a rule",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A class becomes useful when some data must follow a rule over time. A reading goal might require a nonnegative page count. A reservation might require a start time before its end time. State the rule in plain language first; then identify every operation that could break it. A collection of public fields with unrelated getters does not automatically protect anything."
+            },
+            {
+              "type": "paragraph",
+              "text": "A constructor establishes the object's initial valid state. If the state cannot be established, construction should fail rather than leaving a partially usable object that callers must remember to inspect. A constructor can validate and throw a specific exception. Every successfully constructed object should then satisfy the invariant, simplifying the assumptions made by member functions."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keep representation private when unrestricted changes would violate the rule. Expose meaningful operations such as add_pages rather than a setter for every field. A getter that only reads the object should normally be a const member function. This makes the interface usable through const objects and communicates that observation is different from modification."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "A small class with one explicit invariant",
+              "source": "#include <iostream>\n#include <stdexcept>\nclass ReadingGoal {\n    int pages_;\npublic:\n    explicit ReadingGoal(int pages) : pages_{pages} {\n        if (pages < 0 || pages > 1000000) throw std::invalid_argument(\"invalid page count\");\n    }\n    int pages() const { return pages_; }\n    void add_pages(int extra) {\n        if (extra < 0 || extra > 1000000 - pages_)\n            throw std::invalid_argument(\"invalid addition\");\n        pages_ += extra;\n    }\n};\nint main() {\n    ReadingGoal goal{12};\n    goal.add_pages(3);\n    std::cout << goal.pages() << '\\n';\n}",
+              "output": "15"
+            }
+          ],
+          "referenceIds": [
+            "core",
+            "tour"
+          ]
+        },
+        {
+          "heading": "Prefer a small honest interface",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The class uses a teaching bound of one million pages. Construction and addition both enforce that bound, so a caller can rely on it after any successful operation. The addition check uses subtraction before addition, avoiding an intermediate result outside the allowed range. This illustrates why constructor and mutator behavior should be reviewed together: an invariant is only as strong as the least careful public entry point."
+            },
+            {
+              "type": "paragraph",
+              "text": "A struct and a class can both have member functions and enforce rules. Their default access differs: struct members start public and class members start private. Use a struct for a simple aggregate when independent public values are genuinely acceptable. Use a class boundary when operations must coordinate to preserve a relationship. The choice is about the contract, not a hierarchy of professional-looking syntax."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not turn every noun into a class. A pure conversion may be clearer as a function; a record with no behavior may be clearer as an aggregate. When a class is justified, keep its responsibilities narrow enough to explain without the word and. A class that parses files, stores inventory, prints reports, and sends notifications will be hard to test because a change in any one responsibility can affect the others."
+            }
+          ],
+          "referenceIds": [
+            "core",
+            "tour"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "classes-and-invariants-1",
+          "prompt": "Test that ReadingGoal preserves its 0 through 1,000,000 invariant at construction and addition boundaries.",
+          "hint": "Check construction and mutation against the same bound.",
+          "solution": "Reject constructor arguments below zero or above one million. Keep the addition check extra > 1000000 - pages_ before adding, so the calculation does not overflow. Tests should cover both endpoints, an excessive constructor value, and an addition that lands exactly on the maximum."
+        },
+        {
+          "id": "classes-and-invariants-2",
+          "prompt": "Would a coordinate pair always need private setters and a constructor?",
+          "hint": "Ask what rule must be preserved.",
+          "solution": "If x and y are independent finite teaching values with no additional rule, a simple aggregate may be enough. If coordinates must stay within a board or use a specific reference system, a class can validate that relationship. Encapsulation should protect a meaningful contract rather than add ceremony to every record."
+        }
+      ],
+      "recap": [
+        "An invariant must hold after construction and every public operation.",
+        "Choose classes to protect rules, not merely to group nouns."
+      ]
+    },
+    {
+      "id": "lifetime-and-raii",
+      "title": "Lifetime and RAII: cleanup you can rely on",
+      "summary": "Connect resources to objects whose lifetime is explicit.",
+      "objectives": [
+        "Trace construction and destruction order",
+        "Use standard resource-owning objects instead of manual cleanup"
+      ],
+      "sections": [
+        {
+          "heading": "Resources need a responsible owner",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A resource is something a program acquires and must eventually release: memory, a file handle, a lock, or a network connection. The difficult part of manual cleanup is not writing a close call once. It is ensuring the close happens on every return path, every exception path, and every future maintenance path, exactly when ownership ends."
+            },
+            {
+              "type": "paragraph",
+              "text": "RAII ties responsibility for a resource to an object's lifetime. A resource-owning object's constructor acquires or receives the resource; its destructor releases it. When a local object leaves scope, its destructor runs. During normal exception unwinding, destructors for already constructed local objects also run. This lets cleanup follow the structure of the program rather than a programmer's memory of all possible exits."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use standard owners such as std::string, std::vector, std::ifstream, std::unique_ptr, and std::lock_guard. These types each represent a specific responsibility. The important habit is to find or create the right owner at acquisition time, rather than leave an unowned resource waiting for a later cleanup decision."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Observe the order of lifetime events",
+              "source": "#include <iostream>\n#include <string>\nstruct Trace {\n    std::string name;\n    explicit Trace(std::string value) : name{value} {\n        std::cout << \"start \" << name << '\\n';\n    }\n    ~Trace() { std::cout << \"end \" << name << '\\n'; }\n};\nint main() {\n    Trace outer{\"outer\"};\n    { Trace inner{\"inner\"}; }\n    std::cout << \"between\\n\";\n}",
+              "output": "start outer\nstart inner\nend inner\nbetween\nend outer"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "An owned resource follows scope",
+              "alt": "Acquisition is represented by a local owner. Work can return or throw; normal scope exit and stack unwinding destroy that owner.",
+              "nodes": [
+                {
+                  "label": "Construct owner",
+                  "detail": "Acquire responsibility for the resource"
+                },
+                {
+                  "label": "Use resource",
+                  "detail": "Perform work through a valid owner"
+                },
+                {
+                  "label": "Leave scope",
+                  "detail": "Normal return or exception unwinding"
+                },
+                {
+                  "label": "Destroy owner",
+                  "detail": "Release the resource once"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "core",
+            "ms-raii"
+          ]
+        },
+        {
+          "heading": "Destruction is not a place to gamble",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A destructor should not let an exception escape during stack unwinding. A second escaping exception can terminate the program. If a close operation can report a useful failure, provide an explicit operation that callers can invoke while they can still handle it; keep destruction as reliable final cleanup. Some failures still cannot be recovered from, so define the policy rather than hiding it."
+            },
+            {
+              "type": "paragraph",
+              "text": "RAII is often incorrectly summarized as stack allocation. A resource owner can itself be a member of another object or be dynamically allocated. The useful property is that ownership forms a chain with a defined end. A vector owns its elements, and each element may own another resource. Destroying the vector then destroys the elements and follows those responsibility chains."
+            },
+            {
+              "type": "paragraph",
+              "text": "Abnormal process termination, power loss, and certain fatal conditions do not provide ordinary C++ stack unwinding. RAII therefore does not make durable storage crash-safe or distributed operations atomic. A file stream can close properly while a half-written application record remains invalid. Resource lifetime, transaction design, and recovery are related concerns, but they solve different failures."
+            }
+          ],
+          "referenceIds": [
+            "core",
+            "ms-raii"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "lifetime-and-raii-1",
+          "prompt": "Why is a manual unlock at the end of a function fragile?",
+          "hint": "Consider an early return and an exception.",
+          "solution": "Any new exit between lock and unlock can leave the mutex locked. A scoped lock object releases the mutex when that scope exits through normal execution or unwinding. The protected invariant still needs careful design; automatic unlocking does not make the protected calculation correct."
+        },
+        {
+          "id": "lifetime-and-raii-2",
+          "prompt": "A file stream closes automatically. Does that guarantee a complete saved report after a power failure?",
+          "hint": "Separate resource release from durability.",
+          "solution": "No. Automatic closing manages the file handle during ordinary lifetime handling. A power failure can interrupt writes or occur before data reaches durable storage. A robust save design may need temporary files, checked errors, a suitable atomic replacement strategy, and explicit durability requirements."
+        }
+      ],
+      "recap": [
+        "Acquire resources directly into owners.",
+        "Automatic cleanup is not the same as crash-safe persistence."
+      ]
+    },
+    {
+      "id": "copy-move-and-value-semantics",
+      "title": "Copy, move, and value semantics",
+      "summary": "Predict whether objects are independent and who keeps resources.",
+      "objectives": [
+        "Explain copying versus moving without myths",
+        "Prefer the rule of zero for ordinary classes"
+      ],
+      "sections": [
+        {
+          "heading": "A copy should have a clear meaning",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Value semantics means that ordinary use of a type behaves like working with values: copying creates another value, and changing one does not unexpectedly change the other. A copied std::vector<int> has independent elements. A vector of pointers copies pointer values, however, so the pointed-to objects may still be shared. The container cannot invent a deep-copy policy for the domain."
+            },
+            {
+              "type": "paragraph",
+              "text": "A class built entirely from well-behaved value members can often use compiler-generated special member functions. This is the rule of zero: let members such as vector and string manage their own resources, so your class does not manually implement a destructor, copy operation, or move operation. The design reduces the number of lifetime cases you must reason about."
+            },
+            {
+              "type": "paragraph",
+              "text": "Moving permits resources to be transferred from one object to another when the source's current value is no longer needed. std::move is a cast that allows move-enabled overloads to be selected; it does not itself relocate bytes or empty an object. The actual operation depends on the receiving function or constructor and the type's available operations."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Copies are independent; moved-from strings stay valid",
+              "source": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\nint main() {\n    std::vector<int> first{1, 2};\n    auto second = first;\n    second.push_back(3);\n    std::cout << first.size() << ' ' << second.size() << '\\n';\n    std::string source{\"chapter\"};\n    std::string destination = std::move(source);\n    source = \"reused\";\n    std::cout << destination << ' ' << source << '\\n';\n}",
+              "output": "2 3\nchapter reused"
+            },
+            {
+              "type": "diagram",
+              "layout": "comparison",
+              "title": "Copy and move express different intentions",
+              "alt": "Copy keeps two independent vector values. Move can transfer a resource to a destination while the original object remains valid but with a type-defined state.",
+              "nodes": [
+                {
+                  "label": "Copy",
+                  "detail": "Keep a separate source value"
+                },
+                {
+                  "label": "Move",
+                  "detail": "Allow transfer from an expendable value"
+                },
+                {
+                  "label": "Borrow",
+                  "detail": "Use an existing value without owning it"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "ms-unique",
+            "core",
+            "ms-copy"
+          ]
+        },
+        {
+          "heading": "Do not build an optimization on an assumed source state",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Standard-library moved-from objects are generally valid but in an unspecified state unless a stronger promise is documented for the particular operation. You can destroy or assign to them, and you can call operations whose preconditions hold. Do not write a test that assumes a moved-from string is always empty. Its observed state on one library is not the portable contract."
+            },
+            {
+              "type": "paragraph",
+              "text": "Some owners should not be copied. A unique_ptr represents exclusive ownership, so copying it is disabled. Moving it transfers that ownership and leaves the moved-from unique_ptr empty. A shared_ptr has a different meaning: copying it shares responsibility for the same object. Choosing shared_ptr merely to avoid thinking about lifetime can create cycles, surprising mutation, and unclear architecture."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you manually manage a resource, the destructor, copy operations, and move operations must agree about ownership. A shallow copy of an owning raw pointer can cause two destructors to release the same resource. Prefer replacing that pointer with a standard owner before writing a custom rule-of-five implementation. Advanced ownership machinery is worthwhile only when the simpler ownership model cannot express the requirement."
+            }
+          ],
+          "referenceIds": [
+            "ms-unique",
+            "core",
+            "ms-copy",
+            "cppcon-values"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "copy-move-and-value-semantics-1",
+          "prompt": "Why can copying vector<int*> still produce shared mutation?",
+          "hint": "Distinguish copying the pointer from copying its target.",
+          "solution": "The vector duplicates its pointer elements. Both vectors’ corresponding pointers can still address the same integer. To obtain independent values, store integers directly or define an explicit deep-copy policy appropriate to the objects and their relationships."
+        },
+        {
+          "id": "copy-move-and-value-semantics-2",
+          "prompt": "A moved-from string prints empty on your machine. Can a portable test require that?",
+          "hint": "Look for a documented postcondition.",
+          "solution": "No general empty-string postcondition follows from an ordinary string move. Test the destination’s promised value and only use the source in ways allowed by its valid but unspecified state. Reassigning the source before reuse is a simple way to establish a new known value."
+        }
+      ],
+      "recap": [
+        "std::move enables an operation; it does not itself move.",
+        "Prefer ordinary value members and the rule of zero."
+      ]
+    },
+    {
+      "id": "smart-pointers-and-ownership",
+      "title": "Smart pointers and ownership maps",
+      "summary": "Make sharing a deliberate relationship rather than a convenient default.",
+      "objectives": [
+        "Use unique_ptr for exclusive dynamic ownership",
+        "Recognize shared ownership cycles and observer lifetimes"
+      ],
+      "sections": [
+        {
+          "heading": "Dynamic lifetime is a requirement to justify",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A local value is often the simplest correct object. Use dynamic ownership when the object genuinely needs a lifetime or polymorphic representation that cannot be expressed conveniently as an ordinary value member. The word dynamic does not mean professional or fast. Every added lifetime relationship is another fact that a reader and a test must understand."
+            },
+            {
+              "type": "paragraph",
+              "text": "A unique_ptr owns one dynamically allocated object exclusively. make_unique creates the object and immediately places responsibility into the owner. The owner cannot be copied but can be moved. Pass a reference when a function only needs temporary access; pass or return a unique_ptr when ownership itself crosses the interface. These signatures tell callers substantially different stories."
+            },
+            {
+              "type": "paragraph",
+              "text": "A shared_ptr allows multiple owners of the same object. The object is destroyed when the last owning shared_ptr releases it. Its reference count does not automatically make access to the object thread-safe. Two shared owners can still race while changing the object's fields. Memory lifetime and synchronization must be considered separately."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Ownership can transfer; an observer only borrows",
+              "source": "#include <iostream>\n#include <memory>\n#include <string>\nstruct Note { std::string title; };\nvoid show(const Note& note) { std::cout << note.title << '\\n'; }\nstd::unique_ptr<Note> make_note() {\n    return std::make_unique<Note>(Note{\"Ownership\"});\n}\nint main() {\n    auto owner = make_note();\n    show(*owner);\n    auto next_owner = std::move(owner);\n    std::cout << std::boolalpha << (owner == nullptr) << '\\n';\n}",
+              "output": "Ownership\ntrue"
+            }
+          ],
+          "referenceIds": [
+            "ms-unique",
+            "core",
+            "ms-thread-safety"
+          ]
+        },
+        {
+          "heading": "Draw the responsibility graph",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An ownership diagram should answer who is responsible for destruction and which edges merely observe. A parent can exclusively own a child while the child keeps a non-owning link back to the parent, provided the parent outlives that observation. If both directions are shared owning pointers, the reference counts may never reach zero, creating a cycle even after the application loses its entry point."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use weak_ptr when an observation must refer to a shared-owned object without extending its lifetime. Locking a weak_ptr attempts to obtain a temporary shared owner; failure means the object no longer exists. Do not dereference a previously obtained raw pointer after separately checking a weak_ptr and then discarding the temporary owner. Keep the owner for the entire operation that needs the object."
+            },
+            {
+              "type": "paragraph",
+              "text": "Ownership is part of a design review. Ask whether the relationship is a value, an exclusive child, a temporary borrow, or genuinely shared lifetime. Write the answer before selecting a smart pointer type. This avoids replacing every raw pointer with shared_ptr and preserving the same unclear model under more complicated syntax."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "An explicit ownership relationship",
+              "alt": "The application owns a repository, the repository owns notes, and a viewer borrows access without extending a note’s lifetime.",
+              "nodes": [
+                {
+                  "label": "Application",
+                  "detail": "Owns the repository lifetime"
+                },
+                {
+                  "label": "Repository",
+                  "detail": "Owns its notes"
+                },
+                {
+                  "label": "Viewer operation",
+                  "detail": "Borrows one note during a call"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "core",
+            "ms-unique"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "smart-pointers-and-ownership-1",
+          "prompt": "A function only prints a Note. Should it take unique_ptr<Note> by value?",
+          "hint": "Ask whether printing transfers responsibility.",
+          "solution": "Usually no. Taking unique_ptr by value consumes ownership, which is unrelated to printing. A const Note& expresses required read-only access during the call. Use a pointer if absence is meaningful and explicitly handled."
+        },
+        {
+          "id": "smart-pointers-and-ownership-2",
+          "prompt": "Explain why two shared_ptr objects pointing at each other may leak.",
+          "hint": "Trace what keeps each reference count positive.",
+          "solution": "Each object contains an owning reference to the other, so neither count reaches zero when outside owners disappear. Change one relationship to a non-owning observation where the lifetime model permits it, often using weak_ptr for shared-owned objects. Verify that the remaining owners still express the intended lifetimes."
+        }
+      ],
+      "recap": [
+        "Choose a lifetime model before choosing a pointer.",
+        "A shared reference count does not protect mutable state."
+      ]
+    },
+    {
+      "id": "algorithms-and-lambdas",
+      "title": "Algorithms, iterators, and small lambdas",
+      "summary": "Describe an operation at the level of its intent.",
+      "objectives": [
+        "Use half-open iterator ranges",
+        "Capture lambda state deliberately"
+      ],
+      "sections": [
+        {
+          "heading": "Algorithms separate traversal from the operation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A standard algorithm performs a familiar operation over a range: find a value, count matching items, sort a sequence, or transform values. Instead of rewriting the loop each time, provide the range and the rule. This makes the operation easier to recognize and reduces the number of index calculations scattered through a program."
+            },
+            {
+              "type": "paragraph",
+              "text": "A range represented by begin and end is half-open. The end iterator is a boundary, not an element to dereference. An empty vector has begin equal to end. Many algorithms naturally handle that empty range, but an operation that returns an iterator can still return end to indicate that nothing was found. Check that result before using it."
+            },
+            {
+              "type": "paragraph",
+              "text": "Different algorithms require different iterator capabilities. Sorting needs random-access iterators, so std::sort works with vector but not with every container. An algorithm also does not automatically protect against changing the container in ways that invalidate the range while it runs. Know both the algorithm's preconditions and the container's mutation rules."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Sort and count with small predicates",
+              "source": "#include <algorithm>\n#include <iostream>\n#include <vector>\nint main() {\n    std::vector<int> minutes{25, 10, 40, 15};\n    std::sort(minutes.begin(), minutes.end());\n    int limit{20};\n    auto count = std::count_if(minutes.begin(), minutes.end(),\n        [limit](int value) { return value >= limit; });\n    for (int value : minutes) std::cout << value << ' ';\n    std::cout << \"\\ncount=\" << count << '\\n';\n}",
+              "output": "10 15 25 40 \ncount=2"
+            }
+          ],
+          "referenceIds": [
+            "ms-algorithms",
+            "ms-vector"
+          ]
+        },
+        {
+          "heading": "A lambda captures a relationship to surrounding state",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A lambda is a function object written near its use. Its parameter list describes each input supplied by the algorithm. Its capture list describes the surrounding values or references it keeps. Capture a threshold by value when the lambda should use that threshold's current value independently. Capture by reference only when access to the existing object is intended and its lifetime is sufficient."
+            },
+            {
+              "type": "paragraph",
+              "text": "A lambda stored for later use can outlive local variables it captures by reference. Returning such a lambda can therefore return a future dangling reference. This is the same lifetime problem seen with ordinary references, even though square-bracket syntax may make it look different. A short-lived algorithm callback and a stored asynchronous callback need different lifetime analysis."
+            },
+            {
+              "type": "paragraph",
+              "text": "For sorting, the comparison must follow a consistent strict ordering. Using <= as a less-than comparator is incorrect because an item would compare before itself. A comparator whose answer depends on changing external state is also dangerous. Write the ordering in plain language, test equal keys, and decide whether equal items need their original relative order preserved. If they do, consider stable_sort and its documented tradeoffs."
+            },
+            {
+              "type": "example",
+              "title": "Sorting study sessions by duration",
+              "steps": [
+                "Given durations 25, 10, 40, and 15, ascending sorting produces 10, 15, 25, 40.",
+                "The captured threshold is 20, so exactly 25 and 40 satisfy the predicate.",
+                "The count algorithm reads the sequence and returns two; it does not remove shorter sessions."
+              ],
+              "result": "Sorting and selection are separate operations with separate effects."
+            }
+          ],
+          "referenceIds": [
+            "ms-lambdas",
+            "ms-algorithms"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "algorithms-and-lambdas-1",
+          "prompt": "Why should a sort comparator use a < b rather than a <= b?",
+          "hint": "Compare an item with itself.",
+          "solution": "A strict ordering must not say that a value comes before itself. With <=, equal values compare true in both directions, violating the required comparison contract. The result is not a reliable sorting rule."
+        },
+        {
+          "id": "algorithms-and-lambdas-2",
+          "prompt": "A function returns a lambda that captures its local string by reference. What can fail?",
+          "hint": "Compare the local lifetime with the returned callable lifetime.",
+          "solution": "The local string is destroyed when the function returns, but the callable still refers to it. Capture an owned string value when the callable must retain that text. If sharing an external object is intended, express and enforce that longer lifetime explicitly."
+        }
+      ],
+      "recap": [
+        "Treat end as a boundary, never a guaranteed element.",
+        "Captured references have ordinary lifetime obligations."
+      ]
+    },
+    {
+      "id": "templates-and-generic-code",
+      "title": "Templates without mystery",
+      "summary": "Write one algorithm for a clear family of types.",
+      "objectives": [
+        "Understand template instantiation",
+        "State the operations a type must support"
+      ],
+      "sections": [
+        {
+          "heading": "A template is a recipe with requirements",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A function template describes an operation parameterized by a type. The compiler forms concrete functions for the types that are used. This can remove duplicated logic, but it does not mean that every conceivable type will work. The function body still requires specific operations, such as comparison, copying, or addition."
+            },
+            {
+              "type": "paragraph",
+              "text": "In C++17, express those requirements in clear documentation and tests, and keep template functions small enough for compiler diagnostics to remain understandable. C++20 concepts can improve how requirements are expressed, but they are outside the executable baseline used here. Do not silently add newer syntax to a program advertised as C++17."
+            },
+            {
+              "type": "paragraph",
+              "text": "Template definitions generally need to be visible where they are instantiated, which is why many template libraries put definitions in headers. A declaration alone may leave the compiler unable to generate the requested specialization. This differs from the ordinary multi-file pattern in which a non-template function definition can be compiled separately and linked later."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "A small template with an explicit behavioral requirement",
+              "source": "#include <iostream>\n#include <string>\ntemplate<class T>\nT larger(T first, T second) {\n    return first < second ? second : first;\n}\nint main() {\n    std::cout << larger(3, 8) << '\\n';\n    std::cout << larger(std::string{\"ant\"}, std::string{\"bee\"}) << '\\n';\n}",
+              "output": "8\nbee"
+            }
+          ],
+          "referenceIds": [
+            "ms-templates",
+            "cmake"
+          ]
+        },
+        {
+          "heading": "Generic code still needs semantic tests",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The example requires that two values of the same T can be compared with < and that a result can be returned by value. Integer ordering chooses a numeric maximum. String ordering chooses a lexicographic maximum, which is not the longest string or the latest publication date. Syntactic compatibility is not proof that the operation means what a caller expects."
+            },
+            {
+              "type": "paragraph",
+              "text": "Avoid making a function generic before you have at least a clear use case for the common behavior. Two functions with similar-looking lines may have different error policies, units, or ownership rules. Extracting them into a highly parameterized template too early can hide those meaningful differences behind configuration options."
+            },
+            {
+              "type": "paragraph",
+              "text": "When a template error is long, find the first line that refers to your call and identify the deduced type. Then ask which operation in the function body that type does not support. Reduce the problem to one small use. This is more productive than treating the entire instantiation trace as a list of unrelated failures. An understandable template is one whose type requirements can be stated in a sentence."
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "From a recipe to concrete functions",
+              "alt": "One template definition is used with two distinct types. Each resulting operation has concrete type checking, and semantic meaning still depends on the chosen type.",
+              "nodes": [
+                {
+                  "label": "Template recipe",
+                  "detail": "Requires comparable values of the same type"
+                },
+                {
+                  "label": "Integer instantiation",
+                  "detail": "Compare 3 and 8 numerically"
+                },
+                {
+                  "label": "String instantiation",
+                  "detail": "Compare ant and bee lexicographically"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "ms-templates",
+            "core"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "templates-and-generic-code-1",
+          "prompt": "Why does larger(3, 8.5) fail to deduce the single T in this example?",
+          "hint": "Both parameters request the same template type.",
+          "solution": "One argument suggests int and the other suggests double. The single template parameter cannot be deduced consistently from both arguments in this call. Convert deliberately or design a different interface after deciding which result type and conversion policy are intended."
+        },
+        {
+          "id": "templates-and-generic-code-2",
+          "prompt": "Would larger(\"cat\", \"elephant\") necessarily compare text content?",
+          "hint": "Consider the types of string literals and decay.",
+          "solution": "Do not rely on this template call for text ordering with raw character pointers. Pointer comparisons are not a replacement for string-content comparison. Use std::string values so the operation has the intended string ordering semantics, and separately decide whether ordering or length is the real requirement."
+        }
+      ],
+      "recap": [
+        "Generic code has both type requirements and meaning requirements.",
+        "Keep the supported language version explicit."
+      ]
+    },
+    {
+      "id": "errors-files-and-parsing",
+      "title": "Errors, files, and input boundaries",
+      "summary": "Make failure visible without turning every missing value into a crash.",
+      "objectives": [
+        "Separate optional absence from malformed input",
+        "Check stream state and validate before mutation"
+      ],
+      "sections": [
+        {
+          "heading": "Define a failure policy for each boundary",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Input arrives with fewer guarantees than your internal model. A file may be absent, a line may contain letters where an integer is expected, or a value may be outside the allowed range. Decide which outcomes are normal alternatives and which prevent the operation from fulfilling its contract. A missing search result can be represented by an optional value; an unreadable required configuration may require a reported error."
+            },
+            {
+              "type": "paragraph",
+              "text": "An exception transfers control to a matching handler while stack unwinding destroys local owners. Catch exceptions where the program can recover, translate them into a useful boundary message, or decide to stop. Catching every failure and continuing with a default value can silently corrupt results. A default average of zero is not an honest replacement for a failed dataset read."
+            },
+            {
+              "type": "paragraph",
+              "text": "File streams own their handles, but callers still need to check whether opening and reading succeeded. RAII handles cleanup; it does not decide whether an incomplete report should be accepted. After parsing, validate the domain constraints before updating shared program state. This prevents a malformed line from leaving half of a logical operation applied."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Parse one whole integer line without accepting trailing junk",
+              "source": "#include <iostream>\n#include <optional>\n#include <sstream>\n#include <string>\nstd::optional<int> parse_nonnegative(const std::string& text) {\n    std::istringstream input{text};\n    int value{};\n    char extra{};\n    if (!(input >> value) || (input >> extra) || value < 0)\n        return std::nullopt;\n    return value;\n}\nint main() {\n    for (const std::string text : {\"12\", \"12x\", \"-2\"}) {\n        auto value = parse_nonnegative(text);\n        std::cout << (value ? std::to_string(*value) : \"invalid\") << '\\n';\n    }\n}",
+              "output": "12\ninvalid\ninvalid"
+            }
+          ],
+          "referenceIds": [
+            "ms-exceptions",
+            "ms-raii",
+            "tour"
+          ]
+        },
+        {
+          "heading": "A parser has a narrower promise than a full application",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The parser accepts leading and trailing whitespace because formatted stream extraction skips whitespace. It rejects an extra non-whitespace character by attempting to read one more character after the integer. It also rejects negative values and out-of-range integer conversions through stream failure. These details are part of its actual contract, not incidental formatting trivia."
+            },
+            {
+              "type": "paragraph",
+              "text": "Returning optional<int> explains success or absence but does not say why parsing failed. That is sufficient for a small exercise; a user-facing importer may need an error structure with line number and reason. Add that information deliberately. Do not force callers to reconstruct the reason from an ambiguous zero or an unrelated global error string."
+            },
+            {
+              "type": "paragraph",
+              "text": "For file processing, first decide whether one malformed row should reject the whole file or be reported while valid rows are retained. Both policies can be reasonable, but they produce different reports and recovery steps. Keep a count of accepted and rejected rows, preserve the original line number, and avoid printing secret or untrusted input blindly. Robustness comes from an explicit policy plus tests of its boundaries."
+            }
+          ],
+          "referenceIds": [
+            "ms-exceptions",
+            "tour"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "errors-files-and-parsing-1",
+          "prompt": "Should an empty search result and a failed file read always use the same failure mechanism?",
+          "hint": "Ask whether absence is an expected alternative.",
+          "solution": "No. A search can legitimately find nothing and return an optional result. A required file failing to open may prevent the operation from proceeding and should produce a useful error. The choice depends on the caller’s contract, not a universal rule that exceptions or optionals are always superior."
+        },
+        {
+          "id": "errors-files-and-parsing-2",
+          "prompt": "Add tests for the parser’s whitespace and trailing-junk policy.",
+          "hint": "Try 12 followed by spaces and then by a letter.",
+          "solution": "The string \" 12 \" should produce 12 because surrounding whitespace is permitted. \"12x\" and \"12 7\" should fail because another non-whitespace character remains. Empty input should fail. These tests make whole-line parsing distinct from accepting an integer prefix."
+        }
+      ],
+      "recap": [
+        "Cleanup and error reporting are separate responsibilities.",
+        "Never turn malformed input into a plausible value silently."
+      ]
+    },
+    {
+      "id": "debugging-testing-and-concurrency",
+      "title": "Debugging, tests, and shared-state boundaries",
+      "summary": "Use tools as evidence and know what they do not prove.",
+      "objectives": [
+        "Build boundary tests and use sanitizers",
+        "Recognize a data race and protect a complete invariant"
+      ],
+      "sections": [
+        {
+          "heading": "A tool can expose a mistake your examples miss",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A test compares an observed result with a stated expectation. Begin with normal cases, then empty inputs, endpoints, malformed inputs, and repeated operations. A test that prints a result for a person to inspect is less reliable than a check that fails clearly. During development, assert can document internal assumptions, but its checks may be disabled when NDEBUG is defined; do not use it as the only validation for untrusted input."
+            },
+            {
+              "type": "paragraph",
+              "text": "AddressSanitizer and UndefinedBehaviorSanitizer instrument programs to detect selected classes of runtime mistakes. They can reveal out-of-bounds memory access, use-after-free, and certain invalid arithmetic operations while the instrumented program runs. A clean sanitizer run does not prove that every path is safe. Unexecuted paths remain unobserved, and logical mistakes can produce valid machine operations with wrong domain results."
+            },
+            {
+              "type": "paragraph",
+              "text": "Minimize a failing case before changing architecture. Reduce the input, remove unrelated functions, and retain the failure. A small reproduction makes it easier to distinguish a lifetime error from a parsing error or an incorrect expectation. Keep the new regression test after the fix, so a future edit cannot quietly reintroduce the same behavior."
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "A basic boundary test executable",
+              "source": "#include <cassert>\n#include <vector>\nint total(const std::vector<int>& values) {\n    int result{0};\n    for (int value : values) result += value;\n    return result;\n}\nint main() {\n    assert(total({}) == 0);\n    assert(total({4}) == 4);\n    assert(total({2, 3}) == 5);\n}\n// Build without NDEBUG for these teaching checks.\n// clang++ -std=c++17 -g -fsanitize=address,undefined test.cpp -o test",
+              "output": "No output and exit status 0 when all assertions hold."
+            }
+          ],
+          "referenceIds": [
+            "clang-asan",
+            "clang-ubsan",
+            "gtest"
+          ]
+        },
+        {
+          "heading": "Concurrency adds more than a second loop",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Two threads accessing the same memory location can create a data race when at least one access modifies it and the accesses are not properly synchronized. In C++, a data race has undefined behavior. The expression ++counter is not automatically a safe shared operation merely because it occupies one source line. A shared_ptr keeping counter's owner alive does not solve this problem."
+            },
+            {
+              "type": "paragraph",
+              "text": "A mutex can protect a logical invariant if every relevant access follows the same locking rule. Use a scoped owner such as lock_guard so unlocking follows scope exit. Protect the complete read-check-update operation, not only the final assignment. For example, checking stock outside the lock and decrementing it inside the lock can still oversell when two callers both observe the same earlier quantity."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not introduce threads to make a small program look advanced. First measure where time is spent and identify independent work. Thread creation, communication, and synchronization have costs. A correct sequential baseline is easier to reason about and provides a trustworthy result against which a concurrent version can be checked. Advanced lock-free structures and memory ordering require a separate careful study."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Protect the whole transaction",
+              "alt": "Read, validate, and update must share one synchronization boundary when they maintain one invariant.",
+              "nodes": [
+                {
+                  "label": "Acquire lock",
+                  "detail": "Join the agreed synchronization protocol"
+                },
+                {
+                  "label": "Read and validate",
+                  "detail": "Check the current state while protected"
+                },
+                {
+                  "label": "Update state",
+                  "detail": "Preserve the invariant before releasing"
+                },
+                {
+                  "label": "Release lock",
+                  "detail": "Scoped guard ends the protected operation"
+                }
+              ]
+            }
+          ],
+          "referenceIds": [
+            "ms-thread-safety",
+            "core"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "debugging-testing-and-concurrency-1",
+          "prompt": "Why can checking stock before taking the mutex still be wrong?",
+          "hint": "Interleave two callers between the check and update.",
+          "solution": "Both callers can observe one remaining item before either locks. They may then decrement in turn and violate the nonnegative-stock invariant. Put the read, availability check, and successful decrement inside the same protected region, and require all competing accesses to follow that rule."
+        },
+        {
+          "id": "debugging-testing-and-concurrency-2",
+          "prompt": "A sanitizer run passes. What evidence is still missing?",
+          "hint": "Consider coverage and domain meaning.",
+          "solution": "Paths not executed by the test have not been observed, and sanitizers do not know the intended business result. Add representative and boundary tests, review ownership and contracts, and test the actual supported configurations. Tools strengthen evidence; they do not replace a correctness argument."
+        }
+      ],
+      "recap": [
+        "A clean tool run is evidence, not a universal proof.",
+        "Synchronize an invariant rather than an isolated assignment."
+      ]
+    },
+    {
+      "id": "capstone-study-log",
+      "title": "Capstone: a trustworthy study-log summary",
+      "summary": "Combine parsing, value types, containers, contracts, and tests in one small program.",
+      "objectives": [
+        "Build and explain a complete C++17 executable",
+        "Identify limitations and extend the design safely"
+      ],
+      "sections": [
+        {
+          "heading": "Choose a small format and explicit rules",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The project receives lines containing a single-word topic and a whole-number duration. A successful line becomes a Session value. Valid durations are one through 480 minutes. A malformed line is rejected rather than converted into zero. Topic totals are capped at one million minutes in this teaching implementation to demonstrate checking before addition. The format is intentionally narrower than a general spreadsheet or CSV parser."
+            },
+            {
+              "type": "paragraph",
+              "text": "The parser returns an optional Session, so parsing does not change the totals directly. That separation lets a caller choose whether to reject an entire file or keep valid rows and report the invalid ones. The example keeps valid rows and counts rejections. A production importer should attach line numbers and reasons; this version keeps the core data flow visible."
+            },
+            {
+              "type": "paragraph",
+              "text": "The summarizer receives values and returns a new map. It validates duration again because it is a public calculation that could be called without the parser. This is not random duplicated validation: the parser protects a text boundary, while the summarizer protects its own stated contract. Map traversal gives deterministic topic ordering without a later sorting step."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Keep the three responsibilities separate",
+              "alt": "Raw lines are parsed into validated session values, summarized into totals, then formatted for display. Rejection information follows a separate reporting path.",
+              "nodes": [
+                {
+                  "label": "Parse",
+                  "detail": "Turn one text line into a Session or rejection"
+                },
+                {
+                  "label": "Summarize",
+                  "detail": "Combine valid values with overflow checks"
+                },
+                {
+                  "label": "Report",
+                  "detail": "Display deterministic totals and rejected count"
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "C++17",
+              "caption": "Save, compile, and run the complete capstone",
+              "source": "#include <cassert>\n#include <iostream>\n#include <map>\n#include <optional>\n#include <sstream>\n#include <stdexcept>\n#include <string>\n#include <vector>\nstruct Session { std::string topic; int minutes; };\nstd::optional<Session> parse(const std::string& line) {\n    std::istringstream input{line};\n    Session item;\n    char extra{};\n    if (!(input >> item.topic >> item.minutes) || (input >> extra))\n        return std::nullopt;\n    if (item.minutes < 1 || item.minutes > 480) return std::nullopt;\n    return item;\n}\nstd::map<std::string, int> summarize(const std::vector<Session>& sessions) {\n    std::map<std::string, int> totals;\n    for (const auto& session : sessions) {\n        if (session.minutes < 1 || session.minutes > 480)\n            throw std::invalid_argument(\"invalid session length\");\n        int& total = totals[session.topic];\n        if (total > 1000000 - session.minutes)\n            throw std::overflow_error(\"topic total is too large\");\n        total += session.minutes;\n    }\n    return totals;\n}\nint main() {\n    assert(!parse(\"python -1\"));\n    assert(!parse(\"python 30 extra\"));\n    assert(!parse(\"python 481\"));\n    assert(summarize({}).empty());\n    const std::vector<std::string> lines{\n        \"cpp 25\", \"networks 40\", \"cpp 35\", \"bad -2\"};\n    std::vector<Session> sessions;\n    int rejected{0};\n    for (const auto& line : lines) {\n        auto session = parse(line);\n        if (session) sessions.push_back(*session);\n        else ++rejected;\n    }\n    const auto totals = summarize(sessions);\n    assert(totals.at(\"cpp\") == 60);\n    assert(totals.at(\"networks\") == 40);\n    for (const auto& [topic, minutes] : totals)\n        std::cout << topic << \": \" << minutes << \" min\\n\";\n    std::cout << \"rejected: \" << rejected << '\\n';\n}",
+              "output": "cpp: 60 min\nnetworks: 40 min\nrejected: 1",
+              "filename": "study_log.cpp"
+            }
+          ],
+          "referenceIds": [
+            "ms-vector",
+            "ms-algorithms",
+            "ms-exceptions"
+          ]
+        },
+        {
+          "heading": "Explain the result before adding features",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The two cpp sessions contain 25 and 35 minutes, giving 60. The networks session contributes 40. The negative duration is rejected, so it contributes neither a topic nor a negative adjustment. The report prints cpp before networks because std::map orders these string keys. The rejected count is one. Those observations should agree with both your hand calculation and the executable output."
+            },
+            {
+              "type": "paragraph",
+              "text": "Build with warnings, then run a debug build with sanitizers on a compatible compiler. The included assertions check several boundaries, but a complete test set should also cover zero, one, 480, 481, empty lines, missing fields, excess fields, nonnumeric duration, repeated topics, and a total that reaches the cap exactly. Add a test that exceeds the cap and confirms that the operation reports failure instead of wrapping."
+            },
+            {
+              "type": "paragraph",
+              "text": "Next, introduce a file reader that returns lines while preserving line numbers. Keep it separate from summarize, so calculation tests still need no filesystem. Then improve parser errors with a small result structure. If topic names need spaces, choose a real format and a suitable parser rather than adding fragile splitting rules. If the input becomes enormous, discuss whether retaining every Session is necessary or whether a validated streaming design can preserve the same contract with bounded memory."
+            },
+            {
+              "type": "paragraph",
+              "text": "This project demonstrates a useful foundation, not all of C++. The next learning steps include iterators in more depth, generic libraries, build-system targets, testing frameworks, profiling, and carefully scoped concurrency. Modern language features should be learned in the context of a concrete problem and a compiler version you can name."
+            }
+          ],
+          "referenceIds": [
+            "clang-asan",
+            "clang-ubsan",
+            "cmake",
+            "gtest"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "capstone-study-log-1",
+          "prompt": "Change the policy so any malformed line rejects the whole import. What should happen to previously parsed rows?",
+          "hint": "Delay committing a result until validation is complete.",
+          "solution": "Collect parsed values and errors without publishing totals. If any line is invalid, return an import failure containing the relevant line information and do not replace the previous successful report. If all rows are valid, summarize and publish once. Tests should verify that a valid first line followed by an invalid second line does not produce a partially accepted report."
+        },
+        {
+          "id": "capstone-study-log-2",
+          "prompt": "Extend the summary to show the longest session per topic.",
+          "hint": "Decide what the empty case means before adding fields.",
+          "solution": "Use a per-topic summary value containing total minutes and maximum session minutes, initialized from the first valid session for that topic. An empty input should produce an empty map, not a fake topic with zero minutes. Test repeated topics with equal and unequal durations, and keep total-overflow validation independent from maximum selection."
+        }
+      ],
+      "recap": [
+        "Parse, calculate, and display are separate seams.",
+        "A good capstone includes rejected input and boundary tests."
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "id": "cpp-check-1",
+      "question": "Which stage usually reports a missing function definition after source translation?",
+      "options": [
+        "The linker",
+        "A successful runtime calculation",
+        "The text editor’s font renderer",
+        "The operating system scheduler"
+      ],
+      "answerIndex": 0,
+      "explanation": "Translation can accept a declaration without its definition. Linking must connect the required definition to the executable.",
+      "chapterId": "build-and-run"
+    },
+    {
+      "id": "cpp-check-2",
+      "question": "What is 9 / 4 when both operands are int?",
+      "options": [
+        "2.25",
+        "2",
+        "3",
+        "A string"
+      ],
+      "answerIndex": 1,
+      "explanation": "Integer division discards the fractional part toward zero. A later conversion to double cannot recover it.",
+      "chapterId": "values-types-and-expressions"
+    },
+    {
+      "id": "cpp-check-3",
+      "question": "Which case most directly checks the inclusive boundary of count_at_least?",
+      "options": [
+        "A vector much larger than memory",
+        "No calls at all",
+        "A value exactly equal to the threshold",
+        "A different compiler font"
+      ],
+      "answerIndex": 2,
+      "explanation": "The equality case distinguishes >= from > and makes the function name’s promise observable.",
+      "chapterId": "control-and-functions"
+    },
+    {
+      "id": "cpp-check-4",
+      "question": "Does const int& extend the lifetime of a local integer returned by reference?",
+      "options": [
+        "Always",
+        "Only in release builds",
+        "Only if the integer is positive",
+        "No"
+      ],
+      "answerIndex": 3,
+      "explanation": "Const restricts modification through an access path; it does not keep a local object alive after return.",
+      "chapterId": "references-const-and-borrowing"
+    },
+    {
+      "id": "cpp-check-5",
+      "question": "After reserve(20) on an empty vector, what is its size?",
+      "options": [
+        "0",
+        "20",
+        "At least 20",
+        "Unspecified"
+      ],
+      "answerIndex": 0,
+      "explanation": "reserve may prepare storage but does not construct twenty elements. Only the capacity promise changes.",
+      "chapterId": "strings-vectors-and-containers"
+    },
+    {
+      "id": "cpp-check-6",
+      "question": "Where must a class invariant hold?",
+      "options": [
+        "Only in the destructor",
+        "After successful construction and every successful public operation",
+        "Only when a debugger is attached",
+        "Only for the first object"
+      ],
+      "answerIndex": 1,
+      "explanation": "The interface’s usefulness depends on every public entry point preserving the same rule.",
+      "chapterId": "classes-and-invariants"
+    },
+    {
+      "id": "cpp-check-7",
+      "question": "What does RAII primarily connect?",
+      "options": [
+        "Network retries to server load",
+        "Variable names to screen colors",
+        "Resource responsibility to object lifetime",
+        "Source formatting to execution speed"
+      ],
+      "answerIndex": 2,
+      "explanation": "Resource-owning objects release responsibility when their lifetimes end during normal scope handling and unwinding.",
+      "chapterId": "lifetime-and-raii"
+    },
+    {
+      "id": "cpp-check-8",
+      "question": "Which statement about std::move is accurate?",
+      "options": [
+        "It always empties a string",
+        "It always allocates new memory",
+        "It deletes the source immediately",
+        "It permits move-enabled overload selection through a cast"
+      ],
+      "answerIndex": 3,
+      "explanation": "The selected operation performs any transfer; std::move by itself does not perform a resource move.",
+      "chapterId": "copy-move-and-value-semantics"
+    },
+    {
+      "id": "cpp-check-9",
+      "question": "Which parameter best expresses temporary required read-only access to a Note?",
+      "options": [
+        "const Note&",
+        "unique_ptr<Note> by value in every case",
+        "shared_ptr<Note> to avoid all thought",
+        "An owning raw pointer with no policy"
+      ],
+      "answerIndex": 0,
+      "explanation": "A const reference borrows access without transferring or sharing ownership, provided the target outlives the call.",
+      "chapterId": "smart-pointers-and-ownership"
+    },
+    {
+      "id": "cpp-check-10",
+      "question": "Why is <= unsuitable as an ordinary ascending sort comparator?",
+      "options": [
+        "It compiles too quickly",
+        "It says an item compares before itself",
+        "It cannot compare integers",
+        "It always preserves original order"
+      ],
+      "answerIndex": 1,
+      "explanation": "A strict ordering requires that no value precede itself. Equality must not make the comparison true in both directions.",
+      "chapterId": "algorithms-and-lambdas"
+    },
+    {
+      "id": "cpp-check-11",
+      "question": "A template accepts a type syntactically. What else still matters?",
+      "options": [
+        "Its spelling length",
+        "The editor theme",
+        "Whether the operations mean what the domain requires",
+        "Whether all variables use auto"
+      ],
+      "answerIndex": 2,
+      "explanation": "A string’s ordering and a number’s ordering can both compile while expressing different notions of a maximum.",
+      "chapterId": "templates-and-generic-code"
+    },
+    {
+      "id": "cpp-check-12",
+      "question": "Why reject 12x when parsing one whole integer line?",
+      "options": [
+        "All text should be forbidden",
+        "Because 12 is negative",
+        "Because x needs a separate thread",
+        "Because trailing non-whitespace input violates the complete-line contract"
+      ],
+      "answerIndex": 3,
+      "explanation": "Accepting an integer prefix would silently treat malformed input as a valid complete record.",
+      "chapterId": "errors-files-and-parsing"
+    },
+    {
+      "id": "cpp-check-13",
+      "question": "Where should the availability check and decrement occur for a mutex-protected stock invariant?",
+      "options": [
+        "Within the same agreed critical section",
+        "In unrelated functions with no shared locking rule",
+        "Only the final assignment needs protection",
+        "Only in a comment"
+      ],
+      "answerIndex": 0,
+      "explanation": "Another thread must not change the state between the check and update. Every relevant access must follow the same protocol.",
+      "chapterId": "debugging-testing-and-concurrency"
+    },
+    {
+      "id": "cpp-check-14",
+      "question": "Why does summarize validate durations even after parsing?",
+      "options": [
+        "The parser can never work",
+        "The calculation has its own public contract and may receive values from other callers",
+        "Map requires every value to be positive automatically",
+        "Validation sorts the report"
+      ],
+      "answerIndex": 1,
+      "explanation": "A function must protect the assumptions it promises to enforce, regardless of whether one particular caller already checked them.",
+      "chapterId": "capstone-study-log"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Translation unit",
+      "definition": "The source seen by the compiler after preprocessing a source file and its includes.",
+      "chapterId": "build-and-run"
+    },
+    {
+      "term": "Linker",
+      "definition": "The tool that connects compiled definitions and libraries into a final program.",
+      "chapterId": "build-and-run"
+    },
+    {
+      "term": "Initialization",
+      "definition": "Establishing an object’s initial value when its lifetime begins.",
+      "chapterId": "values-types-and-expressions"
+    },
+    {
+      "term": "Narrowing",
+      "definition": "A conversion that can lose representable information, rejected in many braced-initialization cases.",
+      "chapterId": "values-types-and-expressions"
+    },
+    {
+      "term": "Undefined behavior",
+      "definition": "A situation for which the language imposes no required behavior; a plausible output is not a safety guarantee.",
+      "chapterId": "values-types-and-expressions"
+    },
+    {
+      "term": "Invariant",
+      "definition": "A rule that remains true at specified program boundaries.",
+      "chapterId": "classes-and-invariants"
+    },
+    {
+      "term": "Half-open range",
+      "definition": "A range that includes its beginning and excludes its ending boundary.",
+      "chapterId": "control-and-functions"
+    },
+    {
+      "term": "Parameter",
+      "definition": "A named input in a function declaration or definition.",
+      "chapterId": "control-and-functions"
+    },
+    {
+      "term": "Reference",
+      "definition": "A non-reseatable access path bound to an object.",
+      "chapterId": "references-const-and-borrowing"
+    },
+    {
+      "term": "Borrow",
+      "definition": "Temporary access that does not transfer responsibility for destruction.",
+      "chapterId": "references-const-and-borrowing"
+    },
+    {
+      "term": "Dangling reference",
+      "definition": "A reference whose target is no longer alive or otherwise valid to access.",
+      "chapterId": "references-const-and-borrowing"
+    },
+    {
+      "term": "Size",
+      "definition": "The number of constructed elements currently in a container.",
+      "chapterId": "strings-vectors-and-containers"
+    },
+    {
+      "term": "Capacity",
+      "definition": "The number of elements a vector can hold before storage growth is required.",
+      "chapterId": "strings-vectors-and-containers"
+    },
+    {
+      "term": "Invalidation",
+      "definition": "An operation making a previously obtained iterator, pointer, or reference unsuitable for its previous use.",
+      "chapterId": "strings-vectors-and-containers"
+    },
+    {
+      "term": "Constructor",
+      "definition": "An operation that establishes a newly created object’s state.",
+      "chapterId": "classes-and-invariants"
+    },
+    {
+      "term": "Destructor",
+      "definition": "An operation run as an object’s lifetime ends, commonly releasing owned resources.",
+      "chapterId": "lifetime-and-raii"
+    },
+    {
+      "term": "RAII",
+      "definition": "Resource management that ties responsibility to object lifetime.",
+      "chapterId": "lifetime-and-raii"
+    },
+    {
+      "term": "Stack unwinding",
+      "definition": "Destruction of applicable local objects while an exception travels to a handler.",
+      "chapterId": "lifetime-and-raii"
+    },
+    {
+      "term": "Value semantics",
+      "definition": "Behavior where copying a value normally gives independent value-like use.",
+      "chapterId": "copy-move-and-value-semantics"
+    },
+    {
+      "term": "Move operation",
+      "definition": "An operation permitted to transfer resources from an expendable source.",
+      "chapterId": "copy-move-and-value-semantics"
+    },
+    {
+      "term": "Rule of zero",
+      "definition": "Prefer members that manage their own resources so custom special member functions are unnecessary.",
+      "chapterId": "copy-move-and-value-semantics"
+    },
+    {
+      "term": "Exclusive ownership",
+      "definition": "A relationship with one responsible owner, expressed by unique_ptr for a dynamically owned object.",
+      "chapterId": "smart-pointers-and-ownership"
+    },
+    {
+      "term": "Shared ownership",
+      "definition": "A relationship where multiple owners collectively keep an object alive.",
+      "chapterId": "smart-pointers-and-ownership"
+    },
+    {
+      "term": "Weak observation",
+      "definition": "A non-owning relationship to a shared-owned object, checked through weak_ptr.",
+      "chapterId": "smart-pointers-and-ownership"
+    },
+    {
+      "term": "Iterator",
+      "definition": "An abstraction for referring to a position in a sequence or range.",
+      "chapterId": "algorithms-and-lambdas"
+    },
+    {
+      "term": "Lambda capture",
+      "definition": "The values or references a lambda keeps from its surrounding scope.",
+      "chapterId": "algorithms-and-lambdas"
+    },
+    {
+      "term": "Template instantiation",
+      "definition": "Formation of concrete code from a template and specific arguments.",
+      "chapterId": "templates-and-generic-code"
+    },
+    {
+      "term": "Optional value",
+      "definition": "A result type that explicitly contains either a value or no value.",
+      "chapterId": "errors-files-and-parsing"
+    },
+    {
+      "term": "Data race",
+      "definition": "Unsynchronized conflicting accesses from threads, with at least one write.",
+      "chapterId": "debugging-testing-and-concurrency"
+    },
+    {
+      "term": "Critical section",
+      "definition": "A region whose operations follow a synchronization rule to protect shared state.",
+      "chapterId": "debugging-testing-and-concurrency"
+    }
+  ],
+  "references": [
+    {
+      "id": "core",
+      "title": "C++ Core Guidelines",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "provider": "ISO C++ Foundation community",
+      "kind": "docs",
+      "why": "Design rules for ownership, interfaces, classes, and concurrency; a living document, with examples that may use newer standards."
+    },
+    {
+      "id": "gcc-warnings",
+      "title": "GCC warning options",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "provider": "GCC project",
+      "kind": "docs",
+      "why": "Check warning meanings and command-line behavior for the installed GCC release."
+    },
+    {
+      "id": "gcc-debug",
+      "title": "libstdc++ debug mode",
+      "url": "https://gcc.gnu.org/onlinedocs/libstdc++/manual/debug_mode_using.html",
+      "provider": "GCC project",
+      "kind": "docs",
+      "why": "Understand checked debug containers and the compatibility limits of debug-mode builds."
+    },
+    {
+      "id": "clang-asan",
+      "title": "Clang AddressSanitizer",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "provider": "LLVM project",
+      "kind": "docs",
+      "why": "Build an instrumented executable and understand the classes of memory defects it can detect."
+    },
+    {
+      "id": "clang-ubsan",
+      "title": "Clang UndefinedBehaviorSanitizer",
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "provider": "LLVM project",
+      "kind": "docs",
+      "why": "Investigate selected undefined operations without treating one successful run as a proof."
+    },
+    {
+      "id": "cmake",
+      "title": "CMake tutorial",
+      "url": "https://cmake.org/cmake/help/latest/guide/tutorial/index.html",
+      "provider": "Kitware / CMake",
+      "kind": "docs",
+      "why": "Grow from a direct compiler command to dependency-aware project targets."
+    },
+    {
+      "id": "gtest",
+      "title": "GoogleTest primer",
+      "url": "https://google.github.io/googletest/primer.html",
+      "provider": "GoogleTest project",
+      "kind": "docs",
+      "why": "Learn a full testing framework after the standalone teaching assertions."
+    },
+    {
+      "id": "ms-types",
+      "title": "C++ built-in types",
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/fundamental-types-cpp?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Verify fundamental-type categories and implementation-specific details."
+    },
+    {
+      "id": "ms-references",
+      "title": "C++ references",
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/references-cpp?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Review reference binding and distinguish references from reseatable pointers."
+    },
+    {
+      "id": "ms-vector",
+      "title": "std::vector reference",
+      "url": "https://learn.microsoft.com/en-us/cpp/standard-library/vector-class?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Look up size, capacity, checked access, and operation-specific invalidation."
+    },
+    {
+      "id": "ms-algorithms",
+      "title": "Standard-library algorithms",
+      "url": "https://learn.microsoft.com/en-us/cpp/standard-library/algorithm?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Find algorithm contracts rather than memorizing every overload."
+    },
+    {
+      "id": "ms-lambdas",
+      "title": "Lambda expressions",
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/lambda-expressions-in-cpp?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Check capture syntax and callable behavior."
+    },
+    {
+      "id": "ms-templates",
+      "title": "C++ templates",
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/templates-cpp?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Study type-parameterized functions and classes beyond the small examples."
+    },
+    {
+      "id": "ms-exceptions",
+      "title": "C++ exception handling",
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/exception-handling-in-visual-cpp?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Understand failure propagation and implementation guidance for MSVC."
+    },
+    {
+      "id": "ms-unique",
+      "title": "std::unique_ptr reference",
+      "url": "https://learn.microsoft.com/en-us/cpp/standard-library/unique-ptr-class?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Verify exclusive ownership, transfer, and destruction behavior."
+    },
+    {
+      "id": "ms-raii",
+      "title": "Object lifetime and RAII",
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/object-lifetime-and-resource-management-modern-cpp?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Connect object lifetime to resource release without writing manual cleanup paths."
+    },
+    {
+      "id": "ms-thread-safety",
+      "title": "Thread safety in the C++ standard library",
+      "url": "https://learn.microsoft.com/en-us/cpp/standard-library/thread-safety-in-the-cpp-standard-library?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Check which sharing guarantees a library object actually provides."
+    },
+    {
+      "id": "ms-copy",
+      "title": "Copy constructors and copy assignment",
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/copy-constructors-and-copy-assignment-operators-cpp?view=msvc-170",
+      "provider": "Microsoft",
+      "kind": "docs",
+      "why": "Verify member-wise copying and the responsibility to define meaningful copying for resource-owning types."
+    },
+    {
+      "id": "tour",
+      "title": "A Tour of C++: author information and samples",
+      "url": "https://www.stroustrup.com/Tour.html",
+      "provider": "Bjarne Stroustrup",
+      "kind": "book",
+      "why": "Use the author’s authorized information and samples; the full commercial book is not redistributed here."
+    },
+    {
+      "id": "cppcon-values",
+      "title": "CppCon 2022: C++ Value Semantics",
+      "url": "https://www.youtube.com/watch?v=G9MxNwUoSt0",
+      "provider": "CppCon / Klaus Iglberger",
+      "kind": "video-course",
+      "why": "Watch the official conference recording after the copy, move, and ownership chapters."
+    }
+  ]
+}

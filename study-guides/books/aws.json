@@ -1,0 +1,2082 @@
+{
+  "courseId": "aws",
+  "subject": "AWS",
+  "title": "AWS from first principles",
+  "subtitle": "Understand the building blocks, design a small service, and reason about failure and cost.",
+  "description": "A practical first pass through cloud infrastructure, identity, networking, compute, storage, databases, messaging, operations, and a local capstone.",
+  "audience": "For learners who can follow a small program and want to understand what happens around it when it becomes an online service. No AWS account is required for the core exercises.",
+  "prerequisites": [
+    "Basic files, folders, HTTP requests, and terminal familiarity",
+    "Python 3 for optional local simulations; standard-library examples use no cloud credentials",
+    "A willingness to draw the request path and state assumptions before choosing a service"
+  ],
+  "outcomes": [
+    "Explain responsibility and failure boundaries instead of memorizing service names",
+    "Trace identity, network reachability, authorization, and data changes through a request",
+    "Choose compute, storage, databases, and queues from stated workload needs",
+    "Estimate capacity and cost with units and distinguish measured facts from assumptions",
+    "Investigate symptoms using useful signals and design a reversible change",
+    "Build and test a local idempotent event-processing prototype"
+  ],
+  "edition": "2026.12",
+  "reviewedAt": "2026-12-01",
+  "scopeNotes": [
+    "Concept-first foundation, not certification exam preparation or an exhaustive catalog of AWS services.",
+    "AWS documentation evolves. Verify service-specific quotas, pricing, regional availability, runtimes, and account terms before deploying. No current price or free-tier entitlement is promised.",
+    "Core labs run locally and create no cloud resources. AWS CLI commands and infrastructure snippets are labeled illustrations; optional authenticated queries need an authorized account.",
+    "IAM examples simplify the full policy evaluation model. Organization policies, resource policies, boundaries, and service-specific conditions can change the effective result.",
+    "RDS discussions distinguish a classic Multi-AZ DB instance with one standby from a Multi-AZ DB cluster and from read replicas."
+  ],
+  "chapters": [
+    {
+      "id": "cloud-responsibility",
+      "title": "What you are renting and what you still own",
+      "summary": "Start with a running application and divide the work between your team and the cloud provider.",
+      "objectives": [
+        "Separate a service from a machine",
+        "Allocate responsibilities for a concrete workload",
+        "Draw a useful first inventory"
+      ],
+      "sections": [
+        {
+          "heading": "A service is a chain of responsibilities",
+          "referenceIds": [
+            "shared",
+            "ec2"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Imagine a study website that accepts a quiz answer, stores progress, and sends a response. The code is only one part of the chain. Something supplies electricity and a network, starts the operating system, patches software, checks the caller, stores data, and notices when the service fails. Amazon Web Services (AWS) is one cloud provider. Cloud computing lets you obtain some of those capabilities through service interfaces instead of purchasing and operating every physical component yourself."
+            },
+            {
+              "type": "paragraph",
+              "text": "Start with the work you need done, not the provider’s product list. “Keep these files and retrieve them by key” is a storage requirement. “Run this handler when an event arrives” is a compute requirement. A managed service changes the division of operational work; it does not eliminate the need to understand data, access, and failure. You still decide whether the service meets the application’s contract."
+            },
+            {
+              "type": "analogy",
+              "title": "Renting a kitchen",
+              "text": "A restaurant can rent an equipped kitchen rather than build its own building. The landlord maintains some shared infrastructure, while the restaurant still chooses ingredients, handles food safely, and serves customers. Similarly, managed infrastructure removes particular tasks from your team’s daily work.",
+              "limit": "A cloud provider is not responsible for every layer in the same way. Read the responsibility model for the actual service; a virtual machine and a managed database expose different controls."
+            }
+          ]
+        },
+        {
+          "heading": "Make the boundary concrete",
+          "referenceIds": [
+            "shared",
+            "iam"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "For a virtual machine, the provider operates underlying facilities and hardware while your team manages the guest operating system and application configuration. A managed database takes on more platform maintenance, but your team still controls important choices such as users, accessible data, backup settings, and application queries. Writing “AWS handles security” in a design document hides these distinctions."
+            },
+            {
+              "type": "paragraph",
+              "text": "Create a responsibility inventory before any deployment. For each component, name its purpose, owner, sensitive data, failure symptom, and recovery action. This turns vague confidence into questions you can test. If a developer accidentally exposes a document through an overly broad permission, the location of the physical disk does not solve the application mistake."
+            },
+            {
+              "type": "example",
+              "title": "Inventory a lesson download",
+              "steps": [
+                "Asset: a PDF intended for public reading. Owner: the content team. Integrity matters because a wrong file misleads learners.",
+                "Asset: a learner email address. Owner: the account service. Confidentiality matters, so public content hosting must not expose account records.",
+                "Recovery: retain a known-good content revision and test restoring account data separately. Publishing a new PDF is not an account backup."
+              ],
+              "result": "Two assets on one platform need different access and recovery rules."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "boundary",
+          "prompt": "Your quiz API runs on a virtual machine and stores results in a managed database. Who should validate input, patch the guest OS, and control database access?",
+          "hint": "Separate application correctness from provider infrastructure.",
+          "solution": "The application team validates input because the provider cannot know the quiz rules. For the virtual machine, the team manages the guest OS patching process. Database access remains a customer configuration responsibility even when the provider operates the database engine infrastructure. Name a person or team for each task and verify the actual service contract; “managed” does not supply a universal answer."
+        },
+        {
+          "id": "inventory",
+          "prompt": "Write an inventory for a public course file and a password-reset token. Give a different failure and response for each.",
+          "hint": "Ask what happens if the asset is copied or changed.",
+          "solution": "A public course file can be copied intentionally, but an unauthorized replacement damages integrity; restore a known-good revision and review publishing permissions. A reset token must remain confidential and short-lived; invalidate a disclosed token and examine how it leaked. Separate the storage and logging paths so that diagnostic records do not casually expose account-recovery secrets."
+        }
+      ],
+      "recap": [
+        "Begin with a user operation and its responsibilities.",
+        "Managed services change operational boundaries, not ownership of application decisions."
+      ]
+    },
+    {
+      "id": "regions-and-failure",
+      "title": "Regions, zones, and the meaning of available",
+      "summary": "Place components with failure boundaries and user needs in mind.",
+      "objectives": [
+        "Distinguish a Region from an Availability Zone",
+        "Calculate a simple availability budget",
+        "Identify correlated failures"
+      ],
+      "sections": [
+        {
+          "heading": "Location is a design decision",
+          "referenceIds": [
+            "global",
+            "rds-multi"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A Region is a geographic grouping containing multiple Availability Zones. A zone is an infrastructure isolation boundary rather than a guarantee that everything inside it can never fail. A subnet belongs to one zone, while some higher-level services offer configurations spanning zones. Check what a particular configuration actually deploys; a diagram containing two rectangles does not create redundancy."
+            },
+            {
+              "type": "paragraph",
+              "text": "Choose a Region using data-location requirements, users, service availability, dependencies, and measured latency. Then ask which failures the application should survive: a process crash, a machine failure, a zone disruption, or a Region outage. Surviving a wider failure usually requires more copies, more coordination, and a more demanding operational plan. Building across Regions is not the automatic next step for a small learning project."
+            },
+            {
+              "type": "diagram",
+              "layout": "stack",
+              "title": "Nested failure boundaries",
+              "alt": "An account contains resources in a chosen Region. Within that Region, separate zones reduce exposure to one facility-level failure, while the application still depends on shared identity, software, and data decisions.",
+              "nodes": [
+                {
+                  "label": "Region",
+                  "detail": "Choose location according to users, regulation, services, and recovery needs."
+                },
+                {
+                  "label": "Availability Zone A",
+                  "detail": "An application instance and its zonal network resources."
+                },
+                {
+                  "label": "Availability Zone B",
+                  "detail": "A separate application instance with a tested path to required data."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Measure the user operation",
+          "referenceIds": [
+            "wellarchitected",
+            "cloudwatch"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Availability should describe something observable: for example, the fraction of valid progress-save requests that succeed within a stated time. A process that stays alive while every database call fails is not delivering that operation. Define the numerator, denominator, measurement window, and treatment of client errors before discussing a percentage."
+            },
+            {
+              "type": "paragraph",
+              "text": "A second instance helps only when traffic can reach it and its dependencies remain usable. A bad software release, expired shared credential, or exhausted database connection pool can affect both instances together. Practise a failure story: one instance disappears, the remaining instance receives traffic, and the database is reachable. Then ask a different question: the database is reachable but returns incorrect data. The second story needs integrity and recovery controls, not merely another web server."
+            },
+            {
+              "type": "example",
+              "title": "A hypothetical monthly error budget",
+              "steps": [
+                "Assume a 30-day month and a time-based target of 99.9% availability. This is a teaching assumption, not an AWS service promise.",
+                "There are 30 × 24 × 60 = 43,200 minutes. The unavailable fraction is 0.001.",
+                "43,200 × 0.001 = 43.2 minutes. A request-based target can allocate errors differently and must be defined separately."
+              ],
+              "result": "The percentage becomes useful only after the measurement and window are explicit."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "correlation",
+          "prompt": "Two instances in different zones both fail after the same release. Why did the second zone not prevent this outage?",
+          "hint": "Separate infrastructure independence from software independence.",
+          "solution": "The instances had different infrastructure locations but shared the same defective code or configuration. Zone separation addresses some correlated infrastructure failures, not every common cause. A safer release process gradually changes traffic, monitors user outcomes, and can restore a compatible previous version. Test dependency and configuration failures as well as machine loss."
+        },
+        {
+          "id": "budget",
+          "prompt": "For an assumed seven-day time window and a 99% target, calculate the unavailable-minute budget.",
+          "hint": "Convert the whole window to minutes first.",
+          "solution": "Seven days contain 7 × 24 × 60 = 10,080 minutes. One percent is 0.01, so the allowance is 100.8 minutes. State whether planned maintenance counts, and do not confuse this arithmetic with a provider guarantee or a prediction. A service-level agreement and your own service-level objective can use different definitions."
+        }
+      ],
+      "recap": [
+        "Redundancy works only when the whole required path survives.",
+        "Specify the operation and window behind an availability number."
+      ]
+    },
+    {
+      "id": "identity-and-permissions",
+      "title": "Identity, roles, and permissions you can explain",
+      "summary": "Determine who is asking, what they may do, and how long their credentials should remain useful.",
+      "objectives": [
+        "Separate authentication from authorization",
+        "Read a narrow policy statement",
+        "Reason about temporary credentials and explicit deny"
+      ],
+      "sections": [
+        {
+          "heading": "Give every caller a job",
+          "referenceIds": [
+            "iam",
+            "cli-sso"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Authentication establishes the caller’s identity; authorization decides whether the requested action is permitted. An application may correctly identify a learner and still wrongly let that learner read someone else’s progress. AWS Identity and Access Management (IAM) controls access to AWS resource operations, while your application still needs its own per-user authorization checks."
+            },
+            {
+              "type": "paragraph",
+              "text": "For people, prefer an organization-supported sign-in and temporary credentials where available. For workloads, associate an appropriate role rather than copying a human’s long-lived access key into source code. Temporary credentials expire, which reduces the lifetime of a leaked credential, but a stolen session can still be harmful before it expires. Grant the role a small, understandable responsibility and arrange renewal through supported tooling."
+            },
+            {
+              "type": "analogy",
+              "title": "A badge with a job description",
+              "text": "An employee badge establishes who entered the building. A room-access rule decides whether that employee can enter the records room. A short visitor badge also has an expiry time. Identity, permission, and credential lifetime are separate controls.",
+              "limit": "Physical analogies hide programmatic delegation and resource policies. Effective cloud permissions may depend on several policy types, not one badge list."
+            }
+          ]
+        },
+        {
+          "heading": "Read a policy as a precise sentence",
+          "referenceIds": [
+            "policy",
+            "s3-public"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An allow statement should identify an action and the resources on which that action is allowed. The illustrative policy below permits reading objects under one prefix. It does not list a bucket’s contents, grant writes, or make every public request succeed. The bucket name is an example placeholder, not a resource this book creates."
+            },
+            {
+              "type": "paragraph",
+              "text": "A useful first approximation is “start denied, look for an applicable allow, and check for an explicit deny.” The complete evaluation includes the kinds of identity, resource, organization, session, and boundary policies that apply. An explicit deny can defeat an allow. Debug authorization with the actual principal, resource, action, and context; repeatedly widening a wildcard until a request works removes the evidence you need to understand it."
+            },
+            {
+              "type": "code",
+              "language": "JSON",
+              "caption": "Illustrative object-read policy; not deployed",
+              "source": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::example-course-files/public/*\"\n  }]\n}"
+            },
+            {
+              "type": "example",
+              "title": "Investigate a denied upload",
+              "steps": [
+                "The application can download a PDF but uploading returns an access error. Record the identity used for both operations.",
+                "Compare actions: downloading an object and uploading one are different permissions. A successful read is not evidence of write permission.",
+                "Check the exact object key, applicable policies, encryption-key requirements, and organizational restrictions before changing anything."
+              ],
+              "result": "Add only the permission justified by the application contract, after identifying the denying condition."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "policy-scope",
+          "prompt": "Does the sample policy allow replacing public/intro.pdf or reading private/accounts.json? Explain both answers.",
+          "hint": "Compare action and resource independently.",
+          "solution": "Replacing an object needs a write action such as PutObject; the sample grants only GetObject. The private key is outside the public prefix, so this statement does not allow reading it. Another applicable policy might alter the full authorization result, which is why an isolated statement is not a complete account audit. Do not infer unrelated permissions from a familiar resource name."
+        },
+        {
+          "id": "credentials",
+          "prompt": "A script runs nightly on a managed compute service. Explain why copying a developer access key into the repository is a poor design.",
+          "hint": "Think about identity ownership, exposure, and expiry.",
+          "solution": "The script would share a human identity, inherit unnecessary permissions, and expose a reusable secret to repository readers and artifacts. A workload role can express the script’s job and obtain temporary credentials through the platform. The application still must avoid logging credentials and must handle renewal or expiry correctly. Restrict the role to required actions and resources, and rotate any credential already disclosed."
+        }
+      ],
+      "recap": [
+        "Identify the principal, action, resource, and context.",
+        "A role and a narrow policy express a workload responsibility."
+      ]
+    },
+    {
+      "id": "network-paths",
+      "title": "Networks, subnets, routes, and security groups",
+      "summary": "Trace an actual packet path rather than guessing from a resource label.",
+      "objectives": [
+        "Read CIDR sizes and subnet boundaries",
+        "Distinguish routing from access filtering",
+        "Explain public and private paths"
+      ],
+      "sections": [
+        {
+          "heading": "Reachability needs a complete path",
+          "referenceIds": [
+            "vpc",
+            "groups"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A virtual private cloud (VPC) gives resources a logically isolated network with address ranges and routing choices. A subnet is a range within that network and belongs to one Availability Zone. A route table answers where matching traffic should go next. Security groups answer a different question: which traffic is allowed to reach or leave an associated resource."
+            },
+            {
+              "type": "paragraph",
+              "text": "A route to an internet gateway alone does not make every machine reachable from the internet. The addressing, resource configuration, routes in both directions, access controls, and listening application must work together. Likewise, placing a database in a subnet called “private” does not prove that the application authorization is correct. Names are documentation; behaviour follows configuration."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Trace the request in layers",
+              "alt": "Check name resolution and destination first, then routes, traffic rules, and the listening process. A failure at any required stage can make the same user operation fail.",
+              "nodes": [
+                {
+                  "label": "Destination",
+                  "detail": "Resolve the intended hostname and port."
+                },
+                {
+                  "label": "Routing",
+                  "detail": "Find the next hop for the destination address."
+                },
+                {
+                  "label": "Traffic control",
+                  "detail": "Apply the security-group and relevant network rules."
+                },
+                {
+                  "label": "Application",
+                  "detail": "Accept the connection, authenticate, authorize, and process data."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Work an address example before configuring",
+          "referenceIds": [
+            "vpc",
+            "groups"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "IPv4 CIDR notation combines an address with a prefix length. In a /24, eight bits remain for addresses, so the range contains 256 addresses. That is address arithmetic, not a promise that all 256 are assignable to workloads: AWS reserves certain subnet addresses. Keep total-address calculations separate from usable-address planning."
+            },
+            {
+              "type": "paragraph",
+              "text": "Security groups are stateful controls. For common supported traffic, response traffic for an allowed connection is tracked rather than requiring a mirrored rule for each reply packet. Network ACLs have different behaviour and are subnet-level controls; do not transfer security-group assumptions to every firewall. For an initial design, keep the path simple and document why each permitted source needs each port. Debug from a known source with a known destination instead of opening all inbound traffic."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "Inspect a private address range locally",
+              "source": "from ipaddress import ip_network\nnetwork = ip_network(\"10.20.4.0/24\")\nprint(network.num_addresses)\nprint(\"10.20.4.19\" in [str(ip) for ip in network])\nprint(network.subnet_of(ip_network(\"10.20.0.0/16\")))",
+              "output": "256\nTrue\nTrue"
+            },
+            {
+              "type": "example",
+              "title": "Application-to-database access",
+              "steps": [
+                "The web service needs the database port, while the public browser does not.",
+                "Where supported, express the database rule in terms of the application security group rather than every internet address.",
+                "Check that the application can resolve and route to the private database endpoint. A correct rule cannot repair a missing route or wrong hostname."
+              ],
+              "result": "Expose only the entry point that serves the user operation; keep internal access tied to a documented caller."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "cidr",
+          "prompt": "How many total IPv4 addresses are in a /26? Can you use that number directly as an AWS workload capacity?",
+          "hint": "There are 32 address bits before subtracting the prefix.",
+          "solution": "A /26 leaves six address bits and therefore 2^6 = 64 total addresses. Workload capacity is lower because provider reservations and the architecture consume addresses. Also account for scaling, replacements, endpoints, and other interfaces rather than planning only the current machine count. Use the service’s current subnet-address documentation for a deployment calculation."
+        },
+        {
+          "id": "timeout",
+          "prompt": "A browser reaches a load balancer, but the API times out when reading its database. Give an ordered investigation.",
+          "hint": "Follow the failing hop, not the first visible component.",
+          "solution": "Confirm the application log and timeout stage, resolve the database endpoint from the workload environment, check target port and routes, inspect the relevant security-group rules, and verify the database is listening and healthy. Then check authentication, connection-pool limits, and query duration. A network timeout and a database permission error suggest different layers, so capture the actual error before changing rules."
+        }
+      ],
+      "recap": [
+        "Routing, filtering, addressing, and application permissions solve different problems.",
+        "Compute ranges explicitly and leave space for operational change."
+      ]
+    },
+    {
+      "id": "choose-compute",
+      "title": "Choose compute from the work it must do",
+      "summary": "Compare servers, containers, and functions by operational needs instead of fashion.",
+      "objectives": [
+        "Separate a process from a packaging format",
+        "Estimate concurrency from arrival rate and duration",
+        "Identify state that must outlive a process"
+      ],
+      "sections": [
+        {
+          "heading": "Control and operational work move together",
+          "referenceIds": [
+            "ec2",
+            "lambda"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Amazon Elastic Compute Cloud (EC2) gives you a virtual machine on which to run software. You choose the operating-system image, software, and instance configuration and take on the corresponding operational work. A container packages an application and dependencies as an isolated process environment; it is not itself a complete answer to scheduling, networking, storage, or updating. A managed container platform can take on some of those tasks."
+            },
+            {
+              "type": "paragraph",
+              "text": "A function service runs a handler in response to an invocation. This suits bounded event-driven work, but “no server management” does not mean no execution limits, startup effects, concurrency planning, or state design. Choose from the workload: duration, traffic pattern, runtime needs, deployment skill, and failure behaviour. A long-running interactive worker and a short thumbnail-generation handler need different conversations."
+            },
+            {
+              "type": "diagram",
+              "layout": "comparison",
+              "title": "Three compute responsibilities",
+              "alt": "Each option runs code, but the operational interface differs. Compare the work your team must own rather than assuming one option is universally faster or cheaper.",
+              "nodes": [
+                {
+                  "label": "Virtual machine",
+                  "detail": "You manage the guest OS, process supervision, patches, and deployment."
+                },
+                {
+                  "label": "Managed containers",
+                  "detail": "You package the process; the selected platform supplies particular scheduling and host controls."
+                },
+                {
+                  "label": "Functions",
+                  "detail": "You supply a handler and event contract, with platform-specific execution and concurrency rules."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Capacity and state are application questions",
+          "referenceIds": [
+            "lambda",
+            "cloudwatch"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Keep durable learner progress outside a replaceable process. Memory can be reused, and a temporary file may remain available in some execution environments, but neither is an appropriate sole system of record for account progress. If two requests land on different workers, each must be able to find the same authoritative state."
+            },
+            {
+              "type": "paragraph",
+              "text": "Estimate resource pressure using a clearly stated model. If requests arrive at a steady 40 per second and each spends an average of 0.2 seconds in a service, the average number in that service is about eight under stable conditions. This arithmetic is an average, not a concurrency limit or a guarantee about bursts. A slow database increases in-flight work even when arrival rate does not change. Observe duration and queueing together before adding workers."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A local concurrency estimate with explicit units",
+              "source": "arrival_per_second = 40\nmean_duration_seconds = 0.2\nmean_in_flight = arrival_per_second * mean_duration_seconds\nprint(mean_in_flight)",
+              "output": "8.0"
+            },
+            {
+              "type": "example",
+              "title": "A worker restarts during an upload",
+              "steps": [
+                "The request accepts metadata and a file. Decide which parts must be durable before acknowledging success.",
+                "Store durable state through the chosen data service. Record enough information to detect or clean up a partial operation.",
+                "Terminate a local process between the steps and inspect the result rather than assuming the happy-path order is atomic."
+              ],
+              "result": "Process replacement becomes a test case instead of an unexpected data-loss event."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "compute-choice",
+          "prompt": "A job takes two hours and keeps an open connection to a specialized binary. Why should you investigate before choosing a short-event function model?",
+          "hint": "Consider duration, process requirements, and lifecycle.",
+          "solution": "The job may not fit the selected function service configuration or lifecycle. Check execution duration, supported environment, storage, connection behaviour, and interruption handling. A long-running container or virtual machine may express the workload more naturally. The useful conclusion is not “functions are bad”; it is that a service must fit the actual contract and operational constraints."
+        },
+        {
+          "id": "concurrency",
+          "prompt": "At an assumed steady 100 requests/second and 0.15 seconds average duration, estimate average in-flight work. What if duration doubles?",
+          "hint": "Multiply rate by time using matching units.",
+          "solution": "The estimate is 100 × 0.15 = 15 requests in flight on average. At 0.30 seconds it becomes 30. This is a stable-system average, so leave room for burstiness and tail latency. Increasing client concurrency without addressing a slow dependency can make the dependency less healthy, so measure the bottleneck and set sensible bounds."
+        }
+      ],
+      "recap": [
+        "Choose an execution model from workload needs.",
+        "Replaceable compute should not be the only copy of durable user state."
+      ]
+    },
+    {
+      "id": "objects-and-versions",
+      "title": "Object storage, versions, and recovering a file",
+      "summary": "Understand a bucket-and-key model and practise recovery reasoning.",
+      "objectives": [
+        "Distinguish object storage from a filesystem",
+        "Explain overwrite, version, and delete marker",
+        "Separate public content from private account data"
+      ],
+      "sections": [
+        {
+          "heading": "A key identifies an object",
+          "referenceIds": [
+            "s3",
+            "s3-version"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Amazon Simple Storage Service (S3) is an object-storage service. Object storage keeps data associated with keys and metadata. A key that contains slashes may look like a directory path, but that appearance does not make the service a normal mounted filesystem with every local filesystem operation. Design around the operations and guarantees the object service actually provides. A stable key such as guides/python.pdf can identify a public course artifact; a content hash or versioned name can identify a specific immutable revision."
+            },
+            {
+              "type": "paragraph",
+              "text": "Separate the bytes from the records that describe them. An application database might record a guide title, language, and object key while the PDF bytes live in object storage. Decide what happens when one is updated without the other. A release manifest pointing to tested, immutable files is easier to inspect than an ambiguous collection of overwritten files."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Publishing an immutable guide revision",
+              "alt": "Build and verify the PDF, store it under a versioned key, then update the manifest that readers use. Keep the prior tested revision available for rollback.",
+              "nodes": [
+                {
+                  "label": "Build",
+                  "detail": "Generate the artifact from reviewed source."
+                },
+                {
+                  "label": "Verify",
+                  "detail": "Check page count, text, links, and content integrity."
+                },
+                {
+                  "label": "Store revision",
+                  "detail": "Use a revision-specific object key and intended access policy."
+                },
+                {
+                  "label": "Publish pointer",
+                  "detail": "Change the catalog to reference that verified revision."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Recovery needs a retention decision",
+          "referenceIds": [
+            "s3-version",
+            "s3-public"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Versioning can retain multiple versions of an object and make accidental overwrite or deletion easier to recover from. In a versioned bucket, an ordinary delete can create a delete marker rather than permanently remove every stored version. Permanent deletion of particular versions and retention policies are different operations. Treat recovery as a procedure you rehearse with noncritical test data."
+            },
+            {
+              "type": "paragraph",
+              "text": "Retaining versions also retains data and associated storage cost. A lifecycle policy should follow the required recovery window, privacy obligations, and access pattern, not a desire to make a chart look small. Public-access protection should reflect the asset: a public guide may need a public delivery path, while a private submission must not inherit that path simply because it is also a file. Check both intended readers and unintended readers."
+            },
+            {
+              "type": "example",
+              "title": "Recover the wrong PDF",
+              "steps": [
+                "Revision A is the approved guide. Revision B accidentally omits the exercise solutions. Record which revision the catalog references.",
+                "Verify that A remains intact, then restore the catalog pointer or the intended object version using the documented process.",
+                "Check a fresh reader request, not only the publishing computer’s cache, and retain evidence of what was repaired."
+              ],
+              "result": "Recovery includes validation of the learner-visible result, not just a successful storage API call."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "Generate a content-derived name locally",
+              "source": "import hashlib\npayload = b\"Original guide revision A\"\ndigest = hashlib.sha256(payload).hexdigest()\nprint(\"guides/\" + digest[:12] + \".pdf\")\nprint(len(digest))",
+              "output": "guides/58b6f066f7ac.pdf\n64"
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "delete",
+          "prompt": "A learner reports a missing file after a delete in a versioned bucket. What should you inspect before declaring the bytes lost?",
+          "hint": "A delete marker and permanent deletion are different.",
+          "solution": "Inspect the key’s version history and current delete-marker state through authorized tooling. If an earlier version exists, verify its content and restore the intended reference according to your process. Check caching and manifest state too. Do not assume recovery is possible if versions were permanently removed or retention was not configured; the actual stored history determines the options."
+        },
+        {
+          "id": "privacy",
+          "prompt": "Why should an uploaded private assignment not automatically use the same access policy as a downloadable guide?",
+          "hint": "Being stored as a file does not define its audience.",
+          "solution": "The guide is intended for public reading, while the assignment may contain personal work or identifying information. Give the assignment its own authorization path and least-privilege permissions, and test that another learner cannot fetch it. A difficult-to-guess key is not a substitute for authorization. Also consider logs, caches, and generated links when reviewing who can see the contents."
+        }
+      ],
+      "recap": [
+        "Model keys, revisions, and publication separately.",
+        "A recovery feature is useful only with a tested retention and restoration process."
+      ]
+    },
+    {
+      "id": "data-models",
+      "title": "Choose a database by the questions and guarantees",
+      "summary": "Translate progress tracking into keys, queries, and consistency needs.",
+      "objectives": [
+        "Write access patterns before choosing storage",
+        "Separate relational transactions from key-based access",
+        "Distinguish replicas from recovery copies"
+      ],
+      "sections": [
+        {
+          "heading": "Begin with the operation",
+          "referenceIds": [
+            "rds-replica",
+            "dynamodb"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A data model should make the required reads and writes understandable. For progress tracking, write the operations first: read one learner’s course progress, mark a lesson complete, list the next incomplete lesson, and preserve correctness if a request is repeated. Then identify uniqueness rules and the data that must change together."
+            },
+            {
+              "type": "paragraph",
+              "text": "A relational model can express related entities, constraints, and transactions. A key-value or document-oriented model may organize data around a partition key and particular access patterns. These are not moral categories. The right choice depends on queries, update relationships, scale, operations, and team knowledge. Adding a secondary index helps particular queries but introduces storage and write work; it is not free acceleration for every possible question."
+            },
+            {
+              "type": "code",
+              "language": "SQL",
+              "caption": "Illustrative relational key for completion; SQLite-compatible",
+              "source": "CREATE TABLE completion (\n    learner_id TEXT NOT NULL,\n    lesson_id TEXT NOT NULL,\n    completed_at TEXT NOT NULL,\n    PRIMARY KEY (learner_id, lesson_id)\n);"
+            },
+            {
+              "type": "analogy",
+              "title": "A catalog and a lookup drawer",
+              "text": "A library catalog supports questions about books, authors, and subjects through organized relationships. A labeled drawer gives fast access when you know the exact label. Start by listing the questions people actually ask before building either structure.",
+              "limit": "Real databases support much more than one analogy suggests. Measure the selected engine and schema rather than treating an analogy as a performance guarantee."
+            }
+          ]
+        },
+        {
+          "heading": "Copies serve different purposes",
+          "referenceIds": [
+            "rds-multi",
+            "rds-replica",
+            "recovery-objectives",
+            "recovery-video"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A read replica can serve read traffic but may lag behind its source. Immediately after marking a lesson complete, a learner expects the next screen to reflect that action. Decide whether to read that result from the authoritative write path or otherwise provide a clear read-after-write contract. “There is a replica” is not a sufficient consistency design."
+            },
+            {
+              "type": "paragraph",
+              "text": "In Amazon Relational Database Service (RDS), a classic Multi-AZ DB instance has one standby for failover that does not serve read traffic; a Multi-AZ DB cluster has a different arrangement that can serve reads from standbys. Read replicas, standby failover, and backups solve different needs. A replicated accidental delete can appear in several live copies. A backup and a tested restore procedure address recovery from earlier points in time, with explicit data-loss and time targets."
+            },
+            {
+              "type": "paragraph",
+              "text": "Set recovery objectives before choosing a backup plan. A recovery point objective (RPO) states the maximum time interval of data updates the organization is prepared to lose after a disruption. An RPO of fifteen minutes requires a recoverable point no more than fifteen minutes before the interruption; it does not promise that recovery finishes in fifteen minutes. A recovery time objective (RTO) instead sets the target duration for restoring the required service. Test both targets with the actual backup, restore, and validation procedure rather than treating the configured backup schedule as proof."
+            },
+            {
+              "type": "example",
+              "title": "Read-after-write in the learning app",
+              "steps": [
+                "The write endpoint reports that lesson 7 is complete. A replica has not yet applied the update.",
+                "Reading immediately from that replica can show an incomplete lesson even though the write succeeded.",
+                "For the immediate response, return authoritative state or route the dependent read through a path that meets the required consistency."
+              ],
+              "result": "Define user-visible semantics first, then choose read routing and replica behaviour."
+            },
+            {
+              "type": "diagram",
+              "layout": "comparison",
+              "title": "Three data-copy roles",
+              "alt": "A live replica supports specified read or failover needs, while a retained backup supports historical restoration. None of these replaces checking application-level data correctness.",
+              "nodes": [
+                {
+                  "label": "Primary",
+                  "detail": "Accepts the authoritative write according to the database design."
+                },
+                {
+                  "label": "Replica or standby",
+                  "detail": "Receives changes for a configured availability or read-scaling purpose."
+                },
+                {
+                  "label": "Backup",
+                  "detail": "Retains a recoverable earlier state according to retention and restore procedures."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "keys",
+          "prompt": "Why is (learner_id, lesson_id) a useful uniqueness rule for completion? What does it not solve?",
+          "hint": "Distinguish record uniqueness from full request processing.",
+          "solution": "The compound key prevents two current completion rows for the same learner and lesson. It does not establish the caller’s identity, authorize access, validate that the lesson exists, or atomically coordinate unrelated external effects such as sending email. State each additional rule explicitly and test repeated and concurrent requests against the database constraint."
+        },
+        {
+          "id": "backup",
+          "prompt": "A bad script deletes valid progress rows and replication works perfectly. Why can the replicas still be unhelpful for recovery?",
+          "hint": "Replication faithfully propagates changes, including mistakes.",
+          "solution": "Live replicas may receive the same delete, so they are not automatically historical backups. Recovery depends on retained backups or logs, the available restore point, and the time needed to validate and restore. Practise restoring into a separate environment and checking the affected records before replacing production data. A successful backup job alone is not evidence that the intended recovery can be completed."
+        }
+      ],
+      "recap": [
+        "Design access patterns and integrity rules before selecting a database.",
+        "Availability, read scaling, and historical recovery are distinct requirements."
+      ]
+    },
+    {
+      "id": "request-and-delivery",
+      "title": "Follow an HTTP request through delivery and caching",
+      "summary": "Connect a browser request to edge delivery and application processing.",
+      "objectives": [
+        "Separate name resolution, TLS, caching, and application work",
+        "Choose cache keys and freshness deliberately",
+        "Keep personalized responses private"
+      ],
+      "sections": [
+        {
+          "heading": "One URL can involve several systems",
+          "referenceIds": [
+            "cloudfront",
+            "vpc"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A learner enters a course URL. Name resolution helps locate an endpoint, the client establishes the required transport security, and an HTTP request reaches a delivery or application component. A content-delivery network (CDN) can serve a cached artifact close to the user or fetch it from an origin. A load balancer can distribute requests to healthy application targets. Each component has a responsibility; none makes the others unnecessary."
+            },
+            {
+              "type": "paragraph",
+              "text": "Separate static content from personalized state in the design. A versioned public PDF is a good candidate for shared caching. A response containing one learner’s account details requires careful authorization and cache behaviour. Adding a CDN without reviewing cache keys, headers, and identity-sensitive paths can amplify a data-exposure mistake because a cached response may be reused."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "Public document request",
+              "alt": "The browser requests a known versioned PDF. The edge can serve a valid cached copy or ask the origin for it. Account-progress requests take a separately authorized application path.",
+              "nodes": [
+                {
+                  "label": "Browser",
+                  "detail": "Requests the public guide URL."
+                },
+                {
+                  "label": "Edge delivery",
+                  "detail": "Uses the configured cache key and freshness rules."
+                },
+                {
+                  "label": "Origin",
+                  "detail": "Supplies the approved artifact on a cache miss."
+                },
+                {
+                  "label": "Reader",
+                  "detail": "Receives bytes and can verify the intended revision."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Freshness is a contract with the reader",
+          "referenceIds": [
+            "cloudfront",
+            "s3"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A cache key determines which requests may reuse the same stored response. Freshness rules determine for how long that reuse is acceptable. If a response varies by language, format, or a relevant query parameter, the key and origin behaviour must agree. If every irrelevant parameter creates a new key, the cache fragments and does less useful work."
+            },
+            {
+              "type": "paragraph",
+              "text": "For course releases, immutable revision-specific URLs make a simple promise: this URL keeps meaning this revision. A small catalog can point to the chosen revision and use a shorter freshness policy. Replacing the bytes at a long-cached URL creates a harder rollout story because different readers can see different versions until caches refresh. Understand invalidation and client caching before relying on an emergency fix."
+            },
+            {
+              "type": "example",
+              "title": "A cache-key mistake",
+              "steps": [
+                "A shared cache stores /account without distinguishing authenticated users. The first response contains one learner’s details.",
+                "A second learner requests the same cache key. If the response is reused, application authorization at the origin may never run for that response.",
+                "Exclude personalized data from shared caching unless a carefully designed private or identity-aware policy explicitly meets the contract."
+              ],
+              "result": "The cache is part of the authorization and privacy review."
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "caption": "Illustrative response headers for an immutable public revision",
+              "source": "Content-Type: application/pdf\nCache-Control: public, max-age=31536000, immutable\n\nOnly use this policy when the URL truly identifies an immutable public revision."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "revision",
+          "prompt": "Why can changing a catalog pointer be easier to reason about than overwriting a year-cached PDF URL?",
+          "hint": "Consider readers with old cached bytes.",
+          "solution": "With immutable revision URLs, each cached object remains internally consistent and the catalog chooses which one new readers discover. Overwriting a long-cached URL leaves some clients with old bytes and others with new bytes under the same identifier. The catalog still needs its own freshness and rollout policy, but separating the small mutable pointer from the large immutable artifact makes the state easier to inspect and restore."
+        },
+        {
+          "id": "latency",
+          "prompt": "A PDF loads quickly but saving progress is slow. Why should you not assume the CDN fixes both paths?",
+          "hint": "Map the two operations separately.",
+          "solution": "The public file may be served from a nearby cache, while the progress request must reach authenticated application code and durable storage. Measure each stage of the save request, including connection time, authorization, database wait, and response generation. A CDN can help delivery in appropriate cases, but it does not automatically remove application bottlenecks or permit unsafe caching of private responses."
+        }
+      ],
+      "recap": [
+        "Draw the complete path of each user operation.",
+        "Cache keys, privacy, and revision semantics must agree."
+      ]
+    },
+    {
+      "id": "events-and-retries",
+      "title": "Events, queues, and safe repeated work",
+      "summary": "Move background work out of the request path without losing correctness.",
+      "objectives": [
+        "Explain at-least-once processing",
+        "Choose acknowledgement timing",
+        "Design an idempotent effect"
+      ],
+      "sections": [
+        {
+          "heading": "A queue changes timing, not responsibility",
+          "referenceIds": [
+            "sqs",
+            "retry"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A queue lets a producer hand work to a consumer without requiring the consumer to finish during the user’s original request. This can smooth a temporary burst and isolate processing speed. It does not make an overloaded system infinitely fast. If work arrives faster than consumers can complete it for long enough, the backlog grows and users wait longer."
+            },
+            {
+              "type": "paragraph",
+              "text": "For an Amazon Simple Queue Service (SQS) standard queue, design for possible duplicate and out-of-order delivery. A message becoming visible again is not necessarily evidence of a defective provider. A consumer might perform the work and then crash before acknowledging it. The next consumer must decide whether repeating the business effect is safe. Use the message’s business meaning, not only its transport delivery count."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "The acknowledgement gap",
+              "alt": "A worker can commit the result and lose its acknowledgement. Redelivery then repeats the message, so the durable effect needs a repeat-safe design.",
+              "nodes": [
+                {
+                  "label": "Receive",
+                  "detail": "The worker obtains an event and its delivery context."
+                },
+                {
+                  "label": "Apply effect",
+                  "detail": "Validate the event and commit the intended durable change."
+                },
+                {
+                  "label": "Acknowledge",
+                  "detail": "Confirm completion using the queue protocol."
+                },
+                {
+                  "label": "Possible redelivery",
+                  "detail": "If acknowledgement was lost, check whether the effect already exists."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Give retries a contract",
+          "referenceIds": [
+            "idempotent",
+            "sqs"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An idempotent operation has the same intended effect when repeated as when applied once. Setting a lesson’s completion flag can be repeat-safe; incrementing a counter on every delivery is not automatically repeat-safe. A deduplication key identifies a logical operation, and the record of that key must be coordinated with the business update. Marking a key as “done” before the update can lose work if the process crashes between those writes."
+            },
+            {
+              "type": "paragraph",
+              "text": "Timeouts make the outcome uncertain: the caller stopped waiting, but the server may already have committed. Retry only under an appropriate contract, with bounded attempts, a deadline, and backoff with jitter where suitable. A dead-letter path should preserve enough context for diagnosis and controlled replay. It is a review queue, not permission to ignore failed learner work indefinitely."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A local repeat-safe set operation",
+              "source": "completed = set()\ndef complete(learner, lesson):\n    key = (learner, lesson)\n    already_present = key in completed\n    completed.add(key)\n    return \"existing\" if already_present else \"created\"\nprint(complete(\"learner-1\", \"lesson-7\"))\nprint(complete(\"learner-1\", \"lesson-7\"))\nprint(len(completed))",
+              "output": "created\nexisting\n1"
+            },
+            {
+              "type": "example",
+              "title": "Acknowledge after durable work",
+              "steps": [
+                "The worker receives event E and commits a uniquely keyed completion row.",
+                "It crashes before acknowledgement. E is delivered again.",
+                "The database uniqueness rule identifies the existing completion; the worker can acknowledge after verifying the intended state."
+              ],
+              "result": "The second delivery does not create a second completion. The in-memory example alone would not survive process loss."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "crash-window",
+          "prompt": "Why is “put the event ID in a processed set, then update the database” unsafe when those are unrelated writes?",
+          "hint": "Crash after the first step and before the second.",
+          "solution": "A later worker sees the event marked processed and skips it even though the business update never happened. Coordinate the deduplication record and update in one transactional boundary, or use a design whose recovery protocol explicitly handles the intermediate state. A temporary process-local set also disappears on restart and is not sufficient for durable correctness."
+        },
+        {
+          "id": "backlog",
+          "prompt": "A queue receives 80 tasks per second and workers finish 60. Starting empty, what is the approximate backlog after five minutes under these assumptions?",
+          "hint": "Use the difference in rates over the interval.",
+          "solution": "The backlog grows by 20 tasks per second. Five minutes is 300 seconds, giving about 6,000 waiting tasks, ignoring startup, variability, and retries. Add workers only if downstream capacity and per-task resource use permit it. Monitor oldest-message age as well as queue depth, because users experience waiting time rather than the visual height of a queue chart."
+        }
+      ],
+      "recap": [
+        "Assume a message can be delivered again.",
+        "Coordinate repeat detection with the business effect."
+      ]
+    },
+    {
+      "id": "security-boundaries",
+      "title": "Protect data across the complete application path",
+      "summary": "Combine authorization, encryption, secrets handling, and a concrete threat model.",
+      "objectives": [
+        "Distinguish encryption from permission",
+        "Keep secrets out of source and logs",
+        "Test a cross-user access boundary"
+      ],
+      "sections": [
+        {
+          "heading": "Follow a sensitive value",
+          "referenceIds": [
+            "iam",
+            "s3-public"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Choose one sensitive value, such as a password-reset token, and follow it from creation to expiry. Which component generates it, where is it stored, which service can read it, how does the browser receive it, and what appears in logs? This small exercise often reveals a leak that a large architecture poster hides."
+            },
+            {
+              "type": "paragraph",
+              "text": "Encryption protects data under particular threat assumptions. Transport encryption protects a connection; encryption at rest protects stored data under its key and access model. Neither establishes that a logged-in learner is allowed to read another learner’s record. An overly broad application query can return private plaintext through a perfectly encrypted connection. Review identity and object-level authorization alongside encryption settings."
+            },
+            {
+              "type": "analogy",
+              "title": "A sealed envelope with the wrong address",
+              "text": "A sealed envelope hides the contents during delivery, but it still reaches the address written on it. Encrypting a connection is useful, yet an application that sends Alice’s private record to Bob has made the wrong delivery decision.",
+              "limit": "Cryptographic protocols provide precise properties that an envelope cannot fully represent. Keep key management, authentication, endpoint trust, and application authorization distinct."
+            }
+          ]
+        },
+        {
+          "heading": "Make the access test reproducible",
+          "referenceIds": [
+            "policy",
+            "trail"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Use two test identities with deliberately different records. Authenticate as one and attempt the permitted operation on its own record, then attempt the same operation on the other identity’s record. Expect a controlled denial without revealing unnecessary details. Repeat for listing, updating, exporting, and direct file retrieval; hiding a UI button does not protect an API endpoint."
+            },
+            {
+              "type": "paragraph",
+              "text": "Treat configuration and observability as part of the boundary. Avoid printing secrets in debugging output or embedding them in public static JavaScript. Give workloads only the access needed for their job, and keep operational access auditable. A secret-management service can help distribute and rotate secrets, but the application must still avoid copying them into errors, support screenshots, or analytics events."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A local object-ownership check",
+              "source": "records = {\"r1\": {\"owner\": \"alice\", \"lesson\": \"python\"}}\ndef can_read(user_id, record_id):\n    row = records.get(record_id)\n    return row is not None and row[\"owner\"] == user_id\nassert can_read(\"alice\", \"r1\")\nassert not can_read(\"bob\", \"r1\")\nassert not can_read(\"alice\", \"missing\")\nprint(\"ownership checks passed\")",
+              "output": "ownership checks passed"
+            },
+            {
+              "type": "example",
+              "title": "Threat-model a download link",
+              "steps": [
+                "Public learning guides can use stable public URLs. Private assignments require an authorized delivery path.",
+                "List who can create a link, who can use it, how long it should work, and where the URL is recorded.",
+                "Test expired, altered, and cross-user access without sending real personal data."
+              ],
+              "result": "The appropriate link design follows the audience and failure model, not simply the fact that both assets are PDFs."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "encrypted-leak",
+          "prompt": "The account endpoint uses HTTPS but returns every learner’s progress to any signed-in user. What is broken?",
+          "hint": "The transport and the access decision are separate.",
+          "solution": "Object-level or collection-level authorization is broken. HTTPS protects the connection but does not decide which records the authenticated caller may receive. Bind the query and update operation to a verified account identity, limit returned fields, and test cross-account access for each endpoint. Review caches and logs as additional places where the same records could be exposed."
+        },
+        {
+          "id": "logs",
+          "prompt": "A failed sign-in log currently includes the entire submitted request body. Redesign it for useful diagnosis.",
+          "hint": "Keep failure context without retaining secrets.",
+          "solution": "Log a request identifier, a coarse outcome, timing, and carefully selected nonsecret context such as an approved error category. Exclude passwords, tokens, and unnecessary personal data. Apply retention and access rules to logs, and test the failure path to confirm redaction actually happens. A general instruction to developers is weaker than a narrow structured logging interface and a verified example."
+        }
+      ],
+      "recap": [
+        "Follow sensitive values across components and diagnostics.",
+        "Encryption and authorization protect different parts of the threat model."
+      ]
+    },
+    {
+      "id": "observe-and-investigate",
+      "title": "Observe outcomes and investigate failures",
+      "summary": "Use a small set of signals to connect a learner complaint to the failing component.",
+      "objectives": [
+        "Distinguish metrics, logs, traces, and audit events",
+        "Choose actionable user-centered alerts",
+        "Investigate a slow request with a hypothesis"
+      ],
+      "sections": [
+        {
+          "heading": "Signals answer different questions",
+          "referenceIds": [
+            "cloudwatch",
+            "trail"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A metric summarizes measurements over time, such as successful saves per minute or a latency distribution. A log records a selected event with context. A trace connects spans of work across a request path. An audit event helps answer who performed a relevant administrative or API action. These overlap in useful ways but are not interchangeable copies of the same record."
+            },
+            {
+              "type": "paragraph",
+              "text": "CloudWatch supplies operational monitoring capabilities, while CloudTrail records supported account and API activity according to its configuration. Check which event types are enabled and retained; an absent record does not prove an operation never happened. Start with a practical question: when a learner says progress vanished, what evidence connects the browser request, authorization result, database commit, and later read?"
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A useful investigation path",
+              "alt": "Begin with a user operation and request identifier, narrow the time window with metrics, follow relevant events, and test a focused hypothesis before changing configuration.",
+              "nodes": [
+                {
+                  "label": "Symptom",
+                  "detail": "A save request failed or exceeded the learner-visible target."
+                },
+                {
+                  "label": "Metric",
+                  "detail": "Find when error rate or latency changed."
+                },
+                {
+                  "label": "Context",
+                  "detail": "Use selected logs and traces to identify the failing stage."
+                },
+                {
+                  "label": "Hypothesis",
+                  "detail": "Test a specific cause and verify the user operation after repair."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Alert on a decision someone can make",
+          "referenceIds": [
+            "cloudwatch",
+            "wellarchitected"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An alert should lead to a useful action. “CPU rose briefly” may be interesting, but “valid save requests are failing above the agreed budget” connects more directly to the learner experience. Keep diagnostic dashboards available for causes without turning every fluctuating measurement into a page to an operator."
+            },
+            {
+              "type": "paragraph",
+              "text": "Avoid averages that hide a slow group. If most reads are fast but a small set repeatedly takes several seconds, the mean may look comfortable. Record a latency distribution and relevant bounded dimensions such as endpoint or outcome. Do not use unique user identifiers as unlimited metric dimensions; that can create an unmanageable and costly cardinality problem. Keep high-detail investigation in an appropriate controlled record store."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "Calculate simple request outcomes locally",
+              "source": "durations_ms = [40, 50, 45, 55, 900]\nerrors = [False, False, False, False, True]\nprint(sum(durations_ms) / len(durations_ms))\nprint(sum(errors) / len(errors))\nprint(max(durations_ms))",
+              "output": "218.0\n0.2\n900"
+            },
+            {
+              "type": "example",
+              "title": "A slow save after a deployment",
+              "steps": [
+                "Compare the change time with request latency and error counts. A time match suggests a hypothesis, not proof.",
+                "Separate connection wait, database execution, and serialization time using the available trace or structured timings.",
+                "If the pool is saturated, inspect connection lifetime and request concurrency before increasing every timeout."
+              ],
+              "result": "A measured stage narrows the repair more effectively than a generic “the cloud is slow” diagnosis."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "signal-choice",
+          "prompt": "Which evidence would help distinguish a denied database connection from a slow successful query?",
+          "hint": "Outcome and timing at the failing stage matter.",
+          "solution": "Record the database operation’s error category, connection or pool wait, execution duration where available, and request identifier. A denied connection should lead to identity or access investigation; a slow successful query suggests a different path such as locks, indexes, or load. Preserve useful context without recording database credentials or the full contents of sensitive records."
+        },
+        {
+          "id": "alert",
+          "prompt": "Rewrite “page someone whenever one request is slow” into a more useful operational rule.",
+          "hint": "Define an operation, window, and actionable threshold.",
+          "solution": "For a teaching service, define a target for valid progress saves and alert when sustained failures or slow requests consume the agreed error budget quickly enough to require action. Choose windows and thresholds from actual workload needs, not this book’s arbitrary numbers. Include a runbook, a way to identify recent changes, and a verification step for learner-visible recovery."
+        }
+      ],
+      "recap": [
+        "Select signals according to the question being investigated.",
+        "A useful alert connects an observed outcome to an action."
+      ]
+    },
+    {
+      "id": "change-and-recovery",
+      "title": "Make changes repeatable and reversible",
+      "summary": "Treat infrastructure and application changes as testable revisions.",
+      "objectives": [
+        "Explain declarative infrastructure and drift",
+        "Design a safe rollout and rollback boundary",
+        "Separate backup creation from successful recovery"
+      ],
+      "sections": [
+        {
+          "heading": "A declared design can be reviewed",
+          "referenceIds": [
+            "cloudformation",
+            "cli-sso"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Infrastructure as code records intended resources and configuration in reviewable source. CloudFormation manages related resources through a stack and a template. The benefit is a versioned description and a repeatable management interface, not a guarantee that every proposed change is safe. A small diff can still replace a resource or change access in an important way."
+            },
+            {
+              "type": "paragraph",
+              "text": "Review the plan against current state before applying it. Record ownership, environment, and dependencies, and understand which changes are replacements, modifications, or removals. A console-only emergency edit may be necessary during an incident, but reconcile it with the declared source afterward. Otherwise the next routine deployment may undo an important repair or reproduce the incident."
+            },
+            {
+              "type": "code",
+              "language": "YAML",
+              "caption": "Illustrative template fragment; do not deploy without cost and access review",
+              "source": "AWSTemplateFormatVersion: '2010-09-09'\nDescription: Example only; a resource declaration is an operational change\nResources:\n  CourseFiles:\n    Type: AWS::S3::Bucket\n    DeletionPolicy: Retain\n    Properties:\n      VersioningConfiguration:\n        Status: Enabled"
+            },
+            {
+              "type": "analogy",
+              "title": "A building plan and the actual building",
+              "text": "A reviewed plan explains what you intend to construct. Inspecting the actual building reveals later changes, missing doors, or additions. Keeping both aligned makes the next change less surprising.",
+              "limit": "Infrastructure tools manage actual service state and replacement semantics. A diagram alone does not implement a rollback or prove that a retained resource can be safely deleted."
+            }
+          ]
+        },
+        {
+          "heading": "Rollback is a data-compatibility problem too",
+          "referenceIds": [
+            "cloudformation",
+            "wellarchitected"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A new application version may write data the old version cannot read. Rolling back only the executable then fails even if the deployment tool reports success. Prefer changes that permit a period of mixed versions, and separate data expansion, migration, and removal when the system requires it. Test both old and new readers against the intended transition state."
+            },
+            {
+              "type": "paragraph",
+              "text": "A release should state what success looks like, which evidence will stop the rollout, and how to return to a known-good state. A backup is part of that story only when you know its recovery point, restore time, and validation procedure. Practise recovery on disposable local fixtures or a separate approved environment, never by improvising a destructive experiment on live learner data."
+            },
+            {
+              "type": "example",
+              "title": "Expand before removing a field",
+              "steps": [
+                "Version A reads display_name. Version B introduces preferred_name.",
+                "First add support for the new representation while preserving the old reader’s needs. Migrate with checks and observe the transition.",
+                "Remove the old field only after no required reader depends on it and the recovery plan is explicit."
+              ],
+              "result": "The rollout separates compatibility from cleanup instead of assuming one instantaneous switch."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "A deliberate change loop",
+              "alt": "Review intent, test a bounded change, observe the user outcome, and either expand the rollout or restore the compatible prior state.",
+              "nodes": [
+                {
+                  "label": "Review",
+                  "detail": "Inspect source, current state, impact, and recovery steps."
+                },
+                {
+                  "label": "Test",
+                  "detail": "Use fixtures and a small controlled exposure."
+                },
+                {
+                  "label": "Observe",
+                  "detail": "Compare real outcomes with the release success criteria."
+                },
+                {
+                  "label": "Decide",
+                  "detail": "Expand, pause, or roll back with evidence."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "retain",
+          "prompt": "The example declares DeletionPolicy: Retain. Why should that affect both recovery and cleanup planning?",
+          "hint": "Retained resources still exist after some stack operations.",
+          "solution": "Retention can preserve important data when a stack resource is removed, but it also means the resource and associated charges may continue to exist. Document its owner, location, recovery use, and later authorized disposal procedure. Do not assume deleting the stack eliminates every object, version, snapshot, log, or related resource. Verify actual inventory and billing after cleanup."
+        },
+        {
+          "id": "compatibility",
+          "prompt": "A deployment adds a required JSON field and immediately removes the old field. What should you test before claiming rollback is possible?",
+          "hint": "Run old and new readers against the transition data.",
+          "solution": "Check whether the previous application can read data written by the new application, whether clients still send the old format, and whether any background job depends on it. Use representative fixtures and a mixed-version scenario. If compatibility fails, redesign the migration or define a deliberate data-recovery procedure rather than treating a code-version switch as a complete rollback."
+        }
+      ],
+      "recap": [
+        "Versioned infrastructure enables review, not automatic safety.",
+        "A usable recovery plan includes data compatibility and validation."
+      ]
+    },
+    {
+      "id": "cost-and-capacity",
+      "title": "Estimate cost without pretending to know the future",
+      "summary": "Build a transparent model and check the assumptions that dominate it.",
+      "objectives": [
+        "Keep units consistent in capacity and cost estimates",
+        "Separate budgets from instantaneous spending stops",
+        "Plan cleanup and verify what remains"
+      ],
+      "sections": [
+        {
+          "heading": "A useful estimate is a model you can change",
+          "referenceIds": [
+            "budgets",
+            "pricing"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A cloud bill can combine time, storage, request counts, data transfer, retained versions, logs, and other service-specific dimensions. Start by listing the resources and operations your design creates. Then attach the current price dimension and Region from the provider calculator or pricing page. This guide uses invented rates only to teach arithmetic; it does not quote a real service price or promise a free allowance."
+            },
+            {
+              "type": "paragraph",
+              "text": "Treat the workload estimate as uncertain. Write a normal case, a burst case, and a mistake case such as a retry loop or a retained large artifact. A design that looks affordable only when every estimate is exactly right is fragile. Explain which assumptions dominate the result so that a reviewer knows where better measurements are worth the effort."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "A hypothetical cost worksheet, not AWS pricing",
+              "source": "hours = 30 * 24\nfictional_compute_rate = 0.04\nstorage_gb = 12\nfictional_storage_rate = 0.03\nestimated = hours * fictional_compute_rate + storage_gb * fictional_storage_rate\nprint(f\"Hypothetical total: {estimated:.2f} units\")",
+              "output": "Hypothetical total: 29.16 units"
+            },
+            {
+              "type": "example",
+              "title": "Compare the right quantities",
+              "steps": [
+                "Assume one version of a PDF is 20 MB and 100 versions are retained. That is about 2,000 MB before accounting for the chosen unit convention and related storage.",
+                "A display that shows only the latest 20 MB object hides retained history. Inventory all retained versions before estimating storage.",
+                "Next add download volume, request activity, and the selected delivery path rather than assuming storage is the entire cost."
+              ],
+              "result": "The estimate follows the resources that actually remain, not only the objects visible in the application UI."
+            }
+          ]
+        },
+        {
+          "heading": "Observe spend and rehearse cleanup",
+          "referenceIds": [
+            "budgets",
+            "cloudformation"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A budget can track costs and notify or trigger configured actions. Cost information and alerts have update delays, so a budget is not a universal instantaneous spending cap. Permissions and resource limits can reduce some risks, but no single checkbox replaces understanding the resources a lab creates. Use current terms for the account and chosen services; old tutorials may describe offers that no longer apply."
+            },
+            {
+              "type": "paragraph",
+              "text": "For an optional real deployment, prepare the cleanup inventory before starting. Name resources, Regions, object versions, volumes, snapshots, logs, network devices, and retained items that may survive a simple deletion. Export required learning results, remove only the intended resources with authorization, then inspect inventory and later billing evidence. For this book, the capstone runs locally so the core learning does not depend on a paid cloud experiment."
+            },
+            {
+              "type": "analogy",
+              "title": "A household budget is not a circuit breaker",
+              "text": "A household budget tells you how spending compares with a plan. A message saying the plan was exceeded helps you act, but it cannot undo purchases already made. Operational guardrails and careful experiments reduce exposure before the message arrives.",
+              "limit": "Cloud budget actions can automate specific responses, but their timing and coverage depend on the configured service. Verify those details rather than treating the analogy as an exact mechanism."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "estimate",
+          "prompt": "Using invented rates of 2 units per worker-hour and 0.5 units per GB-month, estimate 3 workers running 10 hours and 8 GB stored for a month. What is omitted?",
+          "hint": "Calculate each dimension before adding.",
+          "solution": "Compute is 3 × 10 × 2 = 60 units. Storage is 8 × 0.5 = 4 units, so the simplified total is 64 units. It omits requests, data transfer, logs, backups, taxes, discounts, partial-month rules, and any other service-specific dimensions. State those omissions and replace invented rates with verified current rates only when planning an actual deployment."
+        },
+        {
+          "id": "cleanup",
+          "prompt": "A lab is over and the main server is stopped. Why is “the bill must now be zero” an unjustified conclusion?",
+          "hint": "Look for retained resources and other billing dimensions.",
+          "solution": "Stopping one compute resource may leave storage, addresses, snapshots, load balancers, logs, object versions, or unrelated resources. Inspect the full lab inventory and service-specific behaviour. Some charges can appear after usage because billing data is delayed. Cleanup should be an explicit, authorized procedure with verification, rather than an assumption based on one resource’s visible state."
+        }
+      ],
+      "recap": [
+        "Use explicit units and replaceable assumptions.",
+        "Budget alerts and stopping a machine are not universal cost guarantees."
+      ]
+    },
+    {
+      "id": "local-capstone",
+      "title": "Capstone Build a repeat-safe learning-progress worker",
+      "summary": "Combine identity boundaries, durable effects, duplicate handling, tests, and an operational plan.",
+      "objectives": [
+        "Trace a complete event-processing operation",
+        "Test duplicate and conflicting intent",
+        "Map a local prototype to a reviewed cloud design"
+      ],
+      "sections": [
+        {
+          "heading": "Define success before choosing services",
+          "referenceIds": [
+            "idempotent",
+            "sqs",
+            "sqlite"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The capstone accepts a logical completion event containing an event ID, a learner ID, and a lesson ID. Applying the same event twice must not create two completion rows. Reusing the same event ID with a different meaning must be rejected. The local exercise assumes a trusted caller supplies the verified learner identity; a real API must derive that identity from its authentication context rather than trusting arbitrary input."
+            },
+            {
+              "type": "paragraph",
+              "text": "The program uses an in-memory SQLite database so every run starts clean and creates no cloud resource. The transaction coordinates the processed-event record with the completion row. This models a correctness boundary; it does not reproduce the throughput, concurrency, replication, or operational behaviour of an AWS database or queue. Keep those assumptions visible when transferring the idea."
+            },
+            {
+              "type": "diagram",
+              "layout": "flow",
+              "title": "From local model to cloud responsibilities",
+              "alt": "The model separates request identity, event delivery, the transactional effect, and feedback. Each cloud implementation must preserve the same business contract while adding its own operational controls.",
+              "nodes": [
+                {
+                  "label": "Authorized producer",
+                  "detail": "Creates a stable event identity for one intended completion."
+                },
+                {
+                  "label": "Delivery mechanism",
+                  "detail": "May deliver an event more than once or after a delay."
+                },
+                {
+                  "label": "Transactional worker",
+                  "detail": "Checks repeated intent and applies the durable effect together."
+                },
+                {
+                  "label": "Observation",
+                  "detail": "Reports success, rejects conflicting intent, and exposes useful operational signals."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Read, run, and challenge the program",
+          "referenceIds": [
+            "sqlite",
+            "idempotent"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Save the code as progress_worker.py and run it with Python 3. It uses only the standard library. Read the uniqueness constraints before tracing the function. The processed table remembers both the event ID and its intended effect, so a reused key is not silently treated as equivalent when it refers to another learner."
+            },
+            {
+              "type": "paragraph",
+              "text": "The first call creates the effect; the second finds the same intent. The conflicting third call raises an error while the existing progress remains intact. The database context manager commits successful work and rolls back an exception. In a persistent or concurrent system, test the actual transaction and isolation semantics under contention; this single-connection teaching example is not a substitute for that work."
+            },
+            {
+              "type": "code",
+              "language": "Python",
+              "caption": "Complete local capstone; save as progress_worker.py",
+              "source": "import sqlite3\n\n# Local in-memory database: no AWS account or network calls.\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE progress (\n  learner TEXT NOT NULL,\n  lesson TEXT NOT NULL,\n  PRIMARY KEY (learner, lesson)\n);\nCREATE TABLE processed (\n  event_id TEXT PRIMARY KEY,\n  learner TEXT NOT NULL,\n  lesson TEXT NOT NULL\n);\n\"\"\")\n\ndef apply(event):\n    required = (\"id\", \"learner\", \"lesson\")\n    if not all(isinstance(event.get(k), str) and event[k] for k in required):\n        raise ValueError(\"nonempty id, learner, and lesson required\")\n    with db:\n        previous = db.execute(\n            \"SELECT learner, lesson FROM processed WHERE event_id = ?\",\n            (event[\"id\"],)\n        ).fetchone()\n        effect = (event[\"learner\"], event[\"lesson\"])\n        if previous is not None:\n            if previous != effect:\n                raise ValueError(\"event ID reused with different intent\")\n            return \"existing\"\n        db.execute(\"INSERT INTO processed VALUES (?, ?, ?)\",\n                   (event[\"id\"], *effect))\n        db.execute(\"INSERT OR IGNORE INTO progress VALUES (?, ?)\", effect)\n    return \"created\"\n\nevent = {\"id\": \"e1\", \"learner\": \"alice\", \"lesson\": \"python-1\"}\nprint(apply(event))\nprint(apply(event))\nprint(db.execute(\"SELECT COUNT(*) FROM progress\").fetchone()[0])\ntry:\n    apply({\"id\": \"e1\", \"learner\": \"bob\", \"lesson\": \"python-1\"})\nexcept ValueError as error:\n    print(error)\nassert db.execute(\"SELECT COUNT(*) FROM progress\").fetchone()[0] == 1\n",
+              "output": "created\nexisting\n1\nevent ID reused with different intent"
+            }
+          ]
+        },
+        {
+          "heading": "Turn the prototype into a reviewable design",
+          "referenceIds": [
+            "wellarchitected",
+            "budgets",
+            "cloudwatch"
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Write a deployment proposal, not a deployment command. Pick an authorized request entry point, a delivery mechanism if background work is required, a compute model, and a durable store that can express the integrity rules. For each choice, explain the expected traffic, security boundary, failure path, cost dimensions, and recovery procedure. A small synchronous database operation may not need a queue at all; introduce one only when its timing and isolation benefits justify the new states."
+            },
+            {
+              "type": "paragraph",
+              "text": "Test missing fields, duplicate events, conflicting intent, a crash before commit, and a crash after commit but before acknowledgement. Add a privacy check showing that one learner cannot choose another learner’s identity. Define the signals needed to diagnose a stuck backlog or repeated conflict. The final artifact is a coherent argument about behaviour, backed by local tests and verified service documentation, rather than a collection of service logos."
+            },
+            {
+              "type": "example",
+              "title": "A capstone review checklist",
+              "steps": [
+                "Data: one completion for each learner/lesson pair, and stable event intent.",
+                "Failure: replay after an uncertain acknowledgement without repeating the effect.",
+                "Operations: useful metrics, protected logs, a cost model, and a recovery exercise."
+              ],
+              "result": "A successful first pass explains both what the system does and the assumptions under which the explanation holds."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "extend-tests",
+          "prompt": "Add a new event ID for an already completed lesson and a completely new lesson. Predict the completion row count after both.",
+          "hint": "Separate event identity from the uniqueness of the business state.",
+          "solution": "A new ID for Alice’s already completed python-1 event can be recorded as a distinct processed event, but INSERT OR IGNORE preserves one completion row for the same learner/lesson pair. A new lesson creates a second completion row. Test both outcomes and inspect both tables: a count in the processed table measures logical events seen, while a count in progress measures the current completed relationships."
+        },
+        {
+          "id": "production-gap",
+          "prompt": "Name four requirements missing from this local capstone before it could handle real learner progress.",
+          "hint": "Consider identity, persistence, concurrency, and operations.",
+          "solution": "It needs real authentication and per-account authorization, persistent storage with tested transactions and concurrency behaviour, input and lesson validation with bounded resource use, and operational monitoring plus recovery procedures. A deployment also needs reviewed access policies, secrets handling, encryption choices, cost controls, and cleanup ownership. These are concrete additions to the contract, not reasons to discard the useful local model."
+        }
+      ],
+      "recap": [
+        "Correctness rules survive a change of hosting provider.",
+        "Test uncertain outcomes and conflicting intent before scaling the architecture."
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "id": "aws-check-1",
+      "question": "Who validates the quiz answer’s domain rules?",
+      "options": [
+        "The provider’s facilities team",
+        "The application team",
+        "The PDF cache",
+        "The DNS resolver"
+      ],
+      "answerIndex": 1,
+      "explanation": "The application owns its domain rules; operating physical infrastructure does not reveal which quiz answers are valid.",
+      "chapterId": "cloud-responsibility"
+    },
+    {
+      "id": "aws-check-2",
+      "question": "Two zones run the same defective release. What follows?",
+      "options": [
+        "Software failures cannot occur across zones",
+        "The replicas become backups",
+        "A common software fault can affect both",
+        "A Region must be unavailable"
+      ],
+      "answerIndex": 2,
+      "explanation": "Zone separation reduces specified infrastructure failure exposure, but shared software and configuration remain common causes.",
+      "chapterId": "regions-and-failure"
+    },
+    {
+      "id": "aws-check-3",
+      "question": "The sample GetObject policy alone permits which action?",
+      "options": [
+        "Replace any object",
+        "List every bucket",
+        "Read private account records",
+        "Read an object under the specified public prefix"
+      ],
+      "answerIndex": 3,
+      "explanation": "The action and resource must both match. Other policies can still matter to the full authorization result.",
+      "chapterId": "identity-and-permissions"
+    },
+    {
+      "id": "aws-check-4",
+      "question": "A route and a security-group rule answer which questions?",
+      "options": [
+        "Where traffic goes and whether traffic is allowed",
+        "Which learner owns a record and who wrote a lesson",
+        "What a backup contains and how long it is retained",
+        "Which code version is correct and which test passes"
+      ],
+      "answerIndex": 0,
+      "explanation": "Routing and traffic filtering are separate stages. Neither replaces application authorization.",
+      "chapterId": "network-paths"
+    },
+    {
+      "id": "aws-check-5",
+      "question": "At 50 requests/second and 0.4 seconds mean service time, stable average in-flight work is approximately:",
+      "options": [
+        "125",
+        "20",
+        "0.008",
+        "50"
+      ],
+      "answerIndex": 1,
+      "explanation": "Rate multiplied by average time gives 20 requests under a stable-system model; bursts and tail latency require additional planning.",
+      "chapterId": "choose-compute"
+    },
+    {
+      "id": "aws-check-6",
+      "question": "What is a consequence of retaining object versions?",
+      "options": [
+        "Every version becomes free",
+        "Authorization is no longer needed",
+        "Earlier bytes may be recoverable and storage can grow",
+        "The key becomes a local directory"
+      ],
+      "answerIndex": 2,
+      "explanation": "Retained versions can support recovery but also retain data and associated cost. The exact history determines recovery options.",
+      "chapterId": "objects-and-versions"
+    },
+    {
+      "id": "aws-check-7",
+      "question": "Which statement about data copies is correct?",
+      "options": [
+        "Every replica is a historical backup",
+        "Every RDS standby serves reads",
+        "Replication prevents mistaken deletes",
+        "Read scaling failover and historical restore are distinct purposes"
+      ],
+      "answerIndex": 3,
+      "explanation": "Read replicas, standby configurations, and backups have different contracts; configuration-specific documentation matters.",
+      "chapterId": "data-models"
+    },
+    {
+      "id": "aws-check-8",
+      "question": "Which response most clearly needs a separate shared-cache privacy review?",
+      "options": [
+        "A learner-specific account response",
+        "An immutable public guide revision",
+        "A public logo",
+        "A public CSS file"
+      ],
+      "answerIndex": 0,
+      "explanation": "A personalized response must not be reused for an unauthorized reader because an origin authorization check is bypassed by an inappropriate cache hit.",
+      "chapterId": "request-and-delivery"
+    },
+    {
+      "id": "aws-check-9",
+      "question": "The worker commits and crashes before acknowledging. What design assumption helps?",
+      "options": [
+        "Messages never return",
+        "The business effect is safe to repeat or durably deduplicated",
+        "Every retry creates another completion",
+        "The queue is a database backup"
+      ],
+      "answerIndex": 1,
+      "explanation": "Redelivery after uncertain acknowledgement is expected in the stated model. Coordinate repeat detection with the durable effect.",
+      "chapterId": "events-and-retries"
+    },
+    {
+      "id": "aws-check-10",
+      "question": "HTTPS returns Alice’s private progress to Bob. What failed?",
+      "options": [
+        "Only compression",
+        "Only DNS",
+        "Application authorization",
+        "The concept of durable storage"
+      ],
+      "answerIndex": 2,
+      "explanation": "Encrypted delivery can still deliver the wrong record to an authenticated caller; object ownership must be enforced.",
+      "chapterId": "security-boundaries"
+    },
+    {
+      "id": "aws-check-11",
+      "question": "Which first step best investigates a slow save?",
+      "options": [
+        "Increase every timeout",
+        "Remove all traffic rules",
+        "Ignore the learner report",
+        "Identify the slow stage using request context and measured timings"
+      ],
+      "answerIndex": 3,
+      "explanation": "A concrete failing stage supports a targeted hypothesis. Broad changes can hide evidence or worsen resource pressure.",
+      "chapterId": "observe-and-investigate"
+    },
+    {
+      "id": "aws-check-12",
+      "question": "Why can a code rollback fail after a schema change?",
+      "options": [
+        "The old code may not understand newly written data",
+        "PDF readers block transactions",
+        "Every deployment is irreversible",
+        "A zone always changes the schema"
+      ],
+      "answerIndex": 0,
+      "explanation": "Rollback requires compatible code and data or a deliberate recovery path; switching the executable is only part of the plan.",
+      "chapterId": "change-and-recovery"
+    },
+    {
+      "id": "aws-check-13",
+      "question": "A budget notification is best understood as:",
+      "options": [
+        "A guarantee that spending never exceeds the target",
+        "A measured cost/usage signal with configured timing and actions",
+        "A substitute for resource inventory",
+        "A database permission"
+      ],
+      "answerIndex": 1,
+      "explanation": "Budget information and actions have timing and coverage constraints. They do not universally stop every charge immediately.",
+      "chapterId": "cost-and-capacity"
+    },
+    {
+      "id": "aws-check-14",
+      "question": "The same event ID arrives with a different learner in the capstone. What should happen?",
+      "options": [
+        "Silently call it the same intent",
+        "Delete all prior progress",
+        "Reject the conflicting intent",
+        "Create an administrator account"
+      ],
+      "answerIndex": 2,
+      "explanation": "The capstone records intent with the ID and rejects reuse for a different effect, preserving the existing state.",
+      "chapterId": "local-capstone"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Shared responsibility",
+      "definition": "The division of operational and security duties between a provider and customer for a particular service.",
+      "chapterId": "cloud-responsibility"
+    },
+    {
+      "term": "Managed service",
+      "definition": "A service that takes on specified operational tasks while exposing an interface and customer controls.",
+      "chapterId": "cloud-responsibility"
+    },
+    {
+      "term": "Region",
+      "definition": "A geographic AWS infrastructure grouping with multiple Availability Zones.",
+      "chapterId": "regions-and-failure"
+    },
+    {
+      "term": "Availability Zone",
+      "definition": "An infrastructure isolation grouping within a Region, comprising one or more data centers.",
+      "chapterId": "regions-and-failure"
+    },
+    {
+      "term": "SLO",
+      "definition": "A stated objective for an explicitly measured service outcome over a defined window.",
+      "chapterId": "regions-and-failure"
+    },
+    {
+      "term": "Principal",
+      "definition": "An identity that makes a request evaluated by the authorization system.",
+      "chapterId": "identity-and-permissions"
+    },
+    {
+      "term": "Role",
+      "definition": "An assumable identity with permissions, used to represent a workload or delegated responsibility.",
+      "chapterId": "identity-and-permissions"
+    },
+    {
+      "term": "Least privilege",
+      "definition": "Granting the actions and resources required for a responsibility, with no unjustified extra access.",
+      "chapterId": "identity-and-permissions"
+    },
+    {
+      "term": "Explicit deny",
+      "definition": "A policy decision that can override an applicable allow according to the evaluation model.",
+      "chapterId": "identity-and-permissions"
+    },
+    {
+      "term": "VPC",
+      "definition": "A logically isolated virtual network with configured address ranges and routing.",
+      "chapterId": "network-paths"
+    },
+    {
+      "term": "Subnet",
+      "definition": "An address range within a VPC, placed in one Availability Zone.",
+      "chapterId": "network-paths"
+    },
+    {
+      "term": "CIDR",
+      "definition": "Notation expressing an IP address prefix and the number of fixed network bits.",
+      "chapterId": "network-paths"
+    },
+    {
+      "term": "Security group",
+      "definition": "A stateful resource-associated traffic control with inbound and outbound rules.",
+      "chapterId": "network-paths"
+    },
+    {
+      "term": "Route table",
+      "definition": "Rules selecting the next destination for traffic matching network prefixes.",
+      "chapterId": "network-paths"
+    },
+    {
+      "term": "Container",
+      "definition": "A packaged process environment; its surrounding scheduling and storage still need a design.",
+      "chapterId": "choose-compute"
+    },
+    {
+      "term": "Concurrency",
+      "definition": "Work in flight at the same time, distinct from arrival rate and completion throughput.",
+      "chapterId": "choose-compute"
+    },
+    {
+      "term": "Durable state",
+      "definition": "State designed to survive the failures and process replacement named in its contract.",
+      "chapterId": "choose-compute"
+    },
+    {
+      "term": "Object key",
+      "definition": "The identifier used to address an object within an object-storage bucket.",
+      "chapterId": "objects-and-versions"
+    },
+    {
+      "term": "Versioning",
+      "definition": "Keeping multiple object revisions according to the storage service’s version model.",
+      "chapterId": "objects-and-versions"
+    },
+    {
+      "term": "Delete marker",
+      "definition": "A versioned-storage marker that can make a key appear deleted without removing every prior version.",
+      "chapterId": "objects-and-versions"
+    },
+    {
+      "term": "Primary key",
+      "definition": "A key used to identify a row or item under the database’s uniqueness rules.",
+      "chapterId": "data-models"
+    },
+    {
+      "term": "Read replica",
+      "definition": "A copy that can serve reads according to configured replication and consistency behaviour.",
+      "chapterId": "data-models"
+    },
+    {
+      "term": "RPO",
+      "definition": "Recovery point objective: the maximum acceptable time interval of potential data loss between the last recoverable data point and a disruption.",
+      "chapterId": "data-models"
+    },
+    {
+      "term": "RTO",
+      "definition": "Recovery time objective: the duration within which a recovery plan aims to restore the required service.",
+      "chapterId": "data-models"
+    },
+    {
+      "term": "Cache key",
+      "definition": "The request-derived identity used to decide whether a stored response can be reused.",
+      "chapterId": "request-and-delivery"
+    },
+    {
+      "term": "Origin",
+      "definition": "The source from which a delivery layer fetches an object or response on a miss.",
+      "chapterId": "request-and-delivery"
+    },
+    {
+      "term": "Idempotency",
+      "definition": "Repeat-safe intended effect under a defined operation contract.",
+      "chapterId": "events-and-retries"
+    },
+    {
+      "term": "Acknowledgement",
+      "definition": "A delivery-protocol confirmation that a consumer has completed work according to that protocol.",
+      "chapterId": "events-and-retries"
+    },
+    {
+      "term": "Backoff",
+      "definition": "Increasing or otherwise controlling the delay before another attempt.",
+      "chapterId": "events-and-retries"
+    },
+    {
+      "term": "Jitter",
+      "definition": "A deliberate random variation in retry timing to avoid synchronized bursts.",
+      "chapterId": "events-and-retries"
+    },
+    {
+      "term": "Authorization",
+      "definition": "Deciding whether an identified caller may perform an operation on particular data or resources.",
+      "chapterId": "security-boundaries"
+    },
+    {
+      "term": "Trace",
+      "definition": "A connected representation of stages of work for a request or operation.",
+      "chapterId": "observe-and-investigate"
+    },
+    {
+      "term": "Infrastructure as code",
+      "definition": "A versioned machine-readable declaration or program for managing intended infrastructure.",
+      "chapterId": "change-and-recovery"
+    },
+    {
+      "term": "Drift",
+      "definition": "A difference between declared infrastructure intent and actual managed configuration.",
+      "chapterId": "change-and-recovery"
+    },
+    {
+      "term": "Budget alert",
+      "definition": "A notification based on configured cost or usage measurements, subject to update timing.",
+      "chapterId": "cost-and-capacity"
+    },
+    {
+      "term": "Transactional boundary",
+      "definition": "The set of changes committed or rolled back together under a database contract.",
+      "chapterId": "local-capstone"
+    },
+    {
+      "term": "AWS",
+      "definition": "Amazon Web Services, a cloud provider offering infrastructure and managed services.",
+      "chapterId": "cloud-responsibility"
+    },
+    {
+      "term": "IAM",
+      "definition": "Identity and Access Management, the AWS service for controlling access to AWS resource operations.",
+      "chapterId": "identity-and-permissions"
+    },
+    {
+      "term": "EC2",
+      "definition": "Elastic Compute Cloud, the AWS virtual-machine service.",
+      "chapterId": "choose-compute"
+    },
+    {
+      "term": "S3",
+      "definition": "Simple Storage Service, the AWS service for storing and retrieving objects by key.",
+      "chapterId": "objects-and-versions"
+    },
+    {
+      "term": "RDS",
+      "definition": "Relational Database Service, a managed relational-database service with configuration-specific availability and replication options.",
+      "chapterId": "data-models"
+    },
+    {
+      "term": "SQS",
+      "definition": "Simple Queue Service, an AWS message-queue service whose selected queue type determines delivery guarantees.",
+      "chapterId": "events-and-retries"
+    },
+    {
+      "term": "CDN",
+      "definition": "Content-delivery network, a delivery layer that can cache eligible responses near readers and fetch misses from an origin.",
+      "chapterId": "request-and-delivery"
+    },
+    {
+      "term": "SLA",
+      "definition": "Service-level agreement, a provider or contractual commitment with its own measurement rules and remedies; distinct from an internal SLO.",
+      "chapterId": "regions-and-failure"
+    },
+    {
+      "term": "Backup",
+      "definition": "A retained recovery copy or history intended to restore earlier data according to a tested recovery procedure.",
+      "chapterId": "data-models"
+    }
+  ],
+  "references": [
+    {
+      "id": "shared",
+      "title": "Shared responsibility model",
+      "url": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Use this to assign responsibilities for the actual managed service; do not infer them from a generic cloud label."
+    },
+    {
+      "id": "iam",
+      "title": "IAM security best practices",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Review temporary credentials, workload roles, least privilege, and the root-account boundary."
+    },
+    {
+      "id": "policy",
+      "title": "IAM policy evaluation logic",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Check the complete interaction of applicable policy types when investigating an authorization result."
+    },
+    {
+      "id": "vpc",
+      "title": "Amazon VPC concepts",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Read definitions for subnets, routing, gateways, and network interfaces before creating resources."
+    },
+    {
+      "id": "groups",
+      "title": "VPC security groups",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Verify the behaviour and supported scope of resource traffic rules, including stateful connection tracking."
+    },
+    {
+      "id": "global",
+      "title": "AWS global infrastructure",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Clarify Regions and Availability Zones; check current service availability separately."
+    },
+    {
+      "id": "ec2",
+      "title": "Amazon EC2 concepts",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Explore the responsibilities and configuration dimensions exposed by a virtual-machine service."
+    },
+    {
+      "id": "lambda",
+      "title": "Lambda development practices",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Investigate handler lifecycle, connection reuse, concurrency, and event-processing boundaries."
+    },
+    {
+      "id": "s3",
+      "title": "Amazon S3 introduction",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Check object-storage operations and documented consistency semantics for your use case."
+    },
+    {
+      "id": "s3-version",
+      "title": "S3 object versioning",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Study version retention, overwrite, deletion, and the storage implications of keeping history."
+    },
+    {
+      "id": "s3-public",
+      "title": "S3 Block Public Access",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Review public exposure controls alongside the intended object audience and delivery policy."
+    },
+    {
+      "id": "rds-multi",
+      "title": "RDS Multi-AZ deployment types",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Distinguish classic one-standby DB instances from Multi-AZ clusters; their read-serving behaviour differs."
+    },
+    {
+      "id": "rds-replica",
+      "title": "RDS read replicas",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Understand asynchronous replication and engine-specific read-scaling behaviour."
+    },
+    {
+      "id": "dynamodb",
+      "title": "DynamoDB core components",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Connect table keys and indexes to explicit access patterns before choosing an item model."
+    },
+    {
+      "id": "cloudfront",
+      "title": "CloudFront delivery concepts",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Trace cache and origin responsibilities, then inspect the policies relevant to your application."
+    },
+    {
+      "id": "sqs",
+      "title": "SQS standard queues",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Verify duplicate and out-of-order delivery assumptions; do not infer exactly-once effects."
+    },
+    {
+      "id": "idempotent",
+      "title": "Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "provider": "Amazon Builders Library",
+      "kind": "paper",
+      "why": "Explore stable caller intent and the coordination needed between duplicate detection and a business effect."
+    },
+    {
+      "id": "retry",
+      "title": "Timeouts retries and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "provider": "Amazon Builders Library",
+      "kind": "paper",
+      "why": "Study bounded retries and uncertain outcomes. Use it after you can trace a single failed request."
+    },
+    {
+      "id": "cloudwatch",
+      "title": "CloudWatch overview",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Choose monitoring signals according to the investigation and learner-visible outcome."
+    },
+    {
+      "id": "trail",
+      "title": "CloudTrail overview",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Check audit event types, configuration, retention, and costs rather than assuming all activity is logged."
+    },
+    {
+      "id": "cloudformation",
+      "title": "CloudFormation stacks",
+      "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacks.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Understand resource management through a stack and review update, deletion, and retention semantics."
+    },
+    {
+      "id": "cli-sso",
+      "title": "CLI authentication with IAM Identity Center",
+      "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Optional authenticated tooling guidance; requires an authorized identity and configured account access."
+    },
+    {
+      "id": "budgets",
+      "title": "AWS Budgets cost monitoring",
+      "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Check update delays, notifications, and supported actions before relying on a budget workflow."
+    },
+    {
+      "id": "pricing",
+      "title": "AWS Pricing Calculator",
+      "url": "https://calculator.aws/",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "For an optional real deployment, enter current Region-specific prices and your measured assumptions. No invented rate in this guide is a price quote."
+    },
+    {
+      "id": "wellarchitected",
+      "title": "Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+      "provider": "AWS",
+      "kind": "docs",
+      "why": "Use the questions to review operational excellence, security, reliability, performance, cost, and sustainability decisions."
+    },
+    {
+      "id": "sqlite",
+      "title": "Python sqlite3 reference",
+      "url": "https://docs.python.org/3.11/library/sqlite3.html",
+      "provider": "Python Software Foundation",
+      "kind": "docs",
+      "why": "Check the transaction and parameter-binding behaviour used by the local capstone."
+    },
+    {
+      "id": "aws-training",
+      "title": "AWS digital training and video courses",
+      "url": "https://aws.amazon.com/training/digital/",
+      "provider": "AWS Training",
+      "kind": "video-course",
+      "why": "Optional provider-led video and course paths after a first read. Some learning options require an account or subscription; verify the selected course access before starting."
+    },
+    {
+      "id": "recovery-objectives",
+      "title": "Define recovery objectives for downtime and data loss",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html",
+      "provider": "AWS Well-Architected",
+      "kind": "docs",
+      "why": "Distinguish RPO’s time-based data-loss target from RTO’s service-restoration target, then test the actual recovery procedure."
+    },
+    {
+      "id": "recovery-video",
+      "title": "RPO and RTO Explained",
+      "url": "https://www.youtube.com/watch?v=rD3nBaS3OG4",
+      "provider": "Amazon Web Services",
+      "kind": "video-course",
+      "why": "A short official AWS whiteboard explanation of recovery-point and recovery-time objectives. Published in 2018; use it for stable concepts rather than current service details."
+    }
+  ]
+}

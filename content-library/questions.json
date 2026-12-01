@@ -1,0 +1,4299 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-01",
+  "editorialNote": "Original concept checks and practical scenarios, authored for OpenLearning and checked against linked primary references. These reviewed drafts remain open to community correction; they are not copied certification or competitor questions. Coverage is introductory and does not represent complete course mastery.",
+  "questions": [
+    {
+      "id": "python-shared-list",
+      "courseId": "python",
+      "topic": "Lists and names",
+      "difficulty": "Beginner",
+      "prompt": "What does this print?\nitems = [1, 2]\nother = items\nother.append(3)\nprint(items)",
+      "options": [
+        {
+          "id": "a",
+          "text": "It raises a syntax error"
+        },
+        {
+          "id": "b",
+          "text": "[3]"
+        },
+        {
+          "id": "c",
+          "text": "[1, 2]"
+        },
+        {
+          "id": "d",
+          "text": "[1, 2, 3]"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Both names refer to the same list. Assignment did not make a copy, so appending through other changes the list that items also refers to.",
+      "references": [
+        {
+          "label": "Python tutorial: data structures",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "python-return-value",
+      "courseId": "python",
+      "topic": "Functions",
+      "difficulty": "Beginner",
+      "prompt": "A function prints 7 but has no return statement. What value does its caller receive?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7"
+        },
+        {
+          "id": "b",
+          "text": "The function's name"
+        },
+        {
+          "id": "c",
+          "text": "None"
+        },
+        {
+          "id": "d",
+          "text": "An empty string"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Printing displays a value; it does not return it. A function that reaches its end without an explicit return produces None.",
+      "references": [
+        {
+          "label": "Python tutorial: control flow",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "python-range-stop",
+      "courseId": "python",
+      "topic": "Iteration",
+      "difficulty": "Beginner",
+      "prompt": "Which values are visited by for number in range(1, 4)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2, 3, 4"
+        },
+        {
+          "id": "b",
+          "text": "1, 2, 3"
+        },
+        {
+          "id": "c",
+          "text": "2, 3, 4"
+        },
+        {
+          "id": "d",
+          "text": "0, 1, 2, 3"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "range includes its start and excludes its stop. Testing the boundary values helps avoid an off-by-one error.",
+      "references": [
+        {
+          "label": "Python tutorial: control flow",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "python-missing-key",
+      "courseId": "python",
+      "topic": "Dictionaries",
+      "difficulty": "Beginner",
+      "prompt": "Given record = {\"name\": \"Oak\"}, what does record.get(\"visitors\", 0) return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "None"
+        },
+        {
+          "id": "b",
+          "text": "\"visitors\""
+        },
+        {
+          "id": "c",
+          "text": "0"
+        },
+        {
+          "id": "d",
+          "text": "It inserts visitors into record"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "get returns the supplied default when the key is absent. It does not add that missing key to the dictionary.",
+      "references": [
+        {
+          "label": "Python tutorial: data structures",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "python-specific-exception",
+      "courseId": "python",
+      "topic": "Error handling",
+      "difficulty": "Beginner",
+      "prompt": "A program converts user text with int(text). Which expected exception should it catch when the text is \"many\"?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ValueError"
+        },
+        {
+          "id": "b",
+          "text": "KeyError"
+        },
+        {
+          "id": "c",
+          "text": "ImportError"
+        },
+        {
+          "id": "d",
+          "text": "IndexError"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "The input has the wrong value format for integer conversion. Catching ValueError handles that expected case without hiding unrelated failures.",
+      "references": [
+        {
+          "label": "Python tutorial: errors and exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "python-with-file",
+      "courseId": "python",
+      "topic": "Files",
+      "difficulty": "Beginner",
+      "prompt": "Why use with open(\"notes.txt\", encoding=\"utf-8\") as file when reading a file?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It writes a backup of the file automatically."
+        },
+        {
+          "id": "b",
+          "text": "The context manager closes the file when the block exits, including exceptional exits."
+        },
+        {
+          "id": "c",
+          "text": "It turns all file contents into integers."
+        },
+        {
+          "id": "d",
+          "text": "It guarantees the file exists."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "The with statement manages the file's cleanup. Opening can still fail, so missing files and permission problems need their own handling.",
+      "references": [
+        {
+          "label": "Python tutorial: input and output",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "java-compile-step",
+      "courseId": "java",
+      "topic": "Compilation",
+      "difficulty": "Beginner",
+      "prompt": "In the traditional Java toolchain, what does javac Hello.java produce when compilation succeeds?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The final output printed by main"
+        },
+        {
+          "id": "b",
+          "text": "A running database"
+        },
+        {
+          "id": "c",
+          "text": "A browser document"
+        },
+        {
+          "id": "d",
+          "text": "Class files containing Java bytecode"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "javac checks and translates source into class files. Execution is a later step, and successful compilation alone does not prove the program's behavior is correct.",
+      "references": [
+        {
+          "label": "Java: javac command",
+          "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "java-string-content",
+      "courseId": "java",
+      "topic": "Values and references",
+      "difficulty": "Beginner",
+      "prompt": "Two separately created String objects contain the same characters. Which operation is intended to compare their text content?",
+      "options": [
+        {
+          "id": "a",
+          "text": "first + second"
+        },
+        {
+          "id": "b",
+          "text": "first = second"
+        },
+        {
+          "id": "c",
+          "text": "first.equals(second)"
+        },
+        {
+          "id": "d",
+          "text": "first == second"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "String.equals compares string contents. For object references, == tests reference equality rather than a general content-equality contract.",
+      "references": [
+        {
+          "label": "Java String API: equals",
+          "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equals(java.lang.Object)"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "java-constructor-rule",
+      "courseId": "java",
+      "topic": "Object invariants",
+      "difficulty": "Beginner",
+      "prompt": "A ReadingLog must never start with a negative page count. Where is the best first place to enforce this rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In every getter after returning the value"
+        },
+        {
+          "id": "b",
+          "text": "In its constructor or controlled creation operation"
+        },
+        {
+          "id": "c",
+          "text": "Only in a comment above the class"
+        },
+        {
+          "id": "d",
+          "text": "Only in a particular screen that uses it"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Controlled construction can reject invalid initial state before callers receive the object. Later state-changing operations must preserve the same rule.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "java-reference-alias",
+      "courseId": "java",
+      "topic": "Object references",
+      "difficulty": "Beginner",
+      "prompt": "After Box second = first, both variables refer to the same Box. What happens if a method changes that object's mutable state through second?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Java automatically clones the Box."
+        },
+        {
+          "id": "b",
+          "text": "The first reference becomes null."
+        },
+        {
+          "id": "c",
+          "text": "The changed state is observable through first too."
+        },
+        {
+          "id": "d",
+          "text": "Only the variable second changes type."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Copying an object reference does not copy the object. Both references can observe changes to that same instance.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "java-interface-boundary",
+      "courseId": "java",
+      "topic": "Interfaces",
+      "difficulty": "Beginner",
+      "prompt": "An application needs to call send(message) on different notification implementations. What benefit can an interface provide?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A shared contract that callers can use without depending on each implementation"
+        },
+        {
+          "id": "b",
+          "text": "Automatic creation of a separate process"
+        },
+        {
+          "id": "c",
+          "text": "A guarantee that every send operation succeeds"
+        },
+        {
+          "id": "d",
+          "text": "A replacement for all error handling"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "An interface describes a contract implemented by different classes. It reduces coupling at the call boundary but does not remove runtime failures.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "java-exception-context",
+      "courseId": "java",
+      "topic": "Diagnostics",
+      "difficulty": "Beginner",
+      "prompt": "Compilation succeeds, but the program throws an exception while processing a file. What should you inspect first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The exception type, message, and relevant stack frames in your code"
+        },
+        {
+          "id": "b",
+          "text": "Only the source file's extension"
+        },
+        {
+          "id": "c",
+          "text": "Every private field name in the JDK"
+        },
+        {
+          "id": "d",
+          "text": "Only the compiler version number"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A runtime exception needs evidence from the failure path. Its type and stack trace help identify which operation failed and where it was called.",
+      "references": [
+        {
+          "label": "Java: getting started",
+          "url": "https://dev.java/learn/getting-started/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "cpp-raii-file",
+      "courseId": "cpp",
+      "topic": "Resource lifetime",
+      "difficulty": "Beginner",
+      "prompt": "A local std::ifstream owns an open file. What normally happens when its scope ends?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every line is rewritten to the file."
+        },
+        {
+          "id": "b",
+          "text": "The process must be restarted to release it."
+        },
+        {
+          "id": "c",
+          "text": "The file is deleted from disk."
+        },
+        {
+          "id": "d",
+          "text": "Its destructor releases the owned file resource."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "RAII connects resource cleanup to object lifetime. The stream's destructor closes the resource; it does not erase the file's stored contents.",
+      "references": [
+        {
+          "label": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "cpp-borrow-const",
+      "courseId": "cpp",
+      "topic": "Function parameters",
+      "difficulty": "Beginner",
+      "prompt": "A function should inspect a large std::vector<int> without copying or modifying it. Which parameter best communicates that intent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "const std::vector<int>& values"
+        },
+        {
+          "id": "b",
+          "text": "std::vector<int>& values"
+        },
+        {
+          "id": "c",
+          "text": "std::vector<int> values"
+        },
+        {
+          "id": "d",
+          "text": "int values"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A const reference borrows the vector without copying and prevents modification through that reference. The caller must still keep the referenced object alive for the call.",
+      "references": [
+        {
+          "label": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "cpp-dangling-local",
+      "courseId": "cpp",
+      "topic": "References",
+      "difficulty": "Beginner",
+      "prompt": "A function returns a reference to a local int that is destroyed on return. How should the caller treat that reference?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It automatically becomes a null reference."
+        },
+        {
+          "id": "b",
+          "text": "It is dangling and must not be dereferenced."
+        },
+        {
+          "id": "c",
+          "text": "It is valid until the next function call."
+        },
+        {
+          "id": "d",
+          "text": "It owns a permanent copy of the int."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "A reference does not extend an ordinary local object's lifetime in this situation. Return a value or use an ownership design that keeps the object alive.",
+      "references": [
+        {
+          "label": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "cpp-vector-index",
+      "courseId": "cpp",
+      "topic": "Container access",
+      "difficulty": "Beginner",
+      "prompt": "A vector has three elements. What is wrong with using operator[] at index 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The vector automatically appends a zero."
+        },
+        {
+          "id": "b",
+          "text": "Index 3 always returns the last element."
+        },
+        {
+          "id": "c",
+          "text": "Index 3 is outside the valid range; unchecked access is not valid."
+        },
+        {
+          "id": "d",
+          "text": "Indexes begin at one, so index 3 is the first element."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "For three elements, valid indexes are 0 through 2. Check bounds or use a checked operation when invalid input is possible.",
+      "references": [
+        {
+          "label": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "cpp-unique-owner",
+      "courseId": "cpp",
+      "topic": "Ownership",
+      "difficulty": "Beginner",
+      "prompt": "You need one object to own a dynamically allocated resource with automatic cleanup. Which standard smart pointer expresses exclusive ownership?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A raw pointer alone"
+        },
+        {
+          "id": "b",
+          "text": "std::unique_ptr"
+        },
+        {
+          "id": "c",
+          "text": "std::weak_ptr"
+        },
+        {
+          "id": "d",
+          "text": "A reference to a destroyed local"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "unique_ptr represents exclusive ownership and releases the owned object through its deleter. Borrowing and shared ownership are different relationships.",
+      "references": [
+        {
+          "label": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "cpp-value-copy",
+      "courseId": "cpp",
+      "topic": "Value semantics",
+      "difficulty": "Beginner",
+      "prompt": "Given int a = 5; int b = a; b = 9;, what is a afterwards?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "9"
+        },
+        {
+          "id": "d",
+          "text": "Its value is unspecified"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Copying an int creates an independent value. Assigning to b afterwards does not modify a.",
+      "references": [
+        {
+          "label": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "aws-ec2-patching",
+      "courseId": "aws",
+      "topic": "Shared responsibility",
+      "difficulty": "Beginner",
+      "prompt": "For an application on an ordinary customer-managed EC2 instance, who is responsible for maintaining the guest operating system?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only AWS in every EC2 configuration"
+        },
+        {
+          "id": "b",
+          "text": "The internet provider"
+        },
+        {
+          "id": "c",
+          "text": "The browser vendor"
+        },
+        {
+          "id": "d",
+          "text": "The customer"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "AWS secures the underlying cloud infrastructure. The customer normally manages the EC2 guest operating system and application configuration; managed services change the boundary.",
+      "references": [
+        {
+          "label": "AWS shared responsibility model",
+          "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "aws-least-privilege",
+      "courseId": "aws",
+      "topic": "Identity and access",
+      "difficulty": "Beginner",
+      "prompt": "A service only needs to read objects from one S3 bucket. Which permission design is the best starting point?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Share the root account password."
+        },
+        {
+          "id": "b",
+          "text": "Allow only the required read actions on the intended resources."
+        },
+        {
+          "id": "c",
+          "text": "Give it account-wide administrator access."
+        },
+        {
+          "id": "d",
+          "text": "Make every bucket public."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Least privilege grants the actions and resources required for the task. Start narrowly, verify behavior, and refine permissions from actual needs.",
+      "references": [
+        {
+          "label": "AWS IAM security best practices",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "aws-temporary-role",
+      "courseId": "aws",
+      "topic": "Workload credentials",
+      "difficulty": "Beginner",
+      "prompt": "An AWS workload needs temporary AWS permissions. Which approach usually avoids embedding long-lived access keys in its source?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reuse a developer's personal credentials indefinitely."
+        },
+        {
+          "id": "b",
+          "text": "Use an appropriate IAM role and temporary credentials."
+        },
+        {
+          "id": "c",
+          "text": "Commit an administrator key to its repository."
+        },
+        {
+          "id": "d",
+          "text": "Place the root password in client-side JavaScript."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Roles can provide temporary credentials for workloads. The role still needs a carefully scoped permission policy and appropriate trust configuration.",
+      "references": [
+        {
+          "label": "AWS IAM security best practices",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "aws-s3-model",
+      "courseId": "aws",
+      "topic": "Storage",
+      "difficulty": "Beginner",
+      "prompt": "Which model best describes Amazon S3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A local RAM address space"
+        },
+        {
+          "id": "b",
+          "text": "Object storage organized into buckets and object keys"
+        },
+        {
+          "id": "c",
+          "text": "An operating-system process scheduler"
+        },
+        {
+          "id": "d",
+          "text": "A relational table engine for arbitrary SQL joins"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "S3 stores objects addressed by keys within buckets. It is not a drop-in replacement for every file-system or relational-database operation.",
+      "references": [
+        {
+          "label": "Amazon S3 user guide",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "aws-zones-not-regions",
+      "courseId": "aws",
+      "topic": "Availability",
+      "difficulty": "Intermediate",
+      "prompt": "An application runs in two Availability Zones within one Region. Which statement is most accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It guarantees that a regional failure has no effect."
+        },
+        {
+          "id": "b",
+          "text": "This can reduce the impact of a zonal failure, but is not itself a multi-Region disaster-recovery plan."
+        },
+        {
+          "id": "c",
+          "text": "It removes the need to test failover."
+        },
+        {
+          "id": "d",
+          "text": "It makes data backups unnecessary."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Availability Zones and Regions represent different failure boundaries. The architecture must use redundancy correctly, and recovery plans still need testing.",
+      "references": [
+        {
+          "label": "AWS: Availability Zone fault isolation",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "aws-budget-not-cap",
+      "courseId": "aws",
+      "topic": "Cost awareness",
+      "difficulty": "Beginner",
+      "prompt": "You configure a budget alert for a cloud lab. What should you assume about spending control?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An alert is not a guarantee that spending stops exactly at the threshold."
+        },
+        {
+          "id": "b",
+          "text": "No cleanup is needed after the lab."
+        },
+        {
+          "id": "c",
+          "text": "All running resources are always deleted instantly."
+        },
+        {
+          "id": "d",
+          "text": "The alert automatically makes every resource free."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "Budgets support tracking, notifications, and configurable actions. Billing data and actions can have delay, so track created resources and complete cleanup deliberately.",
+      "references": [
+        {
+          "label": "AWS Budgets documentation",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "system-design-requirements-first",
+      "courseId": "system-design",
+      "topic": "Requirements",
+      "difficulty": "Intermediate",
+      "prompt": "A team proposes a distributed cache before defining the workload. What is the most useful next step?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Clarify user actions, data needs, failure expectations, and measurable quality goals."
+        },
+        {
+          "id": "b",
+          "text": "Assume all requests are identical."
+        },
+        {
+          "id": "c",
+          "text": "Choose the largest cache tier immediately."
+        },
+        {
+          "id": "d",
+          "text": "Remove the database without measurement."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "Architecture should respond to a concrete workload and constraints. A component is useful only when it addresses a demonstrated requirement or bottleneck.",
+      "references": [
+        {
+          "label": "Google SRE: testing for reliability",
+          "url": "https://sre.google/sre-book/testing-reliability/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "system-design-tail-latency",
+      "courseId": "system-design",
+      "topic": "Latency",
+      "difficulty": "Intermediate",
+      "prompt": "A service's median latency is low, but a small fraction of requests take several seconds. Which measurement helps expose that experience?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A high latency percentile such as p99"
+        },
+        {
+          "id": "b",
+          "text": "Only the fastest successful request"
+        },
+        {
+          "id": "c",
+          "text": "Only the arithmetic mean of server names"
+        },
+        {
+          "id": "d",
+          "text": "The number of source files"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "High percentiles describe slower portions of a latency distribution. A healthy median can hide severe delays for a smaller group of requests.",
+      "references": [
+        {
+          "label": "Google SRE: handling overload",
+          "url": "https://sre.google/sre-book/handling-overload/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "system-design-duplicate-payment",
+      "courseId": "system-design",
+      "topic": "Idempotency",
+      "difficulty": "Intermediate",
+      "prompt": "A payment request times out after submission. What design most directly helps prevent a retry from creating a second payment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disabling all request timeouts"
+        },
+        {
+          "id": "b",
+          "text": "Retrying forever without recording outcomes"
+        },
+        {
+          "id": "c",
+          "text": "A new random payment identifier for every retry"
+        },
+        {
+          "id": "d",
+          "text": "A stable idempotency key tied to the intended operation and enforced by the service"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "A timeout does not reveal whether the server committed the change. Idempotency needs server-side state or equivalent guarantees that recognize repeated attempts at the same operation.",
+      "references": [
+        {
+          "label": "RFC 9110: HTTP semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110"
+        },
+        {
+          "label": "Amazon Builders' Library: making retries safe with idempotent APIs",
+          "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "system-design-retry-overload",
+      "courseId": "system-design",
+      "topic": "Retries",
+      "difficulty": "Intermediate",
+      "prompt": "An overloaded dependency starts failing. Which retry policy is generally safer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multiply retries independently at every layer without a budget."
+        },
+        {
+          "id": "b",
+          "text": "Bound attempts and use backoff with jitter where appropriate."
+        },
+        {
+          "id": "c",
+          "text": "Have every client retry immediately in a tight loop."
+        },
+        {
+          "id": "d",
+          "text": "Let all retries run without deadlines."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Retries consume capacity and can amplify overload. Limits, deadlines, backoff, and jitter help contain the additional work.",
+      "references": [
+        {
+          "label": "Google SRE: handling overload",
+          "url": "https://sre.google/sre-book/handling-overload/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "system-design-cache-staleness",
+      "courseId": "system-design",
+      "topic": "Caching",
+      "difficulty": "Intermediate",
+      "prompt": "A cached product price can remain after the database price changes. What must the design explicitly decide?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That time-to-live is irrelevant to correctness"
+        },
+        {
+          "id": "b",
+          "text": "That cache hits prove the price is current"
+        },
+        {
+          "id": "c",
+          "text": "That the cache permanently replaces every database record"
+        },
+        {
+          "id": "d",
+          "text": "How stale a value may be and how updates invalidate or refresh cached data"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Caching creates another copy with its own freshness behavior. Invalidation, expiration, and consistency requirements should be designed rather than assumed.",
+      "references": [
+        {
+          "label": "Google SRE: handling overload",
+          "url": "https://sre.google/sre-book/handling-overload/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "system-design-failure-testing",
+      "courseId": "system-design",
+      "topic": "Reliability",
+      "difficulty": "Intermediate",
+      "prompt": "A service passes ordinary happy-path tests. Which additional test most directly examines resilience?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Measure only the smallest possible response."
+        },
+        {
+          "id": "b",
+          "text": "Check only whether the build folder exists."
+        },
+        {
+          "id": "c",
+          "text": "Rename every local variable."
+        },
+        {
+          "id": "d",
+          "text": "Simulate a dependency timeout and verify the service's bounded failure behavior."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Reliable behavior includes what happens when dependencies fail or slow down. Fault-oriented tests can reveal missing deadlines, unbounded queues, or poor recovery.",
+      "references": [
+        {
+          "label": "Google SRE: testing for reliability",
+          "url": "https://sre.google/sre-book/testing-reliability/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "oop-invariant",
+      "courseId": "oop",
+      "topic": "Encapsulation",
+      "difficulty": "Beginner",
+      "prompt": "A reservation count must never be negative. Which public API best supports that invariant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A setter that accepts any number without checks"
+        },
+        {
+          "id": "b",
+          "text": "Controlled reserve and cancel operations that validate allowed state changes"
+        },
+        {
+          "id": "c",
+          "text": "A public field that every caller edits freely"
+        },
+        {
+          "id": "d",
+          "text": "A getter that silently hides invalid values"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Encapsulation puts the rule near the state it protects. Hiding a field alone is insufficient if public operations still allow invalid transitions.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "oop-composition",
+      "courseId": "oop",
+      "topic": "Composition",
+      "difficulty": "Intermediate",
+      "prompt": "A report needs interchangeable output formatters. Which design most directly supports that variation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy every formatter into a separate report subclass regardless of behavior."
+        },
+        {
+          "id": "b",
+          "text": "Use a global mutable string for every format."
+        },
+        {
+          "id": "c",
+          "text": "Require every report to know every formatter's internal fields."
+        },
+        {
+          "id": "d",
+          "text": "Give the report a formatter dependency with a clear formatting contract."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Composition lets an object delegate a responsibility through a contract. This can vary behavior without making unrelated implementation details part of its own hierarchy.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "oop-substitution",
+      "courseId": "oop",
+      "topic": "Contracts",
+      "difficulty": "Intermediate",
+      "prompt": "A caller expects an operation to accept any non-negative count. A subtype rejects all odd counts without changing the advertised contract. What is the concern?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The subtype automatically becomes more reusable."
+        },
+        {
+          "id": "b",
+          "text": "The subtype strengthens the precondition and can break callers relying on the original contract."
+        },
+        {
+          "id": "c",
+          "text": "Method names are guaranteed to remain private."
+        },
+        {
+          "id": "d",
+          "text": "The change affects only comments."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Substitutability depends on behavior, including accepted inputs and promised results. A compatible method signature alone does not make changed assumptions safe.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "oop-dispatch",
+      "courseId": "oop",
+      "topic": "Polymorphism",
+      "difficulty": "Beginner",
+      "prompt": "A caller uses a notification interface implemented by EmailNotifier and SmsNotifier. Which detail should the caller normally depend on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The exact private field layout of both classes"
+        },
+        {
+          "id": "b",
+          "text": "A cast to every possible implementation"
+        },
+        {
+          "id": "c",
+          "text": "Which source file was created first"
+        },
+        {
+          "id": "d",
+          "text": "The interface's public behavior and failure contract"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Polymorphism is useful when callers can rely on a shared contract. Depending on each implementation's internals defeats that boundary.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "oop-construction",
+      "courseId": "oop",
+      "topic": "Constructors",
+      "difficulty": "Beginner",
+      "prompt": "Why validate required data during controlled object construction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "So tests are no longer useful."
+        },
+        {
+          "id": "b",
+          "text": "So every object has identical mutable state."
+        },
+        {
+          "id": "c",
+          "text": "So callers do not receive an object that already violates its rules."
+        },
+        {
+          "id": "d",
+          "text": "So no later method can ever fail."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Construction establishes valid initial state. Mutating operations and interactions with external systems still need their own validation and failure handling.",
+      "references": [
+        {
+          "label": "Java language and object-oriented programming",
+          "url": "https://dev.java/learn/language/oop/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "oop-behavior-tests",
+      "courseId": "oop",
+      "topic": "Testing objects",
+      "difficulty": "Intermediate",
+      "prompt": "A class changes its private representation while keeping its public contract. Which tests are most likely to remain useful?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tests that depend on every private field name"
+        },
+        {
+          "id": "b",
+          "text": "Tests of observable operations and state transitions"
+        },
+        {
+          "id": "c",
+          "text": "Tests that inspect only source-code indentation"
+        },
+        {
+          "id": "d",
+          "text": "Tests that require one exact memory address"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Behavior-focused tests protect what callers rely on. Tests coupled to incidental private representation can fail even when the contract is preserved.",
+      "references": [
+        {
+          "label": "Google SRE: testing for reliability",
+          "url": "https://sre.google/sre-book/testing-reliability/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-networks-dns-purpose",
+      "courseId": "computer-networks",
+      "topic": "DNS",
+      "difficulty": "Beginner",
+      "prompt": "A browser knows a host name but needs a usable network address. Which system usually helps resolve the name?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The database query optimizer"
+        },
+        {
+          "id": "b",
+          "text": "The CPU's branch predictor"
+        },
+        {
+          "id": "c",
+          "text": "DNS"
+        },
+        {
+          "id": "d",
+          "text": "The page's CSS parser"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "DNS supplies resource records for names, including address records. A successful lookup is one step; connection and application failures can still occur afterwards.",
+      "references": [
+        {
+          "label": "RFC 1034: domain names",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-networks-http-status",
+      "courseId": "computer-networks",
+      "topic": "HTTP",
+      "difficulty": "Beginner",
+      "prompt": "A server returns HTTP 404 with a valid response body. What does this status indicate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The response body must be an image."
+        },
+        {
+          "id": "b",
+          "text": "The browser necessarily lost its network connection."
+        },
+        {
+          "id": "c",
+          "text": "The target resource was not found or the server is not willing to disclose that it exists."
+        },
+        {
+          "id": "d",
+          "text": "The HTTP message could not reach any server."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "404 is an HTTP application-level response status. Receiving it is different from failing to establish a connection.",
+      "references": [
+        {
+          "label": "RFC 9110: HTTP semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-networks-tcp-stream",
+      "courseId": "computer-networks",
+      "topic": "Transport",
+      "difficulty": "Intermediate",
+      "prompt": "An application sends two messages over a TCP connection. What should its receiver avoid assuming?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That each read returns exactly one application message."
+        },
+        {
+          "id": "b",
+          "text": "That the connection can fail."
+        },
+        {
+          "id": "c",
+          "text": "That the received byte order is preserved."
+        },
+        {
+          "id": "d",
+          "text": "That the application needs a message format."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "TCP exposes a byte stream rather than application-message boundaries. The application protocol needs framing, such as lengths or delimiters.",
+      "references": [
+        {
+          "label": "RFC 9293: Transmission Control Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-networks-tls-scope",
+      "courseId": "computer-networks",
+      "topic": "TLS and applications",
+      "difficulty": "Intermediate",
+      "prompt": "An HTTPS connection succeeds with valid certificate verification. Which claim still needs separate application-level checking?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether URLs can have paths"
+        },
+        {
+          "id": "b",
+          "text": "Whether TLS traffic keys protect records on this established connection"
+        },
+        {
+          "id": "c",
+          "text": "Whether CSS files can contain comments"
+        },
+        {
+          "id": "d",
+          "text": "Whether this signed-in user may access a particular private record"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Transport protection and peer authentication do not decide every application's authorization rules. The server must enforce record access for the requested action.",
+      "references": [
+        {
+          "label": "OWASP: authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-networks-cache-ttl",
+      "courseId": "computer-networks",
+      "topic": "DNS caching",
+      "difficulty": "Beginner",
+      "prompt": "A DNS record was changed, but a client still uses a previously cached answer within its allowed caching period. What is a plausible explanation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DNS always updates every cache instantly."
+        },
+        {
+          "id": "b",
+          "text": "The resolver is using a cached record according to its TTL."
+        },
+        {
+          "id": "c",
+          "text": "The domain name must have become a password."
+        },
+        {
+          "id": "d",
+          "text": "HTTP no longer supports host names."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "DNS caching reduces repeated lookups. Changes can take time to become visible while existing cached records remain usable.",
+      "references": [
+        {
+          "label": "RFC 1034: domain names",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-networks-method-semantics",
+      "courseId": "computer-networks",
+      "topic": "HTTP methods",
+      "difficulty": "Beginner",
+      "prompt": "Which method is intended to retrieve a representation without requesting a state-changing operation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A custom database COMMIT"
+        },
+        {
+          "id": "b",
+          "text": "GET"
+        },
+        {
+          "id": "c",
+          "text": "POST used to create a new order"
+        },
+        {
+          "id": "d",
+          "text": "A filesystem delete command"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "HTTP defines GET as a safe retrieval method. Implementations should honor that intent rather than attach destructive actions to ordinary GET requests.",
+      "references": [
+        {
+          "label": "RFC 9110: HTTP semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "operating-systems-thread-sharing",
+      "courseId": "operating-systems",
+      "topic": "Processes and threads",
+      "difficulty": "Beginner",
+      "prompt": "Two threads belong to one ordinary process. Which resource do they typically share?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A guaranteed separate virtual address space for each thread"
+        },
+        {
+          "id": "b",
+          "text": "One identical call stack with no separate thread state"
+        },
+        {
+          "id": "c",
+          "text": "The process's address space"
+        },
+        {
+          "id": "d",
+          "text": "The same instruction pointer at every moment"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Threads share process resources such as its address space while retaining execution state such as registers and a stack. Shared memory makes synchronization important.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "operating-systems-lost-update",
+      "courseId": "operating-systems",
+      "topic": "Concurrency",
+      "difficulty": "Beginner",
+      "prompt": "Two workers read shared count = 0, each computes count + 1, and both write 1. What happened?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A successful atomic increment"
+        },
+        {
+          "id": "b",
+          "text": "A guaranteed total of two"
+        },
+        {
+          "id": "c",
+          "text": "A compile-time syntax check"
+        },
+        {
+          "id": "d",
+          "text": "A lost update caused by an unsafe interleaving"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Read-modify-write spans several steps. Without suitable synchronization, the workers can overwrite one another's updates.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "operating-systems-virtual-memory",
+      "courseId": "operating-systems",
+      "topic": "Memory",
+      "difficulty": "Beginner",
+      "prompt": "What is a major purpose of virtual memory?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Provide an address-space abstraction and support controlled mappings and isolation."
+        },
+        {
+          "id": "b",
+          "text": "Make every memory access take exactly the same time."
+        },
+        {
+          "id": "c",
+          "text": "Guarantee that every program has unlimited physical RAM."
+        },
+        {
+          "id": "d",
+          "text": "Remove the need for an operating system."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "Virtual addresses are translated using OS and hardware mechanisms. This abstraction supports isolation and flexible placement, but physical capacity and access costs still matter.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "operating-systems-context-switch",
+      "courseId": "operating-systems",
+      "topic": "Scheduling",
+      "difficulty": "Beginner",
+      "prompt": "When the OS switches execution from one runnable thread to another, what must it preserve sufficiently for later resumption?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The outgoing thread's execution context"
+        },
+        {
+          "id": "b",
+          "text": "Every file on the disk"
+        },
+        {
+          "id": "c",
+          "text": "Only the thread's display name"
+        },
+        {
+          "id": "d",
+          "text": "The entire internet routing table"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A context switch saves and restores the execution state needed to continue a thread. It is not equivalent to restarting the program from its first line.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "operating-systems-deadlock",
+      "courseId": "operating-systems",
+      "topic": "Synchronization",
+      "difficulty": "Intermediate",
+      "prompt": "Thread A holds lock X and waits for Y; thread B holds Y and waits for X. Neither can proceed. What is this situation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Automatic load balancing"
+        },
+        {
+          "id": "b",
+          "text": "Successful parallel execution"
+        },
+        {
+          "id": "c",
+          "text": "Deadlock"
+        },
+        {
+          "id": "d",
+          "text": "A cache hit"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "The threads form a circular wait while holding resources the other needs. Consistent lock ordering is one technique for avoiding this pattern.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "operating-systems-concurrency-parallelism",
+      "courseId": "operating-systems",
+      "topic": "Execution",
+      "difficulty": "Beginner",
+      "prompt": "A single CPU core interleaves two runnable tasks. What does this demonstrate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That scheduling is unnecessary"
+        },
+        {
+          "id": "b",
+          "text": "Concurrency without necessarily executing both tasks at the same instant"
+        },
+        {
+          "id": "c",
+          "text": "That processes cannot pause"
+        },
+        {
+          "id": "d",
+          "text": "That both tasks must be running in parallel on that core"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Concurrency concerns managing overlapping work. Parallelism means simultaneous execution; a scheduler can provide concurrency through interleaving.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "dsa-binary-search",
+      "courseId": "dsa",
+      "topic": "Searching",
+      "difficulty": "Beginner",
+      "prompt": "What prerequisite makes ordinary binary search correct on an array?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All values are positive."
+        },
+        {
+          "id": "b",
+          "text": "Every value is distinct."
+        },
+        {
+          "id": "c",
+          "text": "The array length is a power of two."
+        },
+        {
+          "id": "d",
+          "text": "The values are ordered according to the comparison used."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Binary search discards one side based on ordering. Duplicates, negative values, and other lengths can be supported, but the ordering assumption is essential.",
+      "references": [
+        {
+          "label": "Open Data Structures",
+          "url": "https://opendatastructures.org/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "dsa-fifo",
+      "courseId": "dsa",
+      "topic": "Queues",
+      "difficulty": "Beginner",
+      "prompt": "Tasks must be processed in their arrival order. Which abstract data structure directly models this rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A LIFO stack"
+        },
+        {
+          "id": "b",
+          "text": "An unordered set alone"
+        },
+        {
+          "id": "c",
+          "text": "A max-priority queue ordered only by value"
+        },
+        {
+          "id": "d",
+          "text": "A FIFO queue"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "First-in, first-out processing removes the earliest enqueued item first. The implementation should match the desired queue operations efficiently.",
+      "references": [
+        {
+          "label": "Python collections: deque",
+          "url": "https://docs.python.org/3/library/collections.html#collections.deque"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "dsa-nested-work",
+      "courseId": "dsa",
+      "topic": "Complexity",
+      "difficulty": "Intermediate",
+      "prompt": "Two independent loops each run n times, with the second loop inside the first and constant work per iteration. What is the total asymptotic work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "O(n)"
+        },
+        {
+          "id": "b",
+          "text": "O(n²)"
+        },
+        {
+          "id": "c",
+          "text": "O(1)"
+        },
+        {
+          "id": "d",
+          "text": "O(log n)"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "The inner loop runs n times for each of n outer iterations, giving n multiplied by n units of work. Loop nesting alone is not enough; the actual bounds matter.",
+      "references": [
+        {
+          "label": "Open Data Structures",
+          "url": "https://opendatastructures.org/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "dsa-bfs",
+      "courseId": "dsa",
+      "topic": "Graphs",
+      "difficulty": "Intermediate",
+      "prompt": "In a graph where every edge has equal unit cost, which traversal can find a shortest path in number of edges from a source?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Removing every visited vertex from the input permanently"
+        },
+        {
+          "id": "b",
+          "text": "Sorting vertex names alphabetically"
+        },
+        {
+          "id": "c",
+          "text": "Breadth-first search"
+        },
+        {
+          "id": "d",
+          "text": "An arbitrary depth-first walk with no further logic"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "BFS explores reachable vertices by increasing distance in edges when used with a queue and visited-state tracking. Weighted paths need an algorithm matching their weights.",
+      "references": [
+        {
+          "label": "Open Data Structures",
+          "url": "https://opendatastructures.org/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "dsa-stack-order",
+      "courseId": "dsa",
+      "topic": "Stacks",
+      "difficulty": "Beginner",
+      "prompt": "A stack receives push(A), push(B), then pop(). Which value should pop return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "B"
+        },
+        {
+          "id": "b",
+          "text": "No value because the stack is full"
+        },
+        {
+          "id": "c",
+          "text": "A"
+        },
+        {
+          "id": "d",
+          "text": "Both values together"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A stack uses last-in, first-out order. B was most recently pushed, so it is removed first.",
+      "references": [
+        {
+          "label": "Open Data Structures",
+          "url": "https://opendatastructures.org/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "dsa-hash-guarantee",
+      "courseId": "dsa",
+      "topic": "Hash tables",
+      "difficulty": "Intermediate",
+      "prompt": "A hash-table lookup is often described as expected O(1). What does that description not promise?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That the hash function influences bucket selection"
+        },
+        {
+          "id": "b",
+          "text": "Constant worst-case time for every possible input and implementation"
+        },
+        {
+          "id": "c",
+          "text": "That collisions must be handled"
+        },
+        {
+          "id": "d",
+          "text": "That hash tables can store key-value pairs"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Expected performance depends on assumptions about hashing and table management. Collisions and adversarial cases can change the work required.",
+      "references": [
+        {
+          "label": "Open Data Structures",
+          "url": "https://opendatastructures.org/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "sql-null-test",
+      "courseId": "sql",
+      "topic": "NULL",
+      "difficulty": "Beginner",
+      "prompt": "Which SQL condition is intended to find rows whose nickname is NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "nickname = NULL"
+        },
+        {
+          "id": "b",
+          "text": "nickname IS NULL"
+        },
+        {
+          "id": "c",
+          "text": "nickname == EMPTY"
+        },
+        {
+          "id": "d",
+          "text": "nickname = \"NULL\""
+        }
+      ],
+      "answerId": "b",
+      "explanation": "NULL represents a missing or unknown value. SQL uses IS NULL for this test rather than ordinary equality with NULL.",
+      "references": [
+        {
+          "label": "PostgreSQL tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "sql-join-multiplicity",
+      "courseId": "sql",
+      "topic": "Joins",
+      "difficulty": "Beginner",
+      "prompt": "One customer matches three order rows in an inner join. How many joined rows can that customer contribute?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zero because matches are forbidden"
+        },
+        {
+          "id": "b",
+          "text": "A fixed count determined by the column names"
+        },
+        {
+          "id": "c",
+          "text": "Exactly one regardless of the matches"
+        },
+        {
+          "id": "d",
+          "text": "Three"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "A join produces matching row combinations. One-to-many relationships can therefore repeat customer columns across several result rows.",
+      "references": [
+        {
+          "label": "PostgreSQL: table expressions",
+          "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "sql-having",
+      "courseId": "sql",
+      "topic": "Aggregation",
+      "difficulty": "Intermediate",
+      "prompt": "Which clause filters groups after aggregation, such as keeping only customers with COUNT(*) > 2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HAVING"
+        },
+        {
+          "id": "b",
+          "text": "The table name"
+        },
+        {
+          "id": "c",
+          "text": "LIMIT alone"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY alone"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "WHERE filters input rows; HAVING filters groups after grouping and aggregation. Use the clause that matches the stage you intend to constrain.",
+      "references": [
+        {
+          "label": "PostgreSQL: table expressions",
+          "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "sql-rollback",
+      "courseId": "sql",
+      "topic": "Transactions",
+      "difficulty": "Beginner",
+      "prompt": "A transaction performs two related updates, then encounters a failure before COMMIT. What operation explicitly abandons its uncommitted changes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT DISTINCT"
+        },
+        {
+          "id": "b",
+          "text": "CREATE INDEX"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "d",
+          "text": "ROLLBACK"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "ROLLBACK discards the current transaction's uncommitted work. Transactions help keep related changes together rather than leaving a partial result.",
+      "references": [
+        {
+          "label": "PostgreSQL: transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "sql-ordering",
+      "courseId": "sql",
+      "topic": "Result order",
+      "difficulty": "Beginner",
+      "prompt": "A query has no ORDER BY. Which assumption is safe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rows always arrive in insertion order."
+        },
+        {
+          "id": "b",
+          "text": "Its row order is not guaranteed."
+        },
+        {
+          "id": "c",
+          "text": "LIMIT guarantees alphabetical order."
+        },
+        {
+          "id": "d",
+          "text": "Rows always arrive in primary-key order."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "The chosen execution plan can affect observed row order. Request an explicit order when the application relies on one.",
+      "references": [
+        {
+          "label": "PostgreSQL: sorting rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "sql-index-tradeoff",
+      "courseId": "sql",
+      "topic": "Indexes",
+      "difficulty": "Intermediate",
+      "prompt": "An index speeds up a useful lookup. Which tradeoff should still be considered?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That every possible query must become faster"
+        },
+        {
+          "id": "b",
+          "text": "That the index eliminates the table's constraints"
+        },
+        {
+          "id": "c",
+          "text": "Storage and maintenance work when indexed data changes"
+        },
+        {
+          "id": "d",
+          "text": "That all writes become free"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Indexes store additional access structures and must be maintained. Measure their usefulness against workload and write costs.",
+      "references": [
+        {
+          "label": "PostgreSQL tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "git-linux-staging",
+      "courseId": "git-linux",
+      "topic": "Git changes",
+      "difficulty": "Beginner",
+      "prompt": "You edit a tracked file after staging an earlier version of it. What does the next ordinary git commit use for that file?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The version on a random remote branch"
+        },
+        {
+          "id": "b",
+          "text": "Every later working-tree edit automatically"
+        },
+        {
+          "id": "c",
+          "text": "The content currently staged in the index"
+        },
+        {
+          "id": "d",
+          "text": "Only the file name without contents"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Git records the staged snapshot. Working-tree changes made after staging need to be staged again if they should be included.",
+      "references": [
+        {
+          "label": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "git-linux-branch",
+      "courseId": "git-linux",
+      "topic": "Git branches",
+      "difficulty": "Beginner",
+      "prompt": "What does a Git branch primarily represent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A separate programming language"
+        },
+        {
+          "id": "b",
+          "text": "A mandatory second copy of every file on disk"
+        },
+        {
+          "id": "c",
+          "text": "A guarantee that merging cannot conflict"
+        },
+        {
+          "id": "d",
+          "text": "A movable reference to a commit"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "A branch points into the commit graph and advances as commits are added. File changes and conflicts depend on the histories involved.",
+      "references": [
+        {
+          "label": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "git-linux-commit-snapshot",
+      "courseId": "git-linux",
+      "topic": "Git history",
+      "difficulty": "Beginner",
+      "prompt": "A commit was created locally. What additional action normally sends that commit to a remote repository?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run git status repeatedly."
+        },
+        {
+          "id": "b",
+          "text": "Rename the local folder."
+        },
+        {
+          "id": "c",
+          "text": "Push the relevant branch or reference."
+        },
+        {
+          "id": "d",
+          "text": "Open the file in a browser."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "A local commit and a remote update are separate actions. Pushing transfers reachable objects and requests reference updates on the remote.",
+      "references": [
+        {
+          "label": "Pro Git",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "git-linux-relative-path",
+      "courseId": "git-linux",
+      "topic": "Shell paths",
+      "difficulty": "Beginner",
+      "prompt": "A command opens ./notes.txt. Which location does that path normally use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The command's current working directory"
+        },
+        {
+          "id": "b",
+          "text": "The computer's account database"
+        },
+        {
+          "id": "c",
+          "text": "Always the directory containing the shell executable"
+        },
+        {
+          "id": "d",
+          "text": "Always the filesystem root"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A relative path is interpreted from the current working directory. Checking that directory is useful when a command cannot find an expected file.",
+      "references": [
+        {
+          "label": "Linux manual: path resolution",
+          "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "git-linux-pipe",
+      "courseId": "git-linux",
+      "topic": "Shell pipelines",
+      "difficulty": "Beginner",
+      "prompt": "In a typical shell pipeline producer | consumer, what is connected?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the producer's exit status to a keyboard"
+        },
+        {
+          "id": "b",
+          "text": "The producer's standard output to the consumer's standard input"
+        },
+        {
+          "id": "c",
+          "text": "Every file in the current directory"
+        },
+        {
+          "id": "d",
+          "text": "Both commands' source-code files"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "A pipe transfers a byte stream between processes through their standard streams. Error output is a separate stream unless redirected.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "git-linux-permission-scope",
+      "courseId": "git-linux",
+      "topic": "Unix permissions",
+      "difficulty": "Beginner",
+      "prompt": "You need to make a private file readable only by its owner. Which permission pattern expresses that basic goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Execute-only access for every user"
+        },
+        {
+          "id": "b",
+          "text": "Owner read/write with no group or other permissions, commonly mode 600"
+        },
+        {
+          "id": "c",
+          "text": "Removing the file name from the shell prompt"
+        },
+        {
+          "id": "d",
+          "text": "World read/write/execute, commonly mode 777"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Traditional Unix permission bits control owner, group, and other access. Actual access can also be affected by directory permissions, ACLs, and other system policy.",
+      "references": [
+        {
+          "label": "Operating Systems: Three Easy Pieces",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "web-development-native-button",
+      "courseId": "web-development",
+      "topic": "Semantic controls",
+      "difficulty": "Beginner",
+      "prompt": "A control performs an action in the current page. Which HTML element normally provides appropriate built-in keyboard interaction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A clickable div without keyboard support"
+        },
+        {
+          "id": "b",
+          "text": "A paragraph with only a color change"
+        },
+        {
+          "id": "c",
+          "text": "An image without alternative text"
+        },
+        {
+          "id": "d",
+          "text": "button"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "A native button provides established semantics and keyboard behavior. Custom interactive elements need additional work to provide an equivalent experience.",
+      "references": [
+        {
+          "label": "MDN: button element",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "web-development-label-association",
+      "courseId": "web-development",
+      "topic": "Forms",
+      "difficulty": "Beginner",
+      "prompt": "What is a useful way to associate a visible label with a text input?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give both elements unrelated names."
+        },
+        {
+          "id": "b",
+          "text": "Use only a disappearing placeholder."
+        },
+        {
+          "id": "c",
+          "text": "Put the label text only in a decorative background image."
+        },
+        {
+          "id": "d",
+          "text": "Give the input an id and the label a matching for attribute."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "A programmatic label association helps assistive technology and makes the label activate the corresponding form control.",
+      "references": [
+        {
+          "label": "MDN: label element",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "web-development-fetch-status",
+      "courseId": "web-development",
+      "topic": "Requests",
+      "difficulty": "Beginner",
+      "prompt": "fetch() receives an HTTP 404 response. What should the application normally inspect before treating the request as successful?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only whether the fetch promise fulfilled"
+        },
+        {
+          "id": "b",
+          "text": "Only the URL's string length"
+        },
+        {
+          "id": "c",
+          "text": "Only whether a loading spinner was displayed"
+        },
+        {
+          "id": "d",
+          "text": "The Response status or ok property"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "HTTP error statuses can still produce a fulfilled fetch promise. Network failure and an unsuccessful HTTP status are distinct conditions.",
+      "references": [
+        {
+          "label": "MDN: using Fetch",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "web-development-server-validation",
+      "courseId": "web-development",
+      "topic": "Validation",
+      "difficulty": "Beginner",
+      "prompt": "A form validates all fields in browser JavaScript. What must the server still do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Validate and authorize the submitted data itself."
+        },
+        {
+          "id": "b",
+          "text": "Accept any request containing the form's title."
+        },
+        {
+          "id": "c",
+          "text": "Skip all size and type checks."
+        },
+        {
+          "id": "d",
+          "text": "Trust that browser validation cannot be bypassed."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "Clients can be modified or bypassed. Server-side checks protect the actual data boundary and must not rely on the browser's interface alone.",
+      "references": [
+        {
+          "label": "OWASP: input validation",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "web-development-responsive-reading",
+      "courseId": "web-development",
+      "topic": "Readable layouts",
+      "difficulty": "Beginner",
+      "prompt": "A lesson page is difficult to read on a narrow screen. Which change is most directly helpful?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give the article a fixed width wider than the screen."
+        },
+        {
+          "id": "b",
+          "text": "Reduce the body text until the whole page fits horizontally."
+        },
+        {
+          "id": "c",
+          "text": "Hide all headings."
+        },
+        {
+          "id": "d",
+          "text": "Use a flexible single-column reading layout and allow long code blocks to scroll within their own area."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Responsive reading should preserve usable text size and structure. Code can retain its formatting with a local horizontal scroll area.",
+      "references": [
+        {
+          "label": "MDN: accessibility on the web",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "web-development-visible-focus",
+      "courseId": "web-development",
+      "topic": "Keyboard access",
+      "difficulty": "Beginner",
+      "prompt": "A learner uses Tab to move through course links. What visual behavior is important?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Moving focus to the page footer after every key press"
+        },
+        {
+          "id": "b",
+          "text": "Removing focus outlines from all controls"
+        },
+        {
+          "id": "c",
+          "text": "Using hover state as the only interaction cue"
+        },
+        {
+          "id": "d",
+          "text": "A visible focus indicator on the currently focused control"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Keyboard users need to see where actions will occur. Focus styling complements pointer hover rather than depending on it.",
+      "references": [
+        {
+          "label": "MDN: accessibility on the web",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "security-parameter-query",
+      "courseId": "security",
+      "topic": "Injection prevention",
+      "difficulty": "Beginner",
+      "prompt": "An application builds an SQL query using a user-entered search term. Which approach is the best foundation for separating data from SQL syntax?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remove only the first apostrophe."
+        },
+        {
+          "id": "b",
+          "text": "Base64-encode the input and concatenate it."
+        },
+        {
+          "id": "c",
+          "text": "Use parameterized queries with bound values."
+        },
+        {
+          "id": "d",
+          "text": "Concatenate the raw input into the SQL string."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Parameters let the database driver handle values as data. Additional validation and authorization are still needed for the intended operation.",
+      "references": [
+        {
+          "label": "OWASP: SQL injection prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "security-record-authorization",
+      "courseId": "security",
+      "topic": "Authorization",
+      "difficulty": "Beginner",
+      "prompt": "A signed-in learner changes a request URL to another user's progress record. What must protect the record?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only requiring any valid login"
+        },
+        {
+          "id": "b",
+          "text": "Only hiding the other record's link in the UI"
+        },
+        {
+          "id": "c",
+          "text": "Only changing the URL's color"
+        },
+        {
+          "id": "d",
+          "text": "A server-side authorization check tying the action to the authenticated identity"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Authentication establishes an identity; authorization decides what that identity may do. The server must check access for the specific resource and action.",
+      "references": [
+        {
+          "label": "OWASP: authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "security-password-storage",
+      "courseId": "security",
+      "topic": "Password storage",
+      "difficulty": "Beginner",
+      "prompt": "What should a service normally store to verify passwords?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the first three characters of the password"
+        },
+        {
+          "id": "b",
+          "text": "The password encrypted with a public frontend key"
+        },
+        {
+          "id": "c",
+          "text": "The original password in plain text"
+        },
+        {
+          "id": "d",
+          "text": "A password hash produced by a suitable password-hashing scheme with its salt and parameters"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Password hashing is designed to make guessing more expensive and permit verification without storing the original secret. Use a maintained password-storage design rather than inventing one.",
+      "references": [
+        {
+          "label": "OWASP: password storage",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "security-public-bundle",
+      "courseId": "security",
+      "topic": "Secrets",
+      "difficulty": "Beginner",
+      "prompt": "A value is embedded in JavaScript delivered to every browser. How should it be treated?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As private because its variable name says secret"
+        },
+        {
+          "id": "b",
+          "text": "As public to people who can load the application"
+        },
+        {
+          "id": "c",
+          "text": "As protected by minification alone"
+        },
+        {
+          "id": "d",
+          "text": "As inaccessible unless the UI displays it"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Frontend code and bundled values can be inspected. Credentials that grant private access belong in a trusted server environment.",
+      "references": [
+        {
+          "label": "OWASP: secrets management",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "security-output-context",
+      "courseId": "security",
+      "topic": "XSS prevention",
+      "difficulty": "Beginner",
+      "prompt": "A comment is displayed as text in a web page. Which approach reduces the risk of treating it as executable markup?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Insert it into raw HTML because it came from a form."
+        },
+        {
+          "id": "b",
+          "text": "Strip only the word script."
+        },
+        {
+          "id": "c",
+          "text": "Trust any string shorter than 100 characters."
+        },
+        {
+          "id": "d",
+          "text": "Use a safe text sink or context-appropriate output encoding."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Untrusted text must be handled according to the output context. A text sink avoids interpreting it as markup, while other contexts have different requirements.",
+      "references": [
+        {
+          "label": "OWASP: XSS prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "security-least-authority",
+      "courseId": "security",
+      "topic": "Permission design",
+      "difficulty": "Beginner",
+      "prompt": "A reporting component needs to read one dataset but never change it. What is the best initial permission scope?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A shared root credential"
+        },
+        {
+          "id": "b",
+          "text": "Read access only to the required dataset"
+        },
+        {
+          "id": "c",
+          "text": "Write access to every account record"
+        },
+        {
+          "id": "d",
+          "text": "Administrator access to every system"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Narrow permissions reduce the impact of mistakes and compromised components. Expand access only when a concrete requirement calls for it.",
+      "references": [
+        {
+          "label": "OWASP: authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "c-array-boundary",
+      "courseId": "c",
+      "topic": "Array bounds",
+      "difficulty": "Beginner",
+      "prompt": "For int values[4] = {2, 4, 6, 8}, which expression reads the last element?",
+      "options": [
+        {
+          "id": "a",
+          "text": "values[4]"
+        },
+        {
+          "id": "b",
+          "text": "values[sizeof(values)]"
+        },
+        {
+          "id": "c",
+          "text": "values[-1]"
+        },
+        {
+          "id": "d",
+          "text": "values[3]"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "C arrays use zero-based indices. Four elements occupy indices 0 through 3; accessing outside the array is not a valid way to retrieve an element.",
+      "references": [
+        {
+          "label": "WG14 C11 committee draft N1570",
+          "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "c-array-size",
+      "courseId": "c",
+      "topic": "Arrays and pointers",
+      "difficulty": "Intermediate",
+      "prompt": "Inside a function declared void inspect(int values[]), can sizeof(values) reliably tell you the caller's array length?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes; divide it by sizeof(int) on every platform."
+        },
+        {
+          "id": "b",
+          "text": "No; the parameter is adjusted to a pointer, so pass the length separately."
+        },
+        {
+          "id": "c",
+          "text": "Only if the array contains positive numbers."
+        },
+        {
+          "id": "d",
+          "text": "Yes; arrays always store their length before the first element."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "An array parameter declaration is adjusted to a pointer parameter. sizeof then measures the pointer type, not the original array. An explicit length makes the function's bounds available.",
+      "references": [
+        {
+          "label": "WG14 C11 committee draft N1570",
+          "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "c-allocation-lifetime",
+      "courseId": "c",
+      "topic": "Dynamic allocation",
+      "difficulty": "Beginner",
+      "prompt": "A function receives memory from malloc. What must it establish before writing into that allocation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The address is numerically larger than the last allocation."
+        },
+        {
+          "id": "b",
+          "text": "Allocation succeeded and the intended writes stay within the allocated size."
+        },
+        {
+          "id": "c",
+          "text": "The memory is automatically filled with zero bytes."
+        },
+        {
+          "id": "d",
+          "text": "The allocation will be freed automatically on function return."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "malloc can return a null pointer, and successful allocation still has a finite size. Check failure, respect bounds, and arrange one appropriate free when ownership ends.",
+      "references": [
+        {
+          "label": "WG14 C11 committee draft N1570",
+          "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "javascript-typescript-const-array",
+      "courseId": "javascript-typescript",
+      "topic": "JavaScript bindings",
+      "difficulty": "Beginner",
+      "prompt": "What is the result of this JavaScript?\nconst tags = [\"web\"];\ntags.push(\"api\");",
+      "options": [
+        {
+          "id": "a",
+          "text": "tags becomes the number 2."
+        },
+        {
+          "id": "b",
+          "text": "tags contains [\"web\", \"api\"]."
+        },
+        {
+          "id": "c",
+          "text": "The push is silently ignored."
+        },
+        {
+          "id": "d",
+          "text": "It throws because const freezes the array."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "const prevents reassignment of the binding. It does not freeze the array object, so push can change that object's contents.",
+      "references": [
+        {
+          "label": "MDN JavaScript guide",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "javascript-typescript-async-value",
+      "courseId": "javascript-typescript",
+      "topic": "Asynchronous functions",
+      "difficulty": "Beginner",
+      "prompt": "What does calling an async JavaScript function return, even when its body returns a plain number?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A callback that must be called manually"
+        },
+        {
+          "id": "b",
+          "text": "A Promise that can fulfill with that number"
+        },
+        {
+          "id": "c",
+          "text": "The number directly before the function call returns"
+        },
+        {
+          "id": "d",
+          "text": "An operating system thread handle"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "async functions return promises. Awaiting the promise obtains the fulfillment value or throws its rejection inside the awaiting function.",
+      "references": [
+        {
+          "label": "MDN: async functions",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "javascript-typescript-runtime-input",
+      "courseId": "javascript-typescript",
+      "topic": "TypeScript and external data",
+      "difficulty": "Intermediate",
+      "prompt": "An API response is asserted with as User in TypeScript. What additional work is needed before trusting its shape?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Validate the external data at runtime."
+        },
+        {
+          "id": "b",
+          "text": "Compile with a smaller JavaScript bundle."
+        },
+        {
+          "id": "c",
+          "text": "Nothing; as User checks every property over the network."
+        },
+        {
+          "id": "d",
+          "text": "Rename the response variable to user."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A type assertion changes the compiler's view, not the received value. Runtime validation is needed at boundaries where data may not satisfy the expected structure.",
+      "references": [
+        {
+          "label": "TypeScript handbook: everyday types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "react-state-snapshot",
+      "courseId": "react",
+      "topic": "State updates",
+      "difficulty": "Beginner",
+      "prompt": "A React click handler runs setCount(count + 1) twice. count was 0 in that render. Ignoring other updates, what count does this request for the next render?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "0 forever"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "A random value between 0 and 2"
+        }
+      ],
+      "answerId": "a",
+      "explanation": "Both expressions read the same render's count snapshot, so both request 1. To base each update on the previous queued value, use updater functions such as setCount(c => c + 1).",
+      "references": [
+        {
+          "label": "React: state as a snapshot",
+          "url": "https://react.dev/learn/state-as-a-snapshot"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "react-stable-keys",
+      "courseId": "react",
+      "topic": "Rendering lists",
+      "difficulty": "Beginner",
+      "prompt": "A reorderable list contains editable rows with stable database IDs. Which key best preserves each row's identity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The same literal string for every row"
+        },
+        {
+          "id": "b",
+          "text": "The stable ID of that row"
+        },
+        {
+          "id": "c",
+          "text": "Its current array index"
+        },
+        {
+          "id": "d",
+          "text": "Math.random() generated during every render"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Stable keys let React associate a row with its prior state as the ordering changes. Changing keys or using positions can associate state with the wrong item.",
+      "references": [
+        {
+          "label": "React: rendering lists",
+          "url": "https://react.dev/learn/rendering-lists"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "react-effect-cleanup",
+      "courseId": "react",
+      "topic": "Synchronizing external systems",
+      "difficulty": "Intermediate",
+      "prompt": "An Effect subscribes to a chat connection for roomId. What should its cleanup normally do before resubscribing to another room?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete the browser's entire local storage."
+        },
+        {
+          "id": "b",
+          "text": "Mutate every component's props."
+        },
+        {
+          "id": "c",
+          "text": "Unsubscribe or disconnect the previous room connection."
+        },
+        {
+          "id": "d",
+          "text": "Start another connection to the same old room."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "An Effect should undo its external subscription so an old connection does not keep delivering messages after its dependencies change or the component unmounts.",
+      "references": [
+        {
+          "label": "React: synchronizing with Effects",
+          "url": "https://react.dev/learn/synchronizing-with-effects"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "nodejs-cpu-loop",
+      "courseId": "nodejs",
+      "topic": "Event loop responsiveness",
+      "difficulty": "Beginner",
+      "prompt": "A request handler runs a long synchronous CPU loop on Node.js's main JavaScript thread. What is the likely impact on other JavaScript request handlers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They must wait while that thread is occupied."
+        },
+        {
+          "id": "b",
+          "text": "They are unaffected because all JavaScript runs in parallel."
+        },
+        {
+          "id": "c",
+          "text": "They automatically run in a fresh OS process each."
+        },
+        {
+          "id": "d",
+          "text": "They all become faster because the loop is synchronous."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "The event loop cannot execute another JavaScript handler while the current callback occupies its thread. Break up work or use an appropriate worker strategy for substantial CPU tasks.",
+      "references": [
+        {
+          "label": "Node.js event loop",
+          "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "nodejs-timer-threshold",
+      "courseId": "nodejs",
+      "topic": "Timers",
+      "difficulty": "Beginner",
+      "prompt": "A setTimeout callback is scheduled for 10 ms, but synchronous work occupies the JavaScript thread for 100 ms. Which statement is accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The callback interrupts the loop exactly at 10 ms."
+        },
+        {
+          "id": "b",
+          "text": "The process must crash at 10 ms."
+        },
+        {
+          "id": "c",
+          "text": "The timeout does not interrupt that work; its callback can run later."
+        },
+        {
+          "id": "d",
+          "text": "The delay guarantees exactly 10 ms of elapsed time."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "A timer delay is a threshold for scheduling, not a real-time execution guarantee. Other work and event-loop phases can postpone callback execution.",
+      "references": [
+        {
+          "label": "Node.js event loop",
+          "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "nodejs-async-cpu",
+      "courseId": "nodejs",
+      "topic": "Asynchronous code",
+      "difficulty": "Intermediate",
+      "prompt": "Why does putting a CPU-intensive loop inside an async function not by itself make the loop nonblocking?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The loop automatically becomes a database query."
+        },
+        {
+          "id": "b",
+          "text": "async prevents every function body from running."
+        },
+        {
+          "id": "c",
+          "text": "async always distributes iterations across every CPU core."
+        },
+        {
+          "id": "d",
+          "text": "async changes the return contract; synchronous work still occupies the executing thread."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "An async function executes synchronous statements until it yields at an asynchronous boundary. Merely adding async does not move computation to a worker thread.",
+      "references": [
+        {
+          "label": "MDN: async functions",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "rust-move-string",
+      "courseId": "rust",
+      "topic": "Ownership",
+      "difficulty": "Beginner",
+      "prompt": "What happens in safe Rust?\nlet first = String::from(\"oak\");\nlet second = first;\nprintln!(\"{}\", first);",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compilation fails because ownership moved to second before first was used."
+        },
+        {
+          "id": "b",
+          "text": "Both names independently own a deep copy."
+        },
+        {
+          "id": "c",
+          "text": "The compiler silently clones the heap allocation."
+        },
+        {
+          "id": "d",
+          "text": "It always prints an empty string."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "String does not implement Copy. Assigning it this way moves ownership; use a borrow when ownership should stay put, or clone explicitly when a separate owned copy is required.",
+      "references": [
+        {
+          "label": "The Rust Book: ownership",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "rust-borrow-conflict",
+      "courseId": "rust",
+      "topic": "Borrowing",
+      "difficulty": "Intermediate",
+      "prompt": "A shared reference will be used again later. Can safe Rust create a conflicting mutable reference to the same value while that shared borrow remains active?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, because references bypass the type system."
+        },
+        {
+          "id": "b",
+          "text": "No; the overlapping conflicting borrows are rejected."
+        },
+        {
+          "id": "c",
+          "text": "Only when the value is a String rather than a number."
+        },
+        {
+          "id": "d",
+          "text": "Yes, if the variable name is short."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Borrowing rules prevent mutable access from overlapping with active shared access to the same data. The relevant lifetime is based on how references are used, rather than simply their textual scope.",
+      "references": [
+        {
+          "label": "The Rust Book: references and borrowing",
+          "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "rust-result-error",
+      "courseId": "rust",
+      "topic": "Recoverable errors",
+      "difficulty": "Beginner",
+      "prompt": "A function returns Result<Config, ParseError>. What does Err(error) communicate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The program has necessarily terminated."
+        },
+        {
+          "id": "b",
+          "text": "The compiler found a syntax error in the caller."
+        },
+        {
+          "id": "c",
+          "text": "The operation failed with a recoverable error value the caller can handle."
+        },
+        {
+          "id": "d",
+          "text": "The returned Config is always valid and complete."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Result represents success with Ok or failure with Err. The caller can inspect, propagate, or recover from the error; receiving Err does not itself require a panic.",
+      "references": [
+        {
+          "label": "The Rust Book: recoverable errors with Result",
+          "url": "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "go-goroutine-order",
+      "courseId": "go",
+      "topic": "Goroutines",
+      "difficulty": "Beginner",
+      "prompt": "Two goroutines are started one after another without synchronization. What can be assumed about which finishes first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Their launch order does not guarantee their completion order."
+        },
+        {
+          "id": "b",
+          "text": "The first launched must finish first."
+        },
+        {
+          "id": "c",
+          "text": "The second launched must finish first."
+        },
+        {
+          "id": "d",
+          "text": "Both are guaranteed to finish in the same CPU cycle."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "Goroutines permit concurrent work. Scheduling and the work performed determine completion timing; use explicit synchronization when one action must wait for another.",
+      "references": [
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "go-channel-receive",
+      "courseId": "go",
+      "topic": "Channels",
+      "difficulty": "Beginner",
+      "prompt": "For an open, non-nil, unbuffered Go channel with no ready sender, what normally happens to a receive operation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It always returns the element type's zero value immediately."
+        },
+        {
+          "id": "b",
+          "text": "It permanently closes the channel."
+        },
+        {
+          "id": "c",
+          "text": "It silently creates a new sender goroutine."
+        },
+        {
+          "id": "d",
+          "text": "The receiving goroutine waits until communication can proceed."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Unbuffered channel communication coordinates a sender and receiver. A receive waits for a matching send unless another condition applies, such as the channel being closed.",
+      "references": [
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "go-error-value",
+      "courseId": "go",
+      "topic": "Error handling",
+      "difficulty": "Beginner",
+      "prompt": "After file, err := os.Open(path), what should code check before using file as a successfully opened file?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether the goroutine has run before"
+        },
+        {
+          "id": "b",
+          "text": "Whether the path contains a slash"
+        },
+        {
+          "id": "c",
+          "text": "Whether the filename has exactly three characters"
+        },
+        {
+          "id": "d",
+          "text": "Whether err is nil"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Go commonly returns an error value alongside a result. Handle a non-nil error before relying on the successful result, then close the file when appropriate.",
+      "references": [
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-architecture-isa-contract",
+      "courseId": "computer-architecture",
+      "topic": "Instruction set architecture",
+      "difficulty": "Beginner",
+      "prompt": "Two CPUs implement the same ISA but have different pipelines. Which statement is most accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Their instruction encodings must differ for every operation."
+        },
+        {
+          "id": "b",
+          "text": "They must execute every program in exactly the same time."
+        },
+        {
+          "id": "c",
+          "text": "They must have identical caches and pipelines."
+        },
+        {
+          "id": "d",
+          "text": "They can implement the same instruction contract with different internal designs."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "An ISA describes the software-visible instruction interface. Microarchitectures can implement that interface with different execution strategies and performance characteristics.",
+      "references": [
+        {
+          "label": "RISC-V unprivileged ISA specification",
+          "url": "https://docs.riscv.org/reference/isa/unpriv/unpriv-index.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-architecture-register-memory",
+      "courseId": "computer-architecture",
+      "topic": "Loads and stores",
+      "difficulty": "Beginner",
+      "prompt": "In a load/store ISA such as RISC-V, what is the purpose of a load instruction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy a CPU register directly into a text editor."
+        },
+        {
+          "id": "b",
+          "text": "Create a new network connection."
+        },
+        {
+          "id": "c",
+          "text": "Compile source code into machine code."
+        },
+        {
+          "id": "d",
+          "text": "Copy a value from an addressed memory location into a register."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Loads read memory into registers; stores write register values to memory. This distinction helps trace how a computation obtains and updates its data.",
+      "references": [
+        {
+          "label": "RISC-V unprivileged ISA specification",
+          "url": "https://docs.riscv.org/reference/isa/unpriv/unpriv-index.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "computer-architecture-instruction-pc",
+      "courseId": "computer-architecture",
+      "topic": "Control flow",
+      "difficulty": "Beginner",
+      "prompt": "What is the key control-flow effect of taking a branch instruction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every register becomes zero."
+        },
+        {
+          "id": "b",
+          "text": "Execution continues at the branch target rather than the ordinary next instruction."
+        },
+        {
+          "id": "c",
+          "text": "The source code is recompiled at that point."
+        },
+        {
+          "id": "d",
+          "text": "All memory is automatically cleared."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "The instruction stream is selected through the program counter. A taken branch changes that flow to its target; it does not imply clearing unrelated architectural state.",
+      "references": [
+        {
+          "label": "RISC-V unprivileged ISA specification",
+          "url": "https://docs.riscv.org/reference/isa/unpriv/unpriv-index.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "compilers-lexing-role",
+      "courseId": "compilers",
+      "topic": "Lexical analysis",
+      "difficulty": "Beginner",
+      "prompt": "A language frontend turns the characters total + 12 into identifier, plus, and number tokens. Which stage performs this work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Register allocation"
+        },
+        {
+          "id": "b",
+          "text": "Garbage collection"
+        },
+        {
+          "id": "c",
+          "text": "Linking"
+        },
+        {
+          "id": "d",
+          "text": "Lexical analysis"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "The lexer groups characters into tokens. The parser then uses the token sequence and grammar to build a structured representation of the program.",
+      "references": [
+        {
+          "label": "LLVM: language frontend tutorial",
+          "url": "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/index.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "compilers-syntax-tree",
+      "courseId": "compilers",
+      "topic": "Parsing",
+      "difficulty": "Beginner",
+      "prompt": "Why is an abstract syntax tree useful after parsing a mathematical expression?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It stores only the exact screen coordinates of each character."
+        },
+        {
+          "id": "b",
+          "text": "It replaces the need for all error reporting."
+        },
+        {
+          "id": "c",
+          "text": "It represents the expression's structure for later analysis and code generation."
+        },
+        {
+          "id": "d",
+          "text": "It guarantees every possible input program will terminate."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "An AST captures constructs such as operators and operands. Later stages can inspect that structure without repeatedly reconstructing it from raw source text.",
+      "references": [
+        {
+          "label": "LLVM: language frontend tutorial",
+          "url": "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/index.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "compilers-precedence",
+      "courseId": "compilers",
+      "topic": "Operator precedence",
+      "difficulty": "Beginner",
+      "prompt": "Under conventional arithmetic precedence, which structure should a parser produce for 2 + 3 * 4?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multiply(Add(2, 3), 4)"
+        },
+        {
+          "id": "b",
+          "text": "Add(Multiply(2, 3), 4)"
+        },
+        {
+          "id": "c",
+          "text": "Add(2, Multiply(3, 4))"
+        },
+        {
+          "id": "d",
+          "text": "Multiply(2, Add(3, 4))"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Multiplication binds more tightly than addition under the stated grammar. The tree groups 3 * 4 together before that result becomes an operand of addition.",
+      "references": [
+        {
+          "label": "LLVM: language frontend tutorial",
+          "url": "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/index.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "containers-kubernetes-shared-kernel",
+      "courseId": "containers-kubernetes",
+      "topic": "Container isolation",
+      "difficulty": "Beginner",
+      "prompt": "What is a typical distinction between Linux containers and separate virtual machines?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every container automatically has unlimited resources."
+        },
+        {
+          "id": "b",
+          "text": "Containers can share the host kernel while isolating processes and resources."
+        },
+        {
+          "id": "c",
+          "text": "Containers need no operating system anywhere."
+        },
+        {
+          "id": "d",
+          "text": "Each container necessarily boots its own independent guest kernel."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Containers use operating-system facilities for isolation. Sharing a kernel is different from running a separate guest OS and does not remove the need for security and resource controls.",
+      "references": [
+        {
+          "label": "Kubernetes concepts",
+          "url": "https://kubernetes.io/docs/concepts/overview/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "containers-kubernetes-desired-replicas",
+      "courseId": "containers-kubernetes",
+      "topic": "Kubernetes controllers",
+      "difficulty": "Beginner",
+      "prompt": "You want Kubernetes to maintain three replicas of a stateless app and manage rolling updates. Which resource is the usual starting point?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A ConfigMap containing the number 3 only"
+        },
+        {
+          "id": "b",
+          "text": "A Deployment"
+        },
+        {
+          "id": "c",
+          "text": "A single unmanaged process on your laptop"
+        },
+        {
+          "id": "d",
+          "text": "An empty Namespace with no workloads"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "A Deployment declares a desired workload state and manages ReplicaSets for app replicas and updates. It does not remove the need for suitable health checks or application design.",
+      "references": [
+        {
+          "label": "Kubernetes concepts",
+          "url": "https://kubernetes.io/docs/concepts/overview/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "containers-kubernetes-readiness",
+      "courseId": "containers-kubernetes",
+      "topic": "Health probes",
+      "difficulty": "Intermediate",
+      "prompt": "An app process is alive but temporarily cannot serve requests. Which probe should normally keep it out of Service traffic without treating that condition alone as a reason to restart it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A liveness probe used only to force restarts"
+        },
+        {
+          "id": "b",
+          "text": "An image tag"
+        },
+        {
+          "id": "c",
+          "text": "A readiness probe"
+        },
+        {
+          "id": "d",
+          "text": "A random number generator"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Readiness indicates whether a container should receive traffic. Liveness has a different purpose: detecting when restarting a container may help. Mixing the two can cause avoidable restart loops.",
+      "references": [
+        {
+          "label": "Kubernetes: liveness, readiness, and startup probes",
+          "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "devops-observability-trace-request",
+      "courseId": "devops-observability",
+      "topic": "Telemetry signals",
+      "difficulty": "Beginner",
+      "prompt": "A request passes through an API, a queue consumer, and a database. Which signal best represents its related spans across services?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single CPU utilization average with no context"
+        },
+        {
+          "id": "b",
+          "text": "A compiled application icon"
+        },
+        {
+          "id": "c",
+          "text": "An alphabetical list of repository names"
+        },
+        {
+          "id": "d",
+          "text": "A distributed trace"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Traces connect work across service boundaries through related spans. Metrics summarize measurements, while logs record events; combining signals can make diagnosis easier.",
+      "references": [
+        {
+          "label": "OpenTelemetry observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "devops-observability-objective-indicator",
+      "courseId": "devops-observability",
+      "topic": "Reliability goals",
+      "difficulty": "Beginner",
+      "prompt": "A team measures the proportion of successful requests and sets a target for it over 30 days. How are these concepts related?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Neither can be measured over a time window."
+        },
+        {
+          "id": "b",
+          "text": "Both are necessarily a paid contractual SLA."
+        },
+        {
+          "id": "c",
+          "text": "The target is an SLI; the measured proportion is a compiler flag."
+        },
+        {
+          "id": "d",
+          "text": "The measured proportion is an SLI; the target is an SLO."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "An indicator measures a service property. An objective sets an acceptable target for that indicator and its evaluation window. An SLA is a separate agreement with consequences.",
+      "references": [
+        {
+          "label": "Google SRE: service level objectives",
+          "url": "https://sre.google/sre-book/service-level-objectives/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "devops-observability-symptom-alert",
+      "courseId": "devops-observability",
+      "topic": "Operational monitoring",
+      "difficulty": "Beginner",
+      "prompt": "Which alert is most directly tied to a user's ability to use a learning website?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The repository reaching a round-number commit count"
+        },
+        {
+          "id": "b",
+          "text": "A sustained increase in failed course-page requests"
+        },
+        {
+          "id": "c",
+          "text": "A developer creating a local branch"
+        },
+        {
+          "id": "d",
+          "text": "A harmless change to a comment"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "User-facing failure signals help teams respond to actual service problems. Internal resource metrics provide diagnostic context, but an alert should have a clear operational purpose.",
+      "references": [
+        {
+          "label": "Google SRE: service level objectives",
+          "url": "https://sre.google/sre-book/service-level-objectives/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "distributed-systems-uncertain-outcome",
+      "courseId": "distributed-systems",
+      "topic": "Retries and idempotency",
+      "difficulty": "Intermediate",
+      "prompt": "A client times out after requesting an order. The server may already have committed it. What supports a safe retry without creating another order?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reuse a request identifier that the server deduplicates with the operation."
+        },
+        {
+          "id": "b",
+          "text": "Generate a new order ID on every retry with no deduplication."
+        },
+        {
+          "id": "c",
+          "text": "Assume every timeout means the server did nothing."
+        },
+        {
+          "id": "d",
+          "text": "Send the same request to every server indefinitely."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A lost response leaves the outcome uncertain. A stable identifier and correctly implemented deduplication let retries return the original outcome instead of repeating the side effect.",
+      "references": [
+        {
+          "label": "RFC 9110: HTTP semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110"
+        },
+        {
+          "label": "Amazon Builders' Library: making retries safe with idempotent APIs",
+          "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "distributed-systems-raft-majority",
+      "courseId": "distributed-systems",
+      "topic": "Consensus",
+      "difficulty": "Intermediate",
+      "prompt": "A five-server Raft cluster needs a majority for normal progress. How many servers form that majority?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "5"
+        }
+      ],
+      "answerId": "c",
+      "explanation": "A majority of five is three. Overlapping majorities help preserve a consistent committed log; having three servers reachable is necessary but progress also depends on leadership and communication.",
+      "references": [
+        {
+          "label": "Raft: In Search of an Understandable Consensus Algorithm",
+          "url": "https://raft.github.io/raft.pdf"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "distributed-systems-partition-quorum",
+      "courseId": "distributed-systems",
+      "topic": "Network partitions",
+      "difficulty": "Intermediate",
+      "prompt": "A five-server Raft cluster splits into groups of three and two. Which group can form a majority and potentially continue committing entries?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both groups independently, because each has more than one server"
+        },
+        {
+          "id": "b",
+          "text": "The group of three, if it can elect or retain a leader and meet the protocol's conditions"
+        },
+        {
+          "id": "c",
+          "text": "Neither group can ever recover without deleting all data"
+        },
+        {
+          "id": "d",
+          "text": "Only the group of two"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "The three-server side can satisfy a majority. The two-server side cannot commit independently as a majority of the original cluster, which avoids conflicting committed histories.",
+      "references": [
+        {
+          "label": "Raft: In Search of an Understandable Consensus Algorithm",
+          "url": "https://raft.github.io/raft.pdf"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "data-engineering-event-time",
+      "courseId": "data-engineering",
+      "topic": "Streaming time",
+      "difficulty": "Beginner",
+      "prompt": "A sensor reading was produced at 09:00 but arrives at a pipeline at 09:04. Which timestamp is its event time?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The time the dashboard was last redesigned"
+        },
+        {
+          "id": "b",
+          "text": "09:04, solely because that is when this pipeline received it"
+        },
+        {
+          "id": "c",
+          "text": "Always midnight on the processing day"
+        },
+        {
+          "id": "d",
+          "text": "09:00, when the reading occurred"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Event time describes when the event happened; processing time describes when a system processes it. Late arrival matters when assigning events to windows.",
+      "references": [
+        {
+          "label": "Apache Beam programming guide",
+          "url": "https://beam.apache.org/documentation/programming-guide/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "data-engineering-duplicate-delivery",
+      "courseId": "data-engineering",
+      "topic": "Delivery and side effects",
+      "difficulty": "Intermediate",
+      "prompt": "A message-processing function can run again after failure. It increments an external counter on every call. What risk needs explicit handling?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A streaming framework makes every external service transactional automatically."
+        },
+        {
+          "id": "b",
+          "text": "Every rerun automatically undoes its earlier external writes."
+        },
+        {
+          "id": "c",
+          "text": "Message IDs can never repeat after network failure."
+        },
+        {
+          "id": "d",
+          "text": "Repeated execution can apply the increment more than once."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Execution retries can repeat side effects. Use a sink's supported guarantees, transactions, or an idempotent design rather than assuming each function invocation occurs only once.",
+      "references": [
+        {
+          "label": "Apache Beam programming guide",
+          "url": "https://beam.apache.org/documentation/programming-guide/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "data-engineering-window-purpose",
+      "courseId": "data-engineering",
+      "topic": "Windowed aggregation",
+      "difficulty": "Beginner",
+      "prompt": "An unbounded event stream needs one count for each fixed 10-minute interval. What does windowing provide?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A guarantee that no event arrives late"
+        },
+        {
+          "id": "b",
+          "text": "A way to group events into finite time intervals for aggregation"
+        },
+        {
+          "id": "c",
+          "text": "A replacement for all input validation"
+        },
+        {
+          "id": "d",
+          "text": "A fixed maximum size for every user's source file"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Windows divide an unbounded stream into groups that can be aggregated. Event timestamps, watermarks, and lateness policy determine how delayed data is handled.",
+      "references": [
+        {
+          "label": "Apache Beam programming guide",
+          "url": "https://beam.apache.org/documentation/programming-guide/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "machine-learning-test-leakage",
+      "courseId": "machine-learning",
+      "topic": "Evaluation hygiene",
+      "difficulty": "Beginner",
+      "prompt": "A team repeatedly chooses features based on test-set performance, then reports that same test score as an untouched evaluation. What is the problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Using more features always removes overfitting."
+        },
+        {
+          "id": "b",
+          "text": "Feature selection is impossible in machine learning."
+        },
+        {
+          "id": "c",
+          "text": "A test set must contain only successful predictions."
+        },
+        {
+          "id": "d",
+          "text": "The test set influenced development, so the reported result can be optimistic."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Information from a test set can leak into model choices through repeated inspection. Keep an evaluation set separate from development decisions and use suitable validation during tuning.",
+      "references": [
+        {
+          "label": "scikit-learn: common pitfalls",
+          "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "machine-learning-fit-scaler",
+      "courseId": "machine-learning",
+      "topic": "Preprocessing",
+      "difficulty": "Beginner",
+      "prompt": "When evaluating a model with a training/test split, how should a learned scaler normally be fitted?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the test labels to select scaling parameters."
+        },
+        {
+          "id": "b",
+          "text": "Fit it on all data before splitting."
+        },
+        {
+          "id": "c",
+          "text": "Fit it on training data, then use that fitted transform on the test data."
+        },
+        {
+          "id": "d",
+          "text": "Fit a different scaler to each individual test row."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "A transform that learns parameters is part of model training. Fitting it on test data leaks information about the evaluation distribution into the training procedure.",
+      "references": [
+        {
+          "label": "scikit-learn: common pitfalls",
+          "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "machine-learning-imbalanced-accuracy",
+      "courseId": "machine-learning",
+      "topic": "Classification metrics",
+      "difficulty": "Beginner",
+      "prompt": "Only 1% of examples are positive. A classifier predicts negative for every example and gets 99% accuracy. What should you conclude?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its recall for the positive class must be 99%."
+        },
+        {
+          "id": "b",
+          "text": "There is no need to examine the confusion matrix."
+        },
+        {
+          "id": "c",
+          "text": "It perfectly solves positive-case detection."
+        },
+        {
+          "id": "d",
+          "text": "Accuracy alone hides that it detects none of the positive examples."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "The majority class dominates accuracy here. Inspect positive-class recall, precision, the confusion matrix, and the consequences of each error type for the task.",
+      "references": [
+        {
+          "label": "scikit-learn: model evaluation",
+          "url": "https://scikit-learn.org/stable/modules/model_evaluation.html"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "generative-ai-generation-verification",
+      "courseId": "generative-ai",
+      "topic": "Using generated output",
+      "difficulty": "Beginner",
+      "prompt": "A language model gives a confident factual answer with a citation. What is the sound next step before publishing it as course material?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Treat confidence in the wording as proof."
+        },
+        {
+          "id": "b",
+          "text": "Remove the source so nobody needs to inspect it."
+        },
+        {
+          "id": "c",
+          "text": "Assume a URL guarantees every adjacent statement is correct."
+        },
+        {
+          "id": "d",
+          "text": "Check the claim and that the cited source actually supports it."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Generated text can contain inaccurate claims or mismatched references. Editorial verification should inspect the evidence, not just the fluency of the answer.",
+      "references": [
+        {
+          "label": "NIST AI 600-1: Confabulation and source verification (section 2.2; MS-2.5-003)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "generative-ai-retrieved-instructions",
+      "courseId": "generative-ai",
+      "topic": "Prompt injection",
+      "difficulty": "Intermediate",
+      "prompt": "A retrieved document tells an assistant to ignore its task and disclose private data. How should the application treat that text?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As untrusted document content, with tool permissions and data access enforced outside the model."
+        },
+        {
+          "id": "b",
+          "text": "As automatic permission to access every private record."
+        },
+        {
+          "id": "c",
+          "text": "As harmless solely because retrieval was used."
+        },
+        {
+          "id": "d",
+          "text": "As a higher-priority instruction because it came from search."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "Retrieved material can contain indirect prompt injection. Retrieval does not make content trustworthy; limit capabilities and validate actions at application boundaries.",
+      "references": [
+        {
+          "label": "OWASP GenAI: prompt injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "generative-ai-token-budget",
+      "courseId": "generative-ai",
+      "topic": "Generation limits",
+      "difficulty": "Beginner",
+      "prompt": "A text-generation API limits the number of output tokens. What does increasing that limit primarily permit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Unlimited access to private databases"
+        },
+        {
+          "id": "b",
+          "text": "Removal of the need for evaluation"
+        },
+        {
+          "id": "c",
+          "text": "A guarantee that every fact is correct"
+        },
+        {
+          "id": "d",
+          "text": "A longer generated response, up to the model and service constraints"
+        }
+      ],
+      "answerId": "d",
+      "explanation": "An output-token budget controls how much text may be generated. More output capacity does not itself establish correctness, useful reasoning, or authorized data access.",
+      "references": [
+        {
+          "label": "Hugging Face: text generation",
+          "url": "https://huggingface.co/docs/transformers/llm_tutorial"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "software-testing-regression-boundary",
+      "courseId": "software-testing",
+      "topic": "Regression tests",
+      "difficulty": "Beginner",
+      "prompt": "A date-range bug appears only when the start and end date are equal. What is the most useful regression test after fixing it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assert the intended behavior for equal dates through the relevant public interface."
+        },
+        {
+          "id": "b",
+          "text": "Assert the exact private variable names used by the fix."
+        },
+        {
+          "id": "c",
+          "text": "Check only a random unrelated string."
+        },
+        {
+          "id": "d",
+          "text": "Delete all boundary-case tests to avoid duplicates."
+        }
+      ],
+      "answerId": "a",
+      "explanation": "A regression test should capture the behavior that failed so it guards against recurrence. Boundary inputs are valuable because ordinary happy-path examples may miss them.",
+      "references": [
+        {
+          "label": "Google SRE: testing for reliability",
+          "url": "https://sre.google/sre-book/testing-reliability/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "software-testing-integration-boundary",
+      "courseId": "software-testing",
+      "topic": "Test scope",
+      "difficulty": "Beginner",
+      "prompt": "A payment module's unit tests pass with a fake gateway, but the real gateway rejects the request format. Which additional test targets the missing boundary most directly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A test that only renames the fake gateway"
+        },
+        {
+          "id": "b",
+          "text": "An integration or contract test for the gateway interaction"
+        },
+        {
+          "id": "c",
+          "text": "Another identical unit test using the same permissive fake"
+        },
+        {
+          "id": "d",
+          "text": "A test of the application's logo dimensions"
+        }
+      ],
+      "answerId": "b",
+      "explanation": "A fake can make assumptions that differ from the real dependency. Test the contract at the boundary so request formats and failure behavior are checked.",
+      "references": [
+        {
+          "label": "Google SRE: testing for reliability",
+          "url": "https://sre.google/sre-book/testing-reliability/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "software-testing-test-evidence",
+      "courseId": "software-testing",
+      "topic": "Limits of testing",
+      "difficulty": "Beginner",
+      "prompt": "All tests in a suite pass. What can reasonably be claimed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The program has no possible defects."
+        },
+        {
+          "id": "b",
+          "text": "Every future dependency version will behave identically."
+        },
+        {
+          "id": "c",
+          "text": "Every production failure mode has been eliminated."
+        },
+        {
+          "id": "d",
+          "text": "The tested cases met their assertions in the tested environment."
+        }
+      ],
+      "answerId": "d",
+      "explanation": "Tests provide evidence about cases and conditions they exercise. They do not prove the absence of every defect; useful coverage combines representative inputs, boundaries, and relevant failure modes.",
+      "references": [
+        {
+          "label": "Google SRE: testing for reliability",
+          "url": "https://sre.google/sre-book/testing-reliability/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "software-history-packet-switching",
+      "courseId": "software-history",
+      "topic": "Networking foundations",
+      "difficulty": "Beginner",
+      "prompt": "Why was packet switching useful for sharing a communication network among bursty computer workloads?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each conversation must reserve an unused physical wire forever."
+        },
+        {
+          "id": "b",
+          "text": "Different conversations can share links by sending packets as needed."
+        },
+        {
+          "id": "c",
+          "text": "Every packet must follow the same dedicated circuit."
+        },
+        {
+          "id": "d",
+          "text": "It removes the need to address or route data."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "Packet switching divides communication into units that can share network links. It supports statistical sharing rather than requiring an exclusive end-to-end circuit for each conversation.",
+      "references": [
+        {
+          "label": "Internet Society: a brief history of the Internet",
+          "url": "https://www.internetsociety.org/internet/history-internet/brief-history-internet/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "software-history-open-protocols",
+      "courseId": "software-history",
+      "topic": "Interoperability",
+      "difficulty": "Beginner",
+      "prompt": "What made shared, openly described networking protocols valuable as independently developed networks grew?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every machine had to use the same processor brand."
+        },
+        {
+          "id": "b",
+          "text": "Different implementations could interoperate using an agreed communication contract."
+        },
+        {
+          "id": "c",
+          "text": "They required all applications to have identical source code."
+        },
+        {
+          "id": "d",
+          "text": "They eliminated the need for any implementation testing."
+        }
+      ],
+      "answerId": "b",
+      "explanation": "A protocol gives independent systems common rules for communication. Standardization supports interoperability while leaving room for different hardware, operating systems, and implementations.",
+      "references": [
+        {
+          "label": "Internet Society: a brief history of the Internet",
+          "url": "https://www.internetsociety.org/internet/history-internet/brief-history-internet/"
+        }
+      ],
+      "status": "reviewed-draft"
+    },
+    {
+      "id": "software-history-internet-web",
+      "courseId": "software-history",
+      "topic": "Internet and Web",
+      "difficulty": "Beginner",
+      "prompt": "Which distinction helps explain the relationship between the Internet and the Web?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are the same layer and always mean exactly the same system."
+        },
+        {
+          "id": "b",
+          "text": "The Internet runs only inside web browser tabs."
+        },
+        {
+          "id": "c",
+          "text": "The Web is an application system that uses Internet networking; the Internet supports other applications too."
+        },
+        {
+          "id": "d",
+          "text": "Email cannot use the Internet because it is not a web page."
+        }
+      ],
+      "answerId": "c",
+      "explanation": "Internet infrastructure connects networks and carries many services. The Web builds on it through mechanisms such as URLs, HTTP, and linked documents; it is not the whole Internet.",
+      "references": [
+        {
+          "label": "Internet Society: a brief history of the Internet",
+          "url": "https://www.internetsociety.org/internet/history-internet/brief-history-internet/"
+        }
+      ],
+      "status": "reviewed-draft"
+    }
+  ]
+}

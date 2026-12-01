@@ -3,18 +3,18 @@ import { siteUrl } from "../utils/paths";
 import type { ContentStatus, Level } from "../data/learning";
 import { statusLabels } from "../data/learning";
 
-interface Topic { name: string; category: string; level: Level; status: ContentStatus; description: string; resource?: string; pathSlug?: string }
+interface Topic { name: string; category: string; level: Level; status: ContentStatus; description: string; resource?: string; pathSlug?: string; courseHref?: string }
 interface Props { topic: Topic }
 const { topic } = Astro.props;
-const href = topic.pathSlug ? "/paths/" + topic.pathSlug + "/" : topic.resource ?? "/contribute/";
-const external = !topic.pathSlug && Boolean(topic.resource);
+const href = topic.courseHref ?? (topic.pathSlug ? "/paths/" + topic.pathSlug + "/" : topic.resource ?? "/contribute/");
+const external = !topic.courseHref && !topic.pathSlug && Boolean(topic.resource);
 const searchText = [topic.name, topic.category, topic.description].join(" ").toLowerCase();
 ---
 <article class="library-result topic-result" data-filter-card data-search={searchText} data-title={topic.name} data-category={topic.category} data-status={topic.status} data-level={topic.level}>
-  <a class="library-result-link" href={siteUrl(href)} data-learning-transition={topic.pathSlug ? topic.name : undefined} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+  <a class="library-result-link" href={siteUrl(href)} data-learning-transition={topic.pathSlug || topic.courseHref ? topic.name : undefined} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
     <div class="topic-result-area"><span>{topic.category}</span><span>{topic.level}</span></div>
     <div class="topic-result-copy"><h2>{topic.name}</h2><p class="library-result-description">{topic.description}</p></div>
-    <div class="topic-result-end"><span>{external ? "External resource" : statusLabels[topic.status]}</span></div>
+    <div class="topic-result-end"><span>{topic.courseHref ? 'Learning library' : external ? "External resource" : statusLabels[topic.status]}</span></div>
     {external && <span class="sr-only">(opens in a new tab)</span>}
   </a>
 </article>
