@@ -41,12 +41,14 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
   const unavailable = root.querySelector<HTMLElement>("[data-google-unavailable]");
   const button = root.querySelector<HTMLElement>("[data-google-button]");
   const githubButton = root.querySelector<HTMLButtonElement>("[data-github-signin]");
+  const githubAvailability = root.querySelector<HTMLElement>("[data-github-availability]");
   const importWrap = root.querySelector<HTMLElement>("[data-account-import-wrap]");
   const reauth = root.querySelector<HTMLButtonElement>("[data-account-reauth]");
   const title = root.querySelector<HTMLElement>("[data-account-dialog-title]");
   let tokenFlow = false;
   let googleAvailable = false;
   let githubAvailable = false;
+  let githubStatus: "checking" | "not-configured" | "unreachable" = "checking";
   bindSyncControls(root, signal);
 
   const render = () => {
@@ -57,7 +59,15 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     if (title && !tokenFlow) title.textContent = session ? "Your account" : "Sign in to OpenLearning";
     if (unavailable) unavailable.hidden = googleAvailable;
     if (button) button.hidden = !googleAvailable;
-    if (githubButton) githubButton.hidden = !githubAvailable;
+    if (githubButton) githubButton.disabled = !githubAvailable;
+    if (githubAvailability) {
+      githubAvailability.hidden = githubAvailable;
+      githubAvailability.textContent = githubStatus === "checking"
+        ? "Checking GitHub sign-in…"
+        : githubStatus === "not-configured"
+          ? "GitHub sign-in is not enabled on the account service yet."
+          : "Couldn’t check GitHub sign-in. Check your connection and try again.";
+    }
     if (importWrap) importWrap.hidden = !session || !hasGuestProgress();
     if (reauth) reauth.hidden = !session || readSyncStatus() !== "expired";
   };
@@ -101,6 +111,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     void accountCapabilities().then(async (capabilities) => {
       if (signal.aborted) return;
       githubAvailable = Boolean(capabilities.github);
+      githubStatus = githubAvailable ? "checking" : "not-configured";
       googleAvailable = Boolean(googleConfigured && capabilities.google);
       render();
       if (!googleAvailable || !button) return;
@@ -168,11 +179,12 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
       }
     }).catch(() => {
       providersMounted = false;
+      githubStatus = "unreachable";
       googleAvailable = false;
       githubAvailable = false;
       render();
       button?.replaceChildren();
-      if (!signal.aborted && message) message.textContent = "Google sign-in is unavailable. Please try again later.";
+      if (!signal.aborted && message) message.textContent = "Sign-in options could not be loaded. Check your connection and try again.";
     });
   };
 
