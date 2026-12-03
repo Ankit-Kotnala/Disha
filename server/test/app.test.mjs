@@ -54,7 +54,11 @@ test("progress is private to each account and rejects stale updates", async () =
   assert.deepEqual(await other.json(), { version: 0, progress: null });
   const stale = await call("/api/progress", { method: "PUT", token: "session:one", body: { version: 0, progress: empty } });
   assert.equal(stale.status, 409);
-  assert.deepEqual((await (await call("/api/progress", { token: "session:one" })).json()).progress, progress);
+  assert.deepEqual((await (await call("/api/progress", { token: "session:one" })).json()).progress, {
+    ...progress,
+    pathProgress: {},
+    libraryProgress: {},
+  });
 });
 
 test("invalid progress cannot overwrite a saved record", async () => {

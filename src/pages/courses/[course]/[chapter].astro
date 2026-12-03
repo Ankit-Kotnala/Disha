@@ -15,7 +15,7 @@ export function getStaticPaths() {
     chapter: starterChapters.find(item => item.courseId === course.id && item.id === lesson.id),
   }))));
   const known = new Set(topics.map(item => `${item.course.id}/${item.lesson?.id}`));
-  const additional = starterChapters.flatMap(chapter => {
+  const additional: CourseTopicPath[] = starterChapters.flatMap(chapter => {
     if (known.has(`${chapter.courseId}/${chapter.id}`)) return [];
     const course = curriculumCourses.find(item => item.id === chapter.courseId);
     return course ? [{ course, chapter }] : [];
