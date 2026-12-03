@@ -28,8 +28,9 @@ if (!process.env.MONGODB_URI) {
   process.exit(1);
 }
 
-const client = new MongoClient(process.env.MONGODB_URI, { maxPoolSize: 2, serverSelectionTimeoutMS: 10000 });
+let client;
 try {
+  client = new MongoClient(process.env.MONGODB_URI, { maxPoolSize: 2, serverSelectionTimeoutMS: 10000 });
   await client.connect();
   const db = client.db("openlearning");
   const existing = new Set((await db.listCollections({}, { nameOnly: true }).toArray()).map(({ name }) => name));
@@ -77,5 +78,5 @@ try {
   console.error(JSON.stringify({ status: "failed", error: error?.name ?? "Error" }));
   process.exitCode = 1;
 } finally {
-  await client.close().catch(() => {});
+  await client?.close().catch(() => {});
 }
