@@ -1,6 +1,6 @@
 # Set up accounts locally
 
-OpenLearning's learning pages work without an account. Google sign-in and cross-device progress additionally need the separate Node.js API and MongoDB Atlas.
+OpenLearning's learning pages work without an account. Google or GitHub sign-in and cross-device progress additionally need the separate Node.js API and MongoDB Atlas.
 
 ## 1. Allow your computer to connect to Atlas
 
@@ -44,6 +44,10 @@ In [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clie
 
 If `.env` in the repository root does not exist, copy `.env.example` to `.env`. Set `PUBLIC_GOOGLE_CLIENT_ID` to the same client ID as the API and set `PUBLIC_API_URL=http://127.0.0.1:8787` for local development. These two values are public frontend configuration; neither should contain a password or client secret.
 
+## Optional: GitHub sign-in
+
+Create a GitHub OAuth App under **Settings → Developer settings → OAuth Apps**. Set its Homepage URL to the deployed OpenLearning URL and its Authorization callback URL to the backend callback, for example `https://openlearning-api.vercel.app/api/auth/github/callback`. Add `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and the exact same `GITHUB_CALLBACK_URL` to the backend environment. The GitHub secret must stay in the backend; it is never added to GitHub Pages or frontend variables. The account API advertises GitHub sign-in only when its client credentials, callback URL, and allowed frontend origin are valid, so the button appears automatically after the API is redeployed. The flow requests only basic profile and verified email access. GitHub identities are kept distinct from Google and email accounts; matching email addresses are not silently merged.
+
 Run the API and frontend in separate terminals:
 
 ```sh
@@ -58,6 +62,6 @@ Open Astro's local URL, focus the search field, and choose **Sign in**. The acco
 
 ## 4. Deploy the account service
 
-GitHub Pages can host the static frontend, but it cannot run the API. Deploy the `server/` directory as a separate Node.js service. For Vercel, select `server` as the project root; the `api/` files are Node.js functions. Set the four backend variables from `server/.env.example` in the host's private environment settings, including `https://ankit-kotnala.github.io` in `ALLOWED_ORIGINS`. Configure Atlas to allow the backend's outbound network, not just your computer's IP. Vercel functions normally use dynamic outbound IPs; its [static-IP option](https://vercel.com/changelog/static-ips-are-now-available-for-more-secure-connectivity) is available on paid plans. Check the host's current network options before choosing a deployment setup.
+GitHub Pages can host the static frontend, but it cannot run the API. Deploy the `server/` directory as a separate Node.js service. For Vercel, select `server` as the project root; the `api/` files are Node.js functions. Set the required backend variables from `server/.env.example` in the host's private environment settings, including `https://ankit-kotnala.github.io` in `ALLOWED_ORIGINS` and the deployed Pages URL in `PUBLIC_SITE_URL`. Configure Atlas to allow the backend's outbound network, not just your computer's IP. Vercel functions normally use dynamic outbound IPs; its [static-IP option](https://vercel.com/changelog/static-ips-are-now-available-for-more-secure-connectivity) is available on paid plans. Check the host's current network options before choosing a deployment setup. Add the three optional GitHub OAuth variables there as described above to enable GitHub sign-in.
 
-In the GitHub repository, go to **Settings → Secrets and variables → Actions → Variables** and add `PUBLIC_API_URL` (the deployed API origin) and `PUBLIC_GOOGLE_CLIENT_ID` (the public client ID). A new GitHub Pages build is needed after changing these variables. Never put the MongoDB URI or session secret in GitHub Pages variables or frontend files.
+In the GitHub repository, go to **Settings → Secrets and variables → Actions → Variables** and add `PUBLIC_API_URL` (the deployed API origin) and `PUBLIC_GOOGLE_CLIENT_ID` (the public client ID). A new GitHub Pages build is needed after changing these variables. Never put the MongoDB URI, OAuth client secret, or session secret in GitHub Pages variables or frontend files.

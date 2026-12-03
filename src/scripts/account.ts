@@ -1,7 +1,7 @@
 import { onPageLoad } from "../utils/page-lifecycle";
 import { readSession } from "./auth-state";
 import { hasGuestProgress, importGuestProgress, readSyncMeta } from "./progress";
-import { accountCapabilities, googleConfigured, googleClientId, readSyncStatus, signInWithGoogle, signOut } from "./cloud-sync";
+import { accountCapabilities, beginGitHubSignIn, googleConfigured, googleClientId, readSyncStatus, signInWithGoogle, signOut, takeGitHubAuthNotice } from "./cloud-sync";
 import { bindSyncControls } from "./sync-ui";
 
 declare global {
@@ -40,11 +40,13 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
   const message = root.querySelector<HTMLElement>("[data-account-message]");
   const unavailable = root.querySelector<HTMLElement>("[data-google-unavailable]");
   const button = root.querySelector<HTMLElement>("[data-google-button]");
+  const githubButton = root.querySelector<HTMLButtonElement>("[data-github-signin]");
   const importWrap = root.querySelector<HTMLElement>("[data-account-import-wrap]");
   const reauth = root.querySelector<HTMLButtonElement>("[data-account-reauth]");
   const title = root.querySelector<HTMLElement>("[data-account-dialog-title]");
   let tokenFlow = false;
   let googleAvailable = false;
+  let githubAvailable = false;
   bindSyncControls(root, signal);
 
   const render = () => {
@@ -55,6 +57,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     if (title && !tokenFlow) title.textContent = session ? "Your account" : "Sign in to OpenLearning";
     if (unavailable) unavailable.hidden = googleAvailable;
     if (button) button.hidden = !googleAvailable;
+    if (githubButton) githubButton.hidden = !githubAvailable;
     if (importWrap) importWrap.hidden = !session || !hasGuestProgress();
     if (reauth) reauth.hidden = !session || readSyncStatus() !== "expired";
   };
@@ -73,63 +76,83 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     signOut();
     if (message) message.textContent = "Sign in again to continue syncing your progress.";
   });
+  githubButton?.addEventListener("click", () => {
+    if (!githubAvailable || !githubButton) return;
+    githubButton.disabled = true;
+    if (message) message.textContent = "Connecting to GitHub…";
+    try { beginGitHubSignIn(); }
+    catch {
+      githubButton.disabled = false;
+      if (message) message.textContent = "GitHub sign-in is unavailable. Please try again later.";
+    }
+  }, { signal });
   window.addEventListener("openlearning:session-change", render, { signal });
   window.addEventListener("openlearning:sync-change", render, { signal });
   root.addEventListener("openlearning:email-action", () => { tokenFlow = true; render(); }, { signal });
   root.addEventListener("openlearning:email-action-clear", () => { tokenFlow = false; render(); }, { signal });
   render();
+  const githubNotice = takeGitHubAuthNotice();
+  if (githubNotice && message) message.textContent = githubNotice;
 
-  let googleMounted = false;
-  const mountGoogle = () => {
-    if (!googleConfigured || !button || googleMounted) return;
-    googleMounted = true;
-    if (message) message.textContent = "";
-    void accountCapabilities().then((capabilities) => {
-      if (!capabilities.google) throw new Error("Google sign-in unavailable");
+  let providersMounted = false;
+  const mountProviders = () => {
+    if (providersMounted || (!button && !githubButton)) return;
+    providersMounted = true;
+    void accountCapabilities().then(async (capabilities) => {
       if (signal.aborted) return;
-      googleAvailable = true;
+      githubAvailable = Boolean(capabilities.github);
+      googleAvailable = Boolean(googleConfigured && capabilities.google);
       render();
-      return loadGoogle();
-    }).then(() => {
-      if (signal.aborted || !window.google?.accounts.id) return;
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: ({ credential }) => {
-          if (signal.aborted || !credential) return;
-          if (message) message.textContent = "Signing you in…";
-          void signInWithGoogle(credential).then(() => {
-            if (!signal.aborted && message) message.textContent = "";
-          }).catch(() => {
-            if (!signal.aborted && message) message.textContent = "Couldn’t sign in right now. Please try again.";
-          });
-        },
-      });
-      let renderedWidth = 0;
-      const renderButton = () => {
-        const width = Math.min(400, button.clientWidth);
-        if (!width || width === renderedWidth || signal.aborted || !window.google?.accounts.id) return;
-        renderedWidth = width;
-        button.replaceChildren();
-        window.google.accounts.id.renderButton(button, { type: "standard", theme: "outline", size: "large", text: "continue_with", width: String(width) });
-      };
-      renderButton();
-      if (typeof ResizeObserver !== "undefined") {
-        const observer = new ResizeObserver(renderButton);
-        observer.observe(button);
-        signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+      if (!googleAvailable || !button) return;
+      try {
+        await loadGoogle();
+        if (signal.aborted || !window.google?.accounts.id) return;
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: ({ credential }) => {
+            if (signal.aborted || !credential) return;
+            if (message) message.textContent = "Signing you in…";
+            void signInWithGoogle(credential).then(() => {
+              if (!signal.aborted && message) message.textContent = "";
+            }).catch(() => {
+              if (!signal.aborted && message) message.textContent = "Couldn’t sign in right now. Please try again.";
+            });
+          },
+        });
+        let renderedWidth = 0;
+        const renderButton = () => {
+          // GIS caps its rendered button at 400px. Keep the iframe at the exact
+          // width GIS creates instead of stretching it and clipping its label.
+          const width = Math.max(200, Math.min(400, Math.floor(button.clientWidth)));
+          if (!width || width === renderedWidth || signal.aborted || !window.google?.accounts.id) return;
+          renderedWidth = width;
+          button.replaceChildren();
+          window.google.accounts.id.renderButton(button, { type: "standard", theme: "outline", size: "large", text: "continue_with", width });
+        };
+        renderButton();
+        if (typeof ResizeObserver !== "undefined") {
+          const observer = new ResizeObserver(renderButton);
+          observer.observe(button);
+          signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+        }
+        if (message) message.textContent = "";
+      } catch {
+        googleAvailable = false;
+        render();
+        if (!signal.aborted && message) message.textContent = "Google sign-in is unavailable. Please try again later.";
       }
-      if (message) message.textContent = "";
     }).catch(() => {
-      googleMounted = false;
+      providersMounted = false;
       googleAvailable = false;
+      githubAvailable = false;
       render();
-      button.replaceChildren();
+      button?.replaceChildren();
       if (!signal.aborted && message) message.textContent = "Google sign-in is unavailable. Please try again later.";
     });
   };
 
-  if (root.hasAttribute("data-account-lazy")) root.addEventListener("openlearning:account-open", mountGoogle, { signal });
-  else mountGoogle();
+  if (root.hasAttribute("data-account-lazy")) root.addEventListener("openlearning:account-open", mountProviders, { signal });
+  else mountProviders();
 }
 
 onPageLoad((signal) => {

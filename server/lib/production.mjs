@@ -3,6 +3,7 @@ import { OAuth2Client } from "google-auth-library";
 import { createHash, createHmac } from "node:crypto";
 import { createApp } from "./app.mjs";
 import { createEmailAuth } from "./email-auth.mjs";
+import { createGitHubAuth } from "./github-auth.mjs";
 import { createGmailSender, gmailSettings } from "./mailer.mjs";
 import { issueSession, verifySession } from "./sessions.mjs";
 
@@ -181,9 +182,19 @@ export async function handle(request) {
   }
   const settings = gmailSettings({ user: process.env.GMAIL_USER, password: process.env.GMAIL_APP_PASSWORD, siteUrl: process.env.PUBLIC_SITE_URL, allowedOrigins });
   const sessionIssuer = (user) => issueSession(user, secret());
+  const githubAuth = createGitHubAuth({
+    clientId: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+    callbackUrl: process.env.GITHUB_CALLBACK_URL,
+    siteUrl: process.env.PUBLIC_SITE_URL,
+    allowedOrigins,
+    store,
+    issueSession: sessionIssuer,
+  });
   const app = createApp({
     allowedOrigins,
     store,
+    githubAuth,
     googleEnabled: Boolean(process.env.GOOGLE_CLIENT_ID),
     emailAuth: settings ? createEmailAuth({ store, issueSession: sessionIssuer, sendEmail: createGmailSender(settings) }) : undefined,
     async verifyGoogle(credential) {
