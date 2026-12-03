@@ -1,5 +1,6 @@
 ---
 import { siteUrl } from "../utils/paths";
+import { canonicalUrl, metaDescription } from "../utils/seo";
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/community.css";
@@ -13,12 +14,29 @@ import AccountDialog from "../components/AccountDialog.astro";
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
+  breadcrumbs?: { label: string; href?: string }[];
 }
 
 const {
   title = "OpenLearning — Learn together, build together",
-  description = "A community-built place to learn technology and make knowledge better together.",
+  description = "OpenLearning is a free, open-source technology learning library. Explore programming, computer science, cloud, AI, practice questions, and community-built study guides.",
+  noindex = false,
+  breadcrumbs = [],
 } = Astro.props;
+const canonical = canonicalUrl(Astro.url.pathname);
+const searchDescription = metaDescription(description);
+const breadcrumbData = breadcrumbs.length > 1 ? {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: breadcrumbs.map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: item.label,
+    ...(item.href ? { item: canonicalUrl(item.href) } : {}),
+  })),
+} : null;
+const serializedBreadcrumbData = breadcrumbData ? JSON.stringify(breadcrumbData).replace(/</g, "\\u003c") : "";
 ---
 
 <!doctype html>
@@ -27,7 +45,18 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content={description} />
+    <meta name="description" content={searchDescription} />
+    <meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OpenLearning" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={searchDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={searchDescription} />
+    {breadcrumbData && <script type="application/ld+json" set:html={serializedBreadcrumbData} />}
     <link rel="icon" href={siteUrl("/favicon.svg?v=ol3")} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={siteUrl("/openlearning-touch-icon.png?v=ol2")} sizes="180x180" />
     <title>{title}</title>

@@ -16,7 +16,7 @@ const project = getProject(path.projectSlug);
 const pathLessons = path.lessonSlugs.map((slug) => lessons.find((lesson) => lesson.slug === slug)).filter((lesson) => lesson !== undefined);
 ---
 
-<SiteLayout title={`${path.title} · OpenLearning`} description={path.description}>
+<SiteLayout title={`${path.title} | OpenLearning`} description={path.description} breadcrumbs={[{ label: "Courses", href: "/paths/" }, { label: path.title }]}>
   <div class="shell course-overview">
     <Breadcrumbs items={[{ label: "Courses", href: "/paths/" }, { label: path.title }]} />
     <header class="course-intro">

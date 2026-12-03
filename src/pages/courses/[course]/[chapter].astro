@@ -5,6 +5,7 @@ import ReadingNavigation from '../../../components/ReadingNavigation.astro';
 import { starterChapters, curriculumCourses, courseChapters, courseQuestions, type StarterChapter } from '../../../data/library';
 import { siteUrl } from '../../../utils/paths';
 import { repositoryUrl } from '../../../data/community';
+import { compactCourseLabel, contextualTitle } from '../../../utils/seo';
 export function getStaticPaths() { return starterChapters.map(chapter => ({ params: { course: chapter.courseId, chapter: chapter.id }, props: { chapter } })); }
 const { chapter } = Astro.props as { chapter: StarterChapter };
 const course = curriculumCourses.find(course => course.id === chapter.courseId)!;
@@ -15,7 +16,7 @@ const chapterPosition = courseTopics.findIndex(item => item.id === chapter.id);
 const previous = siblings[position - 1], next = siblings[position + 1];
 const minutes = Math.max(3, Math.ceil(chapter.sections.flatMap(section => section.paragraphs).join(' ').split(/\s+/).length / 180));
 ---
-<SiteLayout title={`${chapter.title} · OpenLearning`} description={chapter.summary}>
+<SiteLayout title={contextualTitle(chapter.title, compactCourseLabel(course.id, course.title))} description={chapter.summary} breadcrumbs={[{ label: 'Courses', href: '/paths/' }, { label: course.title, href: `/courses/${course.id}/` }, { label: chapter.title }]}>
   <div class="shell course-overview research-course reading-workspace" data-reading-workspace data-reading-progress-id={`chapter-${chapter.id}`}>
     <Breadcrumbs items={[{ label: 'Courses', href: '/paths/' }, { label: course.title, href: `/courses/${course.id}/` }, { label: chapter.title }]} />
     <div class="research-layout reading-layout">

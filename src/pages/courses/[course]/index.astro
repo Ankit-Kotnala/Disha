@@ -4,6 +4,7 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import StudyGuideCard from '../../../components/StudyGuideCard.astro';
 import { curriculumCourses, courseChapters, courseResources, courseGuides, courseQuestions, plannedLessonCount, type CurriculumCourse } from '../../../data/library';
 import { siteUrl } from '../../../utils/paths';
+import { courseTopicLabel } from '../../../utils/seo';
 export function getStaticPaths() { return curriculumCourses.map(course => ({ params: { course: course.id }, props: { course } })); }
 const { course } = Astro.props as { course: CurriculumCourse };
 const chapters = courseChapters(course.id), resources = courseResources(course.id), guides = courseGuides(course.id), questions = courseQuestions(course.id);
@@ -12,7 +13,7 @@ const firstTopic = course.modules[0]?.lessons[0];
 const firstWrittenChapter = firstTopic && chapters.find(chapter => chapter.id === firstTopic.id);
 const startHref = firstWrittenChapter ? siteUrl(`/courses/${course.id}/${firstWrittenChapter.id}/`) : firstTopic ? `${siteUrl(`/courses/${course.id}/`)}#chapter-${firstTopic.id}` : siteUrl(`/courses/${course.id}/`);
 ---
-<SiteLayout title={`${course.title} · OpenLearning`} description={course.description}>
+<SiteLayout title={`${courseTopicLabel(course.id, course.title)} course | OpenLearning`} description={course.description} breadcrumbs={[{ label: 'Courses', href: '/paths/' }, { label: course.title }]}>
   <div class="shell course-overview research-course" data-library-course>
     <Breadcrumbs items={[{ label: 'Courses', href: '/paths/' }, { label: course.title }]} />
     <header class="course-intro">
