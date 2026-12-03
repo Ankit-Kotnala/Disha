@@ -21,15 +21,19 @@ function renderProgress(): void {
     const lessons = (container.dataset.lessonSlugs ?? "").split(",").filter(Boolean);
     const completed = lessons.filter((slug) => progress.completedLessons.includes(slug)).length;
     const next = lessons.find((slug) => !progress.completedLessons.includes(slug));
-    const started = progress.startedPaths.includes(container.dataset.pathSlug ?? "") || completed > 0;
+    const pathSlug = container.dataset.pathSlug ?? "";
+    const remembered = progress.pathProgress[pathSlug];
+    const resume = remembered && lessons.includes(remembered) && !progress.completedLessons.includes(remembered) ? remembered : undefined;
+    const started = progress.startedPaths.includes(pathSlug) || completed > 0 || Boolean(remembered);
     const action = container.querySelector<HTMLAnchorElement>("[data-start-path]");
     const progressView = container.querySelector<HTMLElement>("[data-path-progress-view]");
     const note = container.querySelector<HTMLElement>("[data-path-complete-note]");
     if (action) {
       const done = lessons.length > 0 && completed === lessons.length;
       const previewComplete = done && container.dataset.pathStatus === "preview";
-      action.href = siteUrl(previewComplete ? `/learn/${lessons[0]}/` : done ? `/projects/${container.dataset.projectSlug}/` : `/learn/${next ?? lessons[0]}/`);
-      action.textContent = previewComplete ? "Review lessons" : done ? "Go to project" : started ? "Continue learning" : container.dataset.pathStatus === "preview" ? "Start learning" : "Start this course";
+      const target = resume ?? next ?? remembered ?? lessons[0];
+      action.href = siteUrl(previewComplete ? `/learn/${lessons[0]}/` : done ? `/projects/${container.dataset.projectSlug}/` : target ? `/learn/${target}/` : `/paths/${pathSlug}/`);
+      action.textContent = previewComplete ? "Review lessons" : done ? "Go to project" : started ? "Resume learning" : container.dataset.pathStatus === "preview" ? "Start learning" : "Start this course";
       action.dataset.pathComplete = String(done);
     }
     if (progressView) {

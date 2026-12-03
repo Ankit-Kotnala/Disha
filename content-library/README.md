@@ -7,6 +7,7 @@ This directory stores original curriculum plans, original draft chapters, an ext
 - `resources.json`: authoritative external references, including book rights notes.
 - `study-guides.json`: downloadable original PDFs and editable source locations.
 - `questions.json`: original MCQs, stable answer IDs, explanations, difficulty, primary sources, and review status.
+- `question-expansions.json`: compact authored question packs. The shared question-bank helper expands these into the same question records used by the site and MongoDB importer.
 
 Original instructional text follows [CC BY-SA 4.0](../CONTENT_LICENSE.md). Third-party resources retain their own licenses; the catalog grants no additional rights to mirror them.
 
@@ -22,7 +23,7 @@ The first importer command is a dry run. The apply command reads `MONGODB_URI` p
 
 Keep canonical edits in these source files, then import again. PDFs are stored under `public/study-guides`, not as database binaries. The application renders the registry at build time, so reading remains fast and works on GitHub Pages even if MongoDB is temporarily unavailable.
 
-The reading desk supports chapter/section navigation, text size, focus mode, and explicit chapter completion. Practice is one question at a time, with subject/difficulty filters, feedback after checking, retries, and a missed-question view. Attempts stay in account-isolated browser storage; successful questions and chapter completion use the existing account progress sync. The current attempt itself does not yet sync between devices.
+The reading desk supports chapter/section navigation, text size, focus mode, and explicit chapter completion. Practice is one question at a time, with subject/difficulty filters, feedback after checking, retries, and a missed-question view. The question bank combines the original records with course-specific authored packs; each added question carries a linked reference, explanation, and stable generated ID. Attempts stay in account-isolated browser storage; successful questions and chapter completion use the existing account progress sync. The current attempt itself does not yet sync between devices.
 
 Study books are authored in `study-guides/books/*.json` and rendered into PDF and responsive HTML with `npm run guides:generate`. The catalog records actual content/page metrics and source, render, and PDF hashes. `npm run guides:check` verifies that committed artifacts match their sources. Full structured book records are also imported into `learning_study_books`; the public reading experience remains static.
 

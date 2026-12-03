@@ -1,6 +1,7 @@
 import { readFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { expandQuestionPacks } from '../src/utils/question-bank.mjs';
 
 export const libraryRoot = new URL('../', import.meta.url);
 const sources = {
@@ -33,7 +34,29 @@ export async function loadLibrary() {
     library[key] = records;
     files[key] = { path: 'content-library/' + name, sha256: createHash('sha256').update(raw).digest('hex') };
   }
+  const expansionPath = 'content-library/question-expansions.json';
+  const expansionRaw = await readFile(new URL(expansionPath, libraryRoot), 'utf8');
+  const expansionData = JSON.parse(expansionRaw);
+  ensure(expansionData.schemaVersion === 1 && expansionData.editorialNote && Array.isArray(expansionData.questionPacks), 'question-expansions.json must contain versioned questionPacks');
   const courseIds = new Set(library.curriculum.map(course => course.id));
+  for (const pack of expansionData.questionPacks) {
+    ensure(courseIds.has(pack.courseId), 'question pack has invalid course ' + pack.courseId);
+    ensure(pack.reference?.label && url(pack.reference.url) && Array.isArray(pack.questions), pack.courseId + ': invalid question pack reference or question list');
+    for (const [index, question] of pack.questions.entries()) {
+      ensure(Array.isArray(question) && question.length === 6, pack.courseId + ': malformed question ' + (index + 1));
+      const [topic, difficulty, prompt, answer, distractors, explanation] = question;
+      ensure(topic?.trim() && prompt?.trim() && answer?.trim() && explanation?.trim(), pack.courseId + ': incomplete question ' + (index + 1));
+      ensure(['Beginner', 'Intermediate', 'Advanced'].includes(difficulty), pack.courseId + ': invalid difficulty on question ' + (index + 1));
+      ensure(Array.isArray(distractors) && distractors.length === 3 && distractors.every(item => typeof item === 'string' && item.trim()) && new Set([answer, ...distractors]).size === 4, pack.courseId + ': question needs four distinct answer choices ' + (index + 1));
+    }
+  }
+  const expandedQuestions = expandQuestionPacks(expansionData.questionPacks);
+  library.questions = [...library.questions, ...expandedQuestions];
+  files.questionExpansions = { path: expansionPath, sha256: createHash('sha256').update(expansionRaw).digest('hex') };
+  files.questions = {
+    path: files.questions.path + ' + ' + files.questionExpansions.path,
+    sha256: createHash('sha256').update(files.questions.sha256 + files.questionExpansions.sha256).digest('hex'),
+  };
   const plans = [];
   for (const course of library.curriculum) {
     ensure(course.modules?.length && course.prerequisites && course.outcomes?.length, course.id + ': incomplete curriculum');
@@ -62,7 +85,10 @@ export async function loadLibrary() {
     ensure(url(resource.url) && resource.courseIds?.length && resource.courseIds.every(id => courseIds.has(id)), resource.id + ': invalid resource');
     ensure(resource.rightsNote && resource.redistribution, resource.id + ': missing rights information');
   }
+  const questionIds = new Set();
   for (const question of library.questions) {
+    ensure(validId(question.id) && !questionIds.has(question.id), 'questions: invalid or duplicate id ' + question.id);
+    questionIds.add(question.id);
     ensure(courseIds.has(question.courseId), question.id + ': invalid question course');
     ensure(typeof question.topic === 'string' && question.topic.trim(), question.id + ': missing topic');
     ensure(['Beginner', 'Intermediate', 'Advanced'].includes(question.difficulty), question.id + ': invalid difficulty');
@@ -77,7 +103,7 @@ export async function loadLibrary() {
     const bytes = await readFile(new URL('public' + guide.href, libraryRoot));
     ensure(bytes.subarray(0, 5).toString() === '%PDF-', guide.id + ': invalid PDF');
   }
-  return { ...library, plans, files, counts: { courses: library.curriculum.length, lessonPlans: plans.length, starterDrafts: library.drafts.length, resources: library.resources.length, studyGuides: library.guides.length, questions: library.questions.length } };
+  return { ...library, plans, files, counts: { courses: library.curriculum.length, lessonPlans: plans.length, starterDrafts: library.drafts.length, resources: library.resources.length, studyGuides: library.guides.length, questions: library.questions.length, addedQuestions: expandedQuestions.length } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

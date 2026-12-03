@@ -6,36 +6,36 @@ Reference counts per subject include shared resources. The totals row counts dis
 
 | Subject | Modules | Planned topics | Starter chapters | MCQs | References | Study guide |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Python and practical programming | 6 | 20 | 3 | 6 | 9 | [PDF · 88 pages](../../public/study-guides/python-study-guide.pdf) |
-| Java foundations | 7 | 20 | 3 | 6 | 6 | [PDF · 94 pages](../../public/study-guides/java-study-guide.pdf) |
-| Modern C++ foundations | 7 | 20 | 3 | 6 | 5 | [PDF · 72 pages](../../public/study-guides/cpp-study-guide.pdf) |
-| AWS cloud foundations | 5 | 20 | 2 | 6 | 10 | [PDF · 80 pages](../../public/study-guides/aws-study-guide.pdf) |
-| System design fundamentals | 5 | 20 | 2 | 6 | 15 | [PDF · 79 pages](../../public/study-guides/system-design-study-guide.pdf) |
-| Object-oriented design | 5 | 18 | 2 | 6 | 7 | [PDF · 76 pages](../../public/study-guides/oop-study-guide.pdf) |
-| Computer networks | 5 | 20 | 2 | 6 | 7 | [PDF · 80 pages](../../public/study-guides/computer-networks-study-guide.pdf) |
-| Operating systems | 5 | 19 | 2 | 6 | 5 | [PDF · 80 pages](../../public/study-guides/operating-systems-study-guide.pdf) |
-| Data structures and algorithms | 6 | 21 | 1 | 6 | 3 | Planned |
-| SQL and relational databases | 7 | 20 | 1 | 6 | 6 | Planned |
-| Git and Linux workflow | 7 | 19 | 1 | 6 | 8 | Planned |
-| Web development foundations | 6 | 20 | 1 | 6 | 10 | Planned |
-| Defensive security foundations | 6 | 20 | 1 | 6 | 6 | Planned |
-| C programming | 5 | 15 | 1 | 3 | 5 | Planned |
-| JavaScript and TypeScript | 5 | 15 | 1 | 3 | 5 | Planned |
-| React | 4 | 12 | 1 | 3 | 5 | Planned |
-| Node.js | 5 | 15 | 1 | 3 | 5 | Planned |
-| Rust | 4 | 12 | 1 | 3 | 5 | Planned |
-| Go | 4 | 12 | 1 | 3 | 5 | Planned |
-| Computer architecture | 5 | 15 | 1 | 3 | 5 | Planned |
-| Compilers and language implementation | 4 | 12 | 1 | 3 | 5 | Planned |
-| Containers and Kubernetes | 5 | 15 | 1 | 3 | 5 | Planned |
-| DevOps and observability | 4 | 12 | 1 | 3 | 5 | Planned |
-| Distributed systems | 4 | 12 | 1 | 3 | 5 | Planned |
-| Data engineering | 4 | 12 | 1 | 3 | 5 | Planned |
-| Machine learning | 5 | 15 | 1 | 3 | 5 | Planned |
-| Generative AI | 4 | 12 | 1 | 3 | 5 | Planned |
-| Software testing | 4 | 12 | 1 | 3 | 5 | Planned |
-| Computing history | 4 | 12 | 1 | 3 | 5 | Planned |
-| **Total · 29 subjects** | 147 | 467 | 40 | 126 | 142 unique | 8 PDFs |
+| Python and practical programming | 6 | 20 | 3 | 14 | 9 | [PDF · 88 pages](../../public/study-guides/python-study-guide.pdf) |
+| Java foundations | 7 | 20 | 3 | 14 | 6 | [PDF · 94 pages](../../public/study-guides/java-study-guide.pdf) |
+| Modern C++ foundations | 7 | 20 | 3 | 14 | 5 | [PDF · 72 pages](../../public/study-guides/cpp-study-guide.pdf) |
+| AWS cloud foundations | 5 | 20 | 2 | 14 | 10 | [PDF · 80 pages](../../public/study-guides/aws-study-guide.pdf) |
+| System design fundamentals | 5 | 20 | 2 | 14 | 15 | [PDF · 79 pages](../../public/study-guides/system-design-study-guide.pdf) |
+| Object-oriented design | 5 | 18 | 2 | 14 | 7 | [PDF · 76 pages](../../public/study-guides/oop-study-guide.pdf) |
+| Computer networks | 5 | 20 | 2 | 14 | 7 | [PDF · 80 pages](../../public/study-guides/computer-networks-study-guide.pdf) |
+| Operating systems | 5 | 19 | 2 | 14 | 5 | [PDF · 80 pages](../../public/study-guides/operating-systems-study-guide.pdf) |
+| Data structures and algorithms | 6 | 21 | 1 | 14 | 3 | Planned |
+| SQL and relational databases | 7 | 20 | 1 | 14 | 6 | Planned |
+| Git and Linux workflow | 7 | 19 | 1 | 14 | 8 | Planned |
+| Web development foundations | 6 | 20 | 1 | 14 | 10 | Planned |
+| Defensive security foundations | 6 | 20 | 1 | 14 | 6 | Planned |
+| C programming | 5 | 15 | 1 | 11 | 5 | Planned |
+| JavaScript and TypeScript | 5 | 15 | 1 | 11 | 5 | Planned |
+| React | 4 | 12 | 1 | 11 | 5 | Planned |
+| Node.js | 5 | 15 | 1 | 11 | 5 | Planned |
+| Rust | 4 | 12 | 1 | 11 | 5 | Planned |
+| Go | 4 | 12 | 1 | 11 | 5 | Planned |
+| Computer architecture | 5 | 15 | 1 | 11 | 5 | Planned |
+| Compilers and language implementation | 4 | 12 | 1 | 11 | 5 | Planned |
+| Containers and Kubernetes | 5 | 15 | 1 | 11 | 5 | Planned |
+| DevOps and observability | 4 | 12 | 1 | 11 | 5 | Planned |
+| Distributed systems | 4 | 12 | 1 | 11 | 5 | Planned |
+| Data engineering | 4 | 12 | 1 | 11 | 5 | Planned |
+| Machine learning | 5 | 15 | 1 | 11 | 5 | Planned |
+| Generative AI | 4 | 12 | 1 | 11 | 5 | Planned |
+| Software testing | 4 | 12 | 1 | 11 | 5 | Planned |
+| Computing history | 4 | 12 | 1 | 11 | 5 | Planned |
+| **Total · 29 subjects** | 147 | 467 | 40 | 358 | 142 unique | 8 PDFs |
 
 ## Subject sequences
 

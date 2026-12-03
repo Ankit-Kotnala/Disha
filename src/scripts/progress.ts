@@ -2,7 +2,11 @@ import { readSession } from "./auth-state";
 
 export type LearnerProgress = {
   lastLesson?: string;
+  lastLibraryCourse?: string;
+  lastLearningKind?: "path" | "library";
   startedPaths: string[];
+  pathProgress: Record<string, string>;
+  libraryProgress: Record<string, string>;
   completedLessons: string[];
   savedLessons: string[];
   completedChallenges: string[];
@@ -17,6 +21,8 @@ export const accountProgressKey = (id: string) => "openlearning:progress:" + enc
 const accountMetaKey = (id: string) => "openlearning:sync:" + encodeURIComponent(id);
 const emptyProgress: LearnerProgress = {
   startedPaths: [],
+  pathProgress: {},
+  libraryProgress: {},
   completedLessons: [],
   savedLessons: [],
   completedChallenges: [],
@@ -30,6 +36,8 @@ export function freshProgress(): LearnerProgress {
   return {
     ...emptyProgress,
     startedPaths: [],
+    pathProgress: {},
+    libraryProgress: {},
     completedLessons: [],
     savedLessons: [],
     completedChallenges: [],
@@ -80,6 +88,7 @@ export function hasGuestProgress(): boolean {
   const progress = readGuestProgress();
   return Boolean(progress.lastLesson || progress.startedPaths.length || progress.completedLessons.length
     || progress.savedLessons.length || progress.completedChallenges.length || progress.completedProjects.length
+    || Object.keys(progress.pathProgress).length || Object.keys(progress.libraryProgress).length
     || Object.keys(progress.projectChecks).length || Object.keys(progress.reflections).length);
 }
 
@@ -97,7 +106,11 @@ export function importGuestProgress(): boolean {
   }
   writeProgress({
     lastLesson: current.lastLesson ?? guest.lastLesson,
+    lastLibraryCourse: current.lastLibraryCourse ?? guest.lastLibraryCourse,
+    lastLearningKind: current.lastLearningKind ?? guest.lastLearningKind,
     startedPaths: union(current.startedPaths, guest.startedPaths),
+    pathProgress: { ...guest.pathProgress, ...current.pathProgress },
+    libraryProgress: { ...guest.libraryProgress, ...current.libraryProgress },
     completedLessons: union(current.completedLessons, guest.completedLessons),
     savedLessons: union(current.savedLessons, guest.savedLessons),
     completedChallenges: union(current.completedChallenges, guest.completedChallenges),
@@ -145,9 +158,18 @@ export function writeAccountProgress(id: string, value: unknown, meta: SyncMeta)
 function sanitizeProgress(value: unknown): LearnerProgress {
   if (!value || typeof value !== "object" || Array.isArray(value)) return freshProgress();
   const record = value as Record<string, unknown>;
+  const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const slugMap = (input: unknown): Record<string, string> => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+    return Object.fromEntries(Object.entries(input).filter(([key, item]) => slug.test(key) && typeof item === "string" && slug.test(item)));
+  };
   return {
     lastLesson: typeof record.lastLesson === "string" ? record.lastLesson : undefined,
+    lastLibraryCourse: typeof record.lastLibraryCourse === "string" && slug.test(record.lastLibraryCourse) ? record.lastLibraryCourse : undefined,
+    lastLearningKind: record.lastLearningKind === "path" || record.lastLearningKind === "library" ? record.lastLearningKind : undefined,
     startedPaths: stringArray(record.startedPaths),
+    pathProgress: slugMap(record.pathProgress),
+    libraryProgress: slugMap(record.libraryProgress),
     completedLessons: stringArray(record.completedLessons),
     savedLessons: stringArray(record.savedLessons),
     completedChallenges: stringArray(record.completedChallenges),
@@ -188,9 +210,23 @@ export function addProgressItem(field: "startedPaths" | "completedLessons" | "co
 
 export function setLastLesson(lessonSlug: string, pathSlug: string): void {
   const progress = readProgress();
-  const changed = progress.lastLesson !== lessonSlug || !progress.startedPaths.includes(pathSlug);
+  const changed = progress.lastLesson !== lessonSlug || progress.pathProgress[pathSlug] !== lessonSlug
+    || progress.lastLearningKind !== "path" || !progress.startedPaths.includes(pathSlug);
   if (!progress.startedPaths.includes(pathSlug)) progress.startedPaths.push(pathSlug);
   progress.lastLesson = lessonSlug;
+  progress.pathProgress[pathSlug] = lessonSlug;
+  progress.lastLearningKind = "path";
+  if (changed) writeProgress(progress);
+}
+
+export function setLastLibraryLesson(courseId: string, lessonSlug: string): void {
+  const progress = readProgress();
+  const changed = progress.lastLibraryCourse !== courseId
+    || progress.libraryProgress[courseId] !== lessonSlug
+    || progress.lastLearningKind !== "library";
+  progress.lastLibraryCourse = courseId;
+  progress.libraryProgress[courseId] = lessonSlug;
+  progress.lastLearningKind = "library";
   if (changed) writeProgress(progress);
 }
 

@@ -32,6 +32,18 @@ export const searchEntries = [
     search: `${topic.name} ${topic.category} ${topic.description}`.toLowerCase(),
   })),
   ...curriculumCourses.map(course => ({ title: course.title, description: course.description, type: 'Library', href: `/courses/${course.id}/`, context: 'Curriculum & references', external: false, search: [course.title,course.description, ...course.modules.flatMap(module => module.lessons.map(lesson => lesson.title))].join(' ').toLowerCase() })),
-  ...starterChapters.map(chapter => ({ title: chapter.title, description: chapter.summary, type: 'Chapter', href: `/courses/${chapter.courseId}/${chapter.id}/`, context: 'Community draft', external: false, search: [chapter.title,chapter.summary,chapter.courseId,...chapter.objectives].join(' ').toLowerCase() })),
+  ...curriculumCourses.flatMap(course => course.modules.flatMap(module => module.lessons.map(lesson => {
+    const chapter = starterChapters.find(item => item.courseId === course.id && item.id === lesson.id);
+    const description = chapter?.summary ?? lesson.practice;
+    return {
+      title: lesson.title,
+      description,
+      type: chapter ? 'Chapter' : 'Course lesson',
+      href: `/courses/${course.id}/${lesson.id}/`,
+      context: `${course.title} · ${module.title}`,
+      external: false,
+      search: [course.title, module.title, lesson.title, description, ...lesson.objectives, lesson.practice].join(' ').toLowerCase(),
+    };
+  }))),
   ...studyGuides.map(guide => ({ title: guide.title, description: guide.description, type: 'PDF', href: guide.href, context: 'Downloadable study guide', external: false, search: [guide.title,guide.courseId,'pdf study guide notes download'].join(' ').toLowerCase() })),
 ];

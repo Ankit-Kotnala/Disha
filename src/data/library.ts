@@ -3,6 +3,8 @@ import draftData from '../../content-library/lesson-drafts.json';
 import resourceData from '../../content-library/resources.json';
 import guideData from '../../content-library/study-guides.json';
 import questionData from '../../content-library/questions.json';
+import questionExpansionData from '../../content-library/question-expansions.json';
+import { expandQuestionPacks } from '../utils/question-bank.mjs';
 import type { PracticeQuestion } from '../utils/practice-model';
 
 export type CurriculumLesson = { id: string; title: string; objectives: string[]; practice: string; referenceUrls: string[]; status: 'planned' };
@@ -21,7 +23,10 @@ export const curriculumCourses = records<CurriculumCourse>(curriculumData, 'cour
 export const starterChapters = records<StarterChapter>(draftData, 'lessons');
 export const learningResources = records<LearningResource>(resourceData, 'resources');
 export const studyGuides = records<StudyGuide>(guideData, 'guides');
-export const questionBank = records<PracticeQuestion>(questionData, 'questions');
+export const questionBank = [
+  ...records<PracticeQuestion>(questionData, 'questions'),
+  ...expandQuestionPacks(questionExpansionData.questionPacks),
+];
 export const courseQuestions = (courseId: string) => questionBank.filter(question => question.courseId === courseId);
 export const courseChapters = (courseId: string) => starterChapters.filter(chapter => chapter.courseId === courseId);
 export const courseResources = (courseId: string) => learningResources.filter(resource => resource.courseIds.includes(courseId));

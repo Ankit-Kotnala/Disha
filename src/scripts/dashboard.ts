@@ -61,15 +61,18 @@ if (modelElement && root) {
     const saveNote = root.querySelector<HTMLElement>("[data-current-save]");
     if (saveNote) saveNote.textContent = readSession() ? "Account progress" : "Stored on this device";
     const lastLesson = progress.lastLesson ? byLesson.get(progress.lastLesson) : undefined;
-    const currentPath = (lastLesson && model.paths.find((path) => path.slug === lastLesson.pathSlug))
+    const inferredPath = (lastLesson && model.paths.find((path) => path.slug === lastLesson.pathSlug))
       ?? [...progress.startedPaths].reverse().map((slug) => model.paths.find((path) => path.slug === slug)).find(Boolean)
       ?? [...progress.completedLessons].reverse().map((slug) => {
         const lesson = byLesson.get(slug);
         return lesson ? model.paths.find((path) => path.slug === lesson.pathSlug) : undefined;
       }).find(Boolean);
+    const rememberedLibrary = model.libraries.find(course => course.id === progress.lastLibraryCourse);
     const latestChapter = [...progress.completedLessons].reverse().find(id => id.startsWith('chapter-'));
-    const currentLibrary = model.libraries.find(course => course.chapters.some(chapter => chapter.id === latestChapter))
+    const inferredLibrary = model.libraries.find(course => course.chapters.some(chapter => chapter.id === latestChapter))
       ?? model.libraries.find(course => course.questions.some(id=>progress.completedChallenges.includes(id)));
+    const currentPath = progress.lastLearningKind === 'library' ? undefined : inferredPath;
+    const currentLibrary = progress.lastLearningKind === 'library' ? rememberedLibrary ?? inferredLibrary : currentPath ? undefined : inferredLibrary;
 
     const title = root.querySelector<HTMLElement>("[data-current-title]");
     const description = root.querySelector<HTMLElement>("[data-current-description]");
@@ -83,8 +86,12 @@ if (modelElement && root) {
 
     const completedCount = currentPath?.lessonSlugs.filter((slug) => progress.completedLessons.includes(slug)).length ?? 0;
     const nextLesson = currentPath?.lessonSlugs.find((slug) => !progress.completedLessons.includes(slug));
+    const rememberedPathLesson = currentPath ? progress.pathProgress[currentPath.slug] : undefined;
+    const resumePathLesson = rememberedPathLesson && currentPath?.lessonSlugs.includes(rememberedPathLesson) && !progress.completedLessons.includes(rememberedPathLesson)
+      ? byLesson.get(rememberedPathLesson)
+      : undefined;
     const shouldResumeLast = Boolean(lastLesson && currentPath?.lessonSlugs.includes(lastLesson.slug) && !progress.completedLessons.includes(lastLesson.slug));
-    const lessonToResume = shouldResumeLast ? lastLesson : nextLesson ? byLesson.get(nextLesson) : undefined;
+    const lessonToResume = resumePathLesson ?? (shouldResumeLast ? lastLesson : nextLesson ? byLesson.get(nextLesson) : undefined);
     const percent = currentPath ? Math.round((completedCount / Math.max(1, currentPath.lessonSlugs.length)) * 100) : 0;
     if (currentPath) {
       if (title) title.textContent = currentPath.title;
@@ -102,16 +109,20 @@ if (modelElement && root) {
     } else if (currentLibrary) {
       const read = currentLibrary.chapters.filter(chapter=>progress.completedLessons.includes(chapter.id)).length;
       const next = currentLibrary.chapters.find(chapter=>!progress.completedLessons.includes(chapter.id));
+      const rememberedId = progress.libraryProgress[currentLibrary.id];
+      const remembered = currentLibrary.chapters.find(chapter => chapter.id === `chapter-${rememberedId}`);
+      const resume = remembered && !progress.completedLessons.includes(remembered.id) ? remembered : undefined;
+      const target = resume ?? next ?? remembered ?? currentLibrary.chapters[0];
       const percentage = Math.round(read / Math.max(1,currentLibrary.chapters.length) * 100);
       if (title) title.textContent = currentLibrary.title;
       if (label) label.textContent = 'YOUR SUBJECT LIBRARY';
-      if (description) description.textContent = next ? `Continue with “${next.title}”.` : 'You’ve read the available chapters. Put the concepts into practice.';
-      if (link) { link.href = siteUrl(next?.href ?? `/practice/?course=${currentLibrary.id}`); link.textContent = next ? 'Continue reading' : 'Practise questions'; }
+      if (description) description.textContent = target ? `Continue with “${target.title}”.` : 'You’ve read the available lessons. Put the concepts into practice.';
+      if (link) { link.href = siteUrl(target?.href ?? `/practice/?course=${currentLibrary.id}`); link.textContent = target ? 'Resume course' : 'Practise questions'; }
       if (progressBox) progressBox.hidden = false;
       if (fill) fill.style.width = percentage + '%';
       if (track) track.setAttribute('aria-valuenow',String(percentage));
       if (percentText) percentText.textContent = percentage + '%';
-      if (countText) countText.textContent = read + (read === 1 ? ' expanded chapter read' : ' expanded chapters read');
+      if (countText) countText.textContent = `${read} of ${currentLibrary.chapters.length} lessons`;
     } else {
       if (title) title.textContent = "Choose your first course.";
       if (label) label.textContent = "READY WHEN YOU ARE";
