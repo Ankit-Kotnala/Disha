@@ -1,6 +1,7 @@
 ---
 import { searchEntries } from "../data/search";
 import { siteUrl } from "../utils/paths";
+import { canonicalUrl, metaDescription } from "../utils/seo";
 import { ClientRouter } from "astro:transitions";
 import AccountDialog from "../components/AccountDialog.astro";
 import "../styles/transitions.css";
@@ -13,6 +14,9 @@ const introTopics = ["Python", "JavaScript", "Databases & SQL"].filter((title) =
 );
 const searchPrompt = "Search what you want to learn";
 const searchPrompts = [searchPrompt, ...introTopics.map((title) => `Search ${title}`)];
+const pageTitle = "OpenLearning | Free, Open-Source Tech Learning";
+const pageDescription = metaDescription("OpenLearning is a free, open-source technology learning library. Explore programming, computer science, cloud, AI, practice questions, and community-built study guides.");
+const canonical = canonicalUrl("/");
 // Do not let content containing "</script>" escape the JSON script element.
 const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
 ---
@@ -23,11 +27,21 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Search free, community-built lessons, courses, and topics." />
+    <meta name="description" content={pageDescription} />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OpenLearning" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
     <link rel="icon" href={siteUrl("/openlearning-icon-32.png?v=ol2")} type="image/png" sizes="32x32" />
     <link rel="icon" href={siteUrl("/favicon.svg?v=ol2")} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={siteUrl("/openlearning-touch-icon.png?v=ol2")} sizes="180x180" />
-    <title>OpenLearning — Search the learning library</title>
+    <title>{pageTitle}</title>
     <ClientRouter />
     <script>import "../scripts/transitions.ts"; import "../scripts/cloud-sync.ts"; import "../scripts/account-navigation.ts";</script>
     <script is:inline data-astro-rerun>

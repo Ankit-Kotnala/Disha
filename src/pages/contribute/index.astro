@@ -2,13 +2,81 @@
 import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { repositoryUrl, contributionGuideUrl } from "../../data/community";
+
+const issueUrl = `${repositoryUrl}/issues/new`;
+const contentLicenseUrl = `${repositoryUrl}/blob/main/CONTENT_LICENSE.md`;
 ---
 
-<SiteLayout title="Contribute · OpenLearning" description="Help improve a lesson, share an example, or suggest a new topic on GitHub.">
-  <section class="contribute-hero"><div class="shell contribute-hero-grid"><div><p class="community-kicker">BUILT BY PEOPLE WHO LEARN</p><h1>Share what helped<br />you understand.</h1><p>Every clear explanation, correction, and example can help someone else. OpenLearning grows through contributions from developers at every stage.</p><div class="contribute-hero-actions"><a class="button button-dark" href={repositoryUrl} target="_blank" rel="noreferrer">Explore the repository</a><a class="button button-outline" href={contributionGuideUrl} target="_blank" rel="noreferrer">Read the GitHub guide</a></div></div><div class="contribute-hero-note"><span aria-hidden="true">&#123; + &#125;</span><strong>A small change can make a big difference.</strong><p>You don’t have to be an expert. If you found a better way to explain something, someone else may need it too.</p></div></div></section>
-  <section class="community-section"><div class="shell contribution-layout"><div>
-    <div class="contribution-intro"><p class="community-kicker">HOW IT WORKS</p><h2>From an idea to a shared lesson.</h2><p>Contributions are reviewed on GitHub. Once a change is merged and the site is rebuilt, it becomes part of the library.</p></div>
-    <div class="contribution-process"><article><span class="process-icon">⌕</span><div><h3>Find a place to help</h3><p>Choose a lesson and use <strong>Edit this lesson</strong> to change its file. You can clarify a paragraph, add an example, fix an error, or start a new lesson.</p><a href={siteUrl("/paths/")}>Browse lessons</a></div></article><article><span class="process-icon">&#123;&#125;</span><div><h3>Open a pull request</h3><p>Use GitHub’s editor for a small change, or fork and run the project locally. Describe what you changed and why so reviewers can help.</p><a href={contributionGuideUrl} target="_blank" rel="noreferrer">See the contribution steps</a></div></article><article><span class="process-icon">✳</span><div><h3>Add your name</h3><p>Add your name and GitHub handle to the lesson’s <code>contributors</code> list. After the pull request is merged and deployed, your credit appears on the lesson and in the contributor directory.</p><a href={siteUrl("/contributors/")}>View contributors</a></div></article></div>
-    <div class="contribution-callout"><h2>Not ready to edit?</h2><p>Tell us what is confusing or what topic you would like to see. An issue is a useful contribution too.</p><a class="button button-outline" href={`${repositoryUrl}/issues/new`} target="_blank" rel="noreferrer">Suggest an improvement</a></div>
-  </div><aside class="contribution-aside"><div><p class="community-kicker">WAYS TO HELP</p><ul><li>Explain an idea in another way</li><li>Share a working code example</li><li>Fix a typo or outdated detail</li><li>Add links to trusted references</li><li>Make the site more accessible</li><li>Propose a new topic</li></ul></div><div><p class="community-kicker">OUR APPROACH</p><p>Be kind, explain your reasoning, and welcome questions. Learning is a shared process.</p></div><a href={siteUrl("/about/")}>More about OpenLearning</a></aside></div></section>
+<SiteLayout
+  title="Contribute to OpenLearning | Improve Free Tech Lessons"
+  description="Help improve OpenLearning’s free technology lessons. Suggest a clearer explanation, fix an error, add an example, or contribute code on GitHub."
+>
+  <section class="contribute-hero">
+    <div class="shell contribute-hero-grid">
+      <div>
+        <p class="community-kicker">LEARN TOGETHER</p>
+        <h1>A free learning library, built together.</h1>
+        <p>
+          Learn technology at your own pace. When an explanation is unclear or incomplete, help make it better for the
+          next learner.
+        </p>
+        <div class="contribute-hero-actions">
+          <a class="button button-dark" href={siteUrl("/paths/")}>Explore lessons</a>
+          <a class="button button-outline" href={issueUrl} target="_blank" rel="noreferrer">Suggest an improvement</a>
+        </div>
+      </div>
+      <div class="contribute-hero-note">
+        <span class="contribution-note-label">EVERYONE CAN HELP</span>
+        <strong>No expert status or coding required.</strong>
+        <p>A useful question, correction, or clearer example is a contribution.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="community-section contribution-page" aria-labelledby="contribute-heading">
+    <div class="shell contribution-overview">
+      <div class="contribution-section-heading">
+        <div>
+          <p class="community-kicker">HOW TO TAKE PART</p>
+          <h2 id="contribute-heading">Notice something. Share it. Improve it together.</h2>
+        </div>
+        <p>Small contributions help keep learning clear, practical, and free for everyone.</p>
+      </div>
+
+      <ol class="contribution-flow">
+        <li><span>01</span><div><h3>Notice</h3><p>Find a confusing, outdated, or missing explanation.</p></div></li>
+        <li><span>02</span><div><h3>Share</h3><p>Tell us what would have helped. No code needed.</p></div></li>
+        <li><span>03</span><div><h3>Improve</h3><p>Work with the community to make the lesson clearer.</p></div></li>
+      </ol>
+
+      <section class="contribution-ideas" aria-labelledby="contribution-ideas-heading">
+        <h2 id="contribution-ideas-heading">A good place to start</h2>
+        <ul>
+          <li>Explain an idea more clearly</li>
+          <li>Correct an error or outdated detail</li>
+          <li>Add an example, question, or trusted reference</li>
+          <li>Report a site issue or suggest a topic</li>
+        </ul>
+      </section>
+
+      <details class="contribution-details">
+        <summary>What happens after I contribute?</summary>
+        <div>
+          <p>Suggestions and changes are reviewed on GitHub. You can open an issue with an idea, or edit a lesson and submit a pull request. Maintainers may ask questions before merging a change.</p>
+          <p>If you want credit, add your name and GitHub handle to the lesson. Published lesson credits also appear in the <a href={siteUrl("/contributors/")}>contributor directory</a>.</p>
+          <a href={contributionGuideUrl} target="_blank" rel="noreferrer">Read the contribution guide <span aria-hidden="true">↗</span></a>
+        </div>
+      </details>
+
+      <details class="contribution-details">
+        <summary>How is contributed work shared?</summary>
+        <div>
+          <p>OpenLearning’s platform code uses the MIT License. Original learning content uses CC BY-SA 4.0. Only submit work you created or have permission to share.</p>
+          <p class="contribution-license-links"><a href={`${repositoryUrl}/blob/main/LICENSE`} target="_blank" rel="noreferrer">Read the code license <span aria-hidden="true">↗</span></a><a href={contentLicenseUrl} target="_blank" rel="noreferrer">Read the learning content license <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </details>
+
+      <p class="contribution-closing">Read freely. Learn at your own pace. Help the next person understand.</p>
+    </div>
+  </section>
 </SiteLayout>

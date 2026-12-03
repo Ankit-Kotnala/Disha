@@ -4,7 +4,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import { searchEntries as results } from "../../data/search";
 ---
 
-<SiteLayout title="Search the library · OpenLearning" description="Search technology lessons, courses, and topics.">
+<SiteLayout title="Search the library · OpenLearning" description="Search technology lessons, courses, and topics." noindex={true}>
   <section class="library-page shell" data-filter-page data-filter-match="words" data-filter-sort="relevance">
     <div class="library-heading">
       <p class="library-kicker">The library / Search</p>

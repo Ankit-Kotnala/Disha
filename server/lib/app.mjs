@@ -37,10 +37,15 @@ async function readJson(request) {
   }
 }
 
-export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySession, store, emailAuth, googleEnabled = true }) {
+export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySession, store, emailAuth, githubAuth, googleEnabled = true }) {
   return async function handle(request) {
+    const requestUrl = new URL(request.url);
+    const path = requestUrl.pathname.replace(/\/+$/, "");
     const origin = request.headers.get("origin");
-    if (origin && !allowedOrigins.includes(origin)) return response({ error: "Origin not allowed." }, 403, { Vary: "Origin" });
+    const githubCallback = path === "/api/auth/github/callback" && request.method === "GET";
+    // OAuth callbacks are cross-site top-level navigations. Their state cookie
+    // and client-held nonce validate the flow instead of the CORS origin.
+    if (origin && !allowedOrigins.includes(origin) && !githubCallback) return response({ error: "Origin not allowed." }, 403, { Vary: "Origin" });
     const cors = {
       ...(origin ? { "Access-Control-Allow-Origin": origin } : {}),
       "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
@@ -50,9 +55,16 @@ export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySe
     if (request.method === "OPTIONS") return response(null, 204, cors);
 
     try {
-      const path = new URL(request.url).pathname.replace(/\/+$/, "");
+      if (path === "/api/auth/github/start" && request.method === "GET") {
+        if (!githubAuth?.enabled) return response({ error: "GitHub sign-in is not configured." }, 503, cors);
+        return githubAuth.start(request);
+      }
+      if (path === "/api/auth/github/callback" && request.method === "GET") {
+        if (!githubAuth?.enabled) return response({ error: "GitHub sign-in is not configured." }, 503, cors);
+        return githubAuth.finish(request);
+      }
       if (path === "/api/auth" && request.method === "GET") {
-        return response({ google: googleEnabled, email: Boolean(emailAuth) }, 200, cors);
+        return response({ google: googleEnabled, email: Boolean(emailAuth), github: Boolean(githubAuth?.enabled) }, 200, cors);
       }
       if (path === "/api/auth" && request.method === "POST") {
         const body = await readJson(request);

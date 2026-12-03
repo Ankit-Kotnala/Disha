@@ -3,15 +3,15 @@ import { siteUrl } from "../../utils/paths";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import TopicCard from "../../components/TopicCard.astro";
 import { topics as existingTopics, type Level, type ContentStatus } from "../../data/learning";
-import { curriculumCourses, courseChapters, courseQuestions } from '../../data/library';
+import { curriculumCourses, courseQuestions, plannedLessonCount } from '../../data/library';
 const topics = [
-  ...curriculumCourses.map(course => ({ name: course.title, category: course.category, level: course.level as Level, status: 'preview' as ContentStatus, description: `${course.description} ${courseChapters(course.id).length} draft chapters · ${courseQuestions(course.id).length} practice questions.`, courseHref: `/courses/${course.id}/` })),
+  ...curriculumCourses.map(course => ({ name: course.title, category: course.category, level: course.level as Level, status: 'preview' as ContentStatus, description: `${course.description} ${plannedLessonCount(course)} chapters · ${courseQuestions(course.id).length} practice questions.`, courseHref: `/courses/${course.id}/` })),
   ...existingTopics.filter(topic => topic.name === 'AI foundations' || topic.name === 'Mobile development'),
 ];
 const categories = [...new Set(topics.map((topic) => topic.category))];
 ---
 
-<SiteLayout title="Topics · OpenLearning" description="Browse the technology library and explore courses, lessons, and references.">
+<SiteLayout title="Technology Topics: Python, Cloud, AI & More | OpenLearning" description="Explore free technology topics including Python, Java, C++, web development, databases, cloud computing, AI, computer science, and DevOps.">
   <section class="library-page shell" data-filter-page data-filter-match="words" data-filter-sort="relevance">
     <div class="library-heading">
       <p class="library-kicker">The library <span aria-hidden="true">/</span> Topics</p>

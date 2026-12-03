@@ -26,6 +26,73 @@ export const googleConfigured = Boolean(accountConfigured && /^[a-z0-9_-]+\.apps
 let status: SyncStatus = readSession() ? "checking" : "signed-out";
 let timer: number | undefined;
 let saving = false;
+const githubStateKey = "openlearning:github-state:v1";
+const githubNoticeKey = "openlearning:github-notice:v1";
+
+export function beginGitHubSignIn(): void {
+  const origin = apiOrigin();
+  if (!origin) throw new Error("The account service is unavailable.");
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  const state = btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  sessionStorage.setItem(githubStateKey, state);
+  const start = new URL("/api/auth/github/start", origin);
+  start.searchParams.set("state", state);
+  window.location.assign(start.href);
+}
+
+export function takeGitHubAuthNotice(): string {
+  try {
+    const notice = sessionStorage.getItem(githubNoticeKey) ?? "";
+    sessionStorage.removeItem(githubNoticeKey);
+    return notice;
+  } catch { return ""; }
+}
+
+function restoreGitHubSessionFromRedirect(): void {
+  const fragment = window.location.hash;
+  if (!fragment) return;
+  const params = new URLSearchParams(fragment.slice(1));
+  const state = params.get("github_state");
+  const error = params.get("github_error");
+  if (!state && !error) return;
+
+  // The session token is short-lived and arrives in the URL fragment so it is
+  // never sent in an HTTP request. Remove it before any other page code runs.
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  let expected = "";
+  try {
+    expected = sessionStorage.getItem(githubStateKey) ?? "";
+    sessionStorage.removeItem(githubStateKey);
+  } catch { /* Storage can be unavailable in hardened browser contexts. */ }
+  const notice = (text: string) => {
+    try { sessionStorage.setItem(githubNoticeKey, text); } catch { /* Best effort only. */ }
+  };
+  if (!state || !expected || state !== expected) {
+    notice("GitHub sign-in could not be verified. Please try again.");
+    return;
+  }
+  if (error) {
+    notice("GitHub sign-in was cancelled or could not be completed. Please try again.");
+    return;
+  }
+
+  const token = params.get("github_token") ?? "";
+  const user = {
+    id: params.get("github_id") ?? "",
+    name: params.get("github_name") ?? "",
+    email: params.get("github_email") ?? "",
+    picture: params.get("github_picture") ?? "",
+  };
+  if (!token || token.length > 8192 || !user.id || user.id.length > 200 || user.name.length > 120 || user.email.length > 254 || (user.picture && (!user.picture.startsWith("https://") || user.picture.length > 2048))) {
+    notice("GitHub returned an incomplete sign-in response. Please try again.");
+    return;
+  }
+  void establishSession(Promise.resolve({ token, user })).catch(() => {
+    notice("GitHub sign-in could not be completed. Please try again.");
+  });
+}
 
 function setStatus(next: SyncStatus) {
   status = next;
@@ -103,7 +170,7 @@ async function establishSession(sessionRequest: Promise<AccountSession>): Promis
   }
 }
 
-export async function accountCapabilities(): Promise<{ google: boolean; email: boolean }> {
+export async function accountCapabilities(): Promise<{ google: boolean; email: boolean; github: boolean }> {
   return request("/api/auth");
 }
 
@@ -224,4 +291,5 @@ window.addEventListener("storage", (event) => {
   const session = readSession();
   if (session && event.key?.startsWith("openlearning:")) scheduleSync();
 });
+restoreGitHubSessionFromRedirect();
 if (readSession() && accountConfigured) void refreshCloudProgress();

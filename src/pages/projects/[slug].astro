@@ -5,6 +5,7 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import ProjectCompletion from "../../components/ProjectCompletion.astro";
 import { getPath, projects } from "../../data/learning";
+import { contextualTitle } from "../../utils/seo";
 
 export function getStaticPaths() {
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
@@ -14,7 +15,7 @@ const { project } = Astro.props as { project: (typeof projects)[number] };
 const path = getPath(project.pathSlug);
 ---
 
-<SiteLayout title={`${project.title} · OpenLearning`} description={project.description}>
+<SiteLayout title={contextualTitle(project.title, "coding project")} description={project.description} breadcrumbs={[{ label: "Projects", href: "/projects/" }, { label: project.title }]}>
   <section class="page-hero"><div class="shell"><Breadcrumbs items={[{ label: "Projects", href: "/projects/" }, { label: project.title }]} /><StatusBadge status={project.status} label={project.status === "complete" ? "Ready to build" : undefined} /><h1>{project.title}</h1><p>{project.description}</p><div class="path-detail-meta"><span>{project.level}</span><span>{project.time}</span></div>{path && <div style="margin-top:17px"><a href={siteUrl(`/paths/${path.slug}/`)} class="text-link">Part of {path.title}</a></div>}</div></section>
   <section class="section"><div class="shell"><ProjectCompletion project={project} /></div></section>
 </SiteLayout>
