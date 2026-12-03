@@ -60,20 +60,9 @@ Publish programming and CS foundations first, then deeper projects, then advance
 
 ## Storage and delivery
 
-Git-backed JSON and lesson files are the reviewable source of truth. Astro builds the public site into static HTML for GitHub Pages. MongoDB stores a searchable editorial copy of the curriculum, drafts, source registry, and PDF metadata; the public reading experience does not depend on a database request on every visit.
+Git-backed JSON and lesson files are the reviewable source of truth. Astro builds the public site into static HTML for GitHub Pages. MongoDB is reserved for runtime account data: `users`, `progress`, `email_tokens`, and `auth_rate_limits`.
 
-The importer creates only these collections in `openlearning`:
-
-- `learning_courses`
-- `learning_lesson_plans`
-- `learning_lesson_drafts`
-- `learning_resources`
-- `learning_study_guides`
-- `learning_study_books`
-- `learning_questions`
-- `learning_imports`
-
-It upserts stable IDs, records source hashes and import provenance, verifies the imported IDs, and never deletes records or modifies users, sessions, or progress. PDF binaries stay in static storage; MongoDB stores their metadata and relative URLs. A later editorial tool can export approved changes back into a pull request, preserving the open-source review process.
+The `learning_*` MongoDB collections were an imported editorial mirror, but the current site and account API do not read them. Keep curriculum, questions, drafts, resources, and study-guide metadata in Git where changes can be reviewed and published with the site. The `server/scripts/cleanup-content-mirrors.mjs` utility inventories those eight exact collections by default; its apply mode first writes and verifies a private Extended JSON backup, then drops only those mirrors. It never targets account or progress data. A future editorial database should be introduced only alongside a feature that reads and maintains it.
 
 ## Quality checks and future work
 

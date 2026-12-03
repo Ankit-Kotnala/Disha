@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadLibrary } from '../scripts/library-data.mjs';
 
@@ -59,18 +59,18 @@ test('practice questions retain distinct options, explanations, primary referenc
   }
 });
 
-test('database import defaults to a credential-free dry run', () => {
+test('content mirror cleanup refuses to drop collections without explicit confirmation', () => {
   const env = { ...process.env };
   delete env.MONGODB_URI;
-  const summary = JSON.parse(execFileSync(process.execPath, ['server/scripts/import-library.mjs'], { cwd: root, env, encoding: 'utf8' }));
-  assert.equal(summary.mode, 'dry-run');
-  assert.ok(summary.collections.every(name => name.startsWith('learning_')));
-  assert.ok(summary.counts.lessonPlans >= 200);
+  const result = spawnSync(process.execPath, ['server/scripts/cleanup-content-mirrors.mjs', '--apply'], { cwd: root, env, encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Refusing to drop collections/);
+  assert.doesNotMatch(result.stderr, /MONGODB_URI|mongodb\+srv:/);
 });
 
-test('invalid database settings fail without printing credentials', () => {
+test('invalid cleanup database settings fail without printing credentials', () => {
   const marker = 'private-test-credential';
-  const result = spawnSync(process.execPath, ['server/scripts/import-library.mjs', '--apply'], { cwd: root, env: { ...process.env, MONGODB_URI: 'invalid://' + marker }, encoding: 'utf8' });
+  const result = spawnSync(process.execPath, ['server/scripts/cleanup-content-mirrors.mjs', '--apply', '--confirm-drop-learning-mirrors'], { cwd: root, env: { ...process.env, MONGODB_URI: 'invalid://' + marker }, encoding: 'utf8' });
   assert.equal(result.status, 1);
   assert.ok(!String(result.stdout + result.stderr).includes(marker));
   assert.equal(JSON.parse(result.stderr).status, 'failed');

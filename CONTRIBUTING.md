@@ -57,6 +57,12 @@ Lesson credit is maintained in lesson files; it is not automatically imported fr
 4. Run `npm run check` and `npm run build`. Use `npm run dev` to review the lesson in a browser.
 5. Open a pull request describing your change. Include links to primary sources when they support a factual claim, and explain or test code examples.
 
+## Announce new learning material
+
+When a substantial addition is published—such as a new chapter, practice set, project, or study guide—add a release note to `src/data/content-updates.ts` in the same pull request. Give it a permanent unique ID, the course ID, a short title and summary, the internal course or topic path, and the publication date (`YYYY-MM-DD`). The deployed site shows that note to learners who follow the course. Avoid announcements for routine typo or wording fixes.
+
+Learners can follow a course from its overview page. Their followed courses and read/unread state are stored in their existing account record, so this feature does not add another MongoDB collection. Signed-out preferences stay in that browser; they sync to the account after sign-in.
+
 Lessons can have any number of sections and paragraphs. Put an optional code example on each section using `code`; a top-level `code` field is also available. Objectives, prerequisites, sources, checks, and exercises are optional. Existing lessons demonstrate the optional `check` and `exercise` shapes. There is no required lesson length or locked reading order. The build checks lesson filenames and course references, checks answer indexes, and rejects duplicate or invalid contributor handles.
 
 ## Local development

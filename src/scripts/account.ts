@@ -154,6 +154,8 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
                 theme: "outline",
                 size: "large",
                 text: "continue_with",
+                shape: "rectangular",
+                logo_alignment: "center",
                 width,
               });
               renderedWidth = width;

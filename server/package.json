@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env dev.mjs",
     "init-db": "node --env-file-if-exists=.env scripts/init-db.mjs",
-    "import-library": "node --env-file-if-exists=.env scripts/import-library.mjs",
+    "cleanup-content-mirrors": "node --env-file-if-exists=.env scripts/cleanup-content-mirrors.mjs",
     "test": "node --test"
   },
   "dependencies": {
