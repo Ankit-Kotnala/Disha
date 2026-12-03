@@ -1,6 +1,17 @@
 import { cleanProgress, validateProgress } from "./validation.mjs";
 
 const MAX_BODY_BYTES = 256 * 1024;
+const CONTENT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function cleanNotificationSettings(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const lists = [value?.followedCourses, value?.readUpdateIds];
+  if (lists.some((items) => items !== undefined && (!Array.isArray(items) || items.length > 1000 || items.some((item) => typeof item !== "string" || item.length > 120 || !CONTENT_ID.test(item))))) return null;
+  return {
+    followedCourses: [...new Set(value.followedCourses ?? [])],
+    readUpdateIds: [...new Set(value.readUpdateIds ?? [])].slice(-1000),
+  };
+}
 
 function response(body, status, headers) {
   return new Response(body === null ? null : JSON.stringify(body), {
@@ -82,6 +93,17 @@ export function createApp({ allowedOrigins, verifyGoogle, issueSession, verifySe
         const user = await store.saveUser(identity);
         const token = await issueSession(user);
         return response({ token, user }, 200, cors);
+      }
+
+      if (path === "/api/notifications" && ["GET", "PUT"].includes(request.method)) {
+        const header = request.headers.get("authorization") ?? "";
+        const session = header.startsWith("Bearer ") ? await verifySession(header.slice(7)) : null;
+        if (!session || (store.sessionValid && !await store.sessionValid(session))) return response({ error: "Sign in to sync course updates." }, 401, cors);
+        if (request.method === "GET") return response(await store.getNotificationSettings(session.id), 200, cors);
+        const body = await readJson(request);
+        const settings = cleanNotificationSettings(body);
+        if (!settings) return response({ error: "The course update settings are invalid." }, 400, cors);
+        return response(await store.saveNotificationSettings(session.id, settings), 200, cors);
       }
 
       if (path === "/api/progress" && ["GET", "PUT"].includes(request.method)) {

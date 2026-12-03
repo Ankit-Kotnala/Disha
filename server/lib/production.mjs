@@ -57,6 +57,24 @@ const store = {
     const saved = await db.collection("users").findOne({ _id: user.id }, { projection: { sessionVersion: 1 } });
     return { ...user, sessionVersion: saved?.sessionVersion ?? 0 };
   },
+  async getNotificationSettings(id) {
+    const db = await database();
+    const user = await db.collection("users").findOne({ _id: id }, { projection: { notificationSettings: 1 } });
+    const settings = user?.notificationSettings;
+    return {
+      followedCourses: Array.isArray(settings?.followedCourses) ? settings.followedCourses : [],
+      readUpdateIds: Array.isArray(settings?.readUpdateIds) ? settings.readUpdateIds : [],
+      initialized: Boolean(settings && typeof settings === "object"),
+    };
+  },
+  async saveNotificationSettings(id, settings) {
+    const db = await database();
+    await db.collection("users").updateOne(
+      { _id: id },
+      { $set: { notificationSettings: { ...settings, updatedAt: new Date() } } },
+    );
+    return { ...settings, initialized: true };
+  },
   async sessionValid(session) {
     const db = await database();
     const user = await db.collection("users").findOne({ _id: session.id }, { projection: { sessionVersion: 1 } });

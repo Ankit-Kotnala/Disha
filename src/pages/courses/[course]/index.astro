@@ -19,7 +19,8 @@ const startHref = firstTopic ? siteUrl(`/courses/${course.id}/${firstTopic.id}/`
       <div class="course-intro-kicker"><span>{course.category}</span><span class="research-status">Learning library</span></div>
       <h1>{course.title}</h1><p class="course-description">{course.description}</p>
       <div class="course-details"><span>{course.level}</span><span>{chapterCount} chapters</span><span>{questions.length} practice questions</span><span>{resources.length} references</span></div>
-      <div class="path-action-row"><a class="button button-lime" data-library-continue href={startHref}>Start course</a><a class="button button-outline" href={siteUrl(`/practice/?course=${course.id}`)}>Practise questions</a>{course.id === 'python' && <a class="button button-outline" href={siteUrl('/paths/python-and-data-foundations/')}>Python guided lessons</a>}</div>
+      <div class="path-action-row"><a class="button button-lime" data-library-continue href={startHref}>Start course</a><button class="button button-outline course-follow-button" type="button" data-follow-course={course.id} aria-pressed="false">Notify me about updates</button><a class="button button-outline" href={siteUrl(`/practice/?course=${course.id}`)}>Practise questions</a>{course.id === 'python' && <a class="button button-outline" href={siteUrl('/paths/python-and-data-foundations/')}>Python guided lessons</a>}</div>
+      <p class="course-follow-note" data-follow-note={course.id} aria-live="polite">Get an in-app notice when new lessons or practice are added.</p>
       <p class="library-reading-progress" data-library-progress data-default-text={`${chapterCount} chapters across ${course.modules.length} modules`} aria-live="polite">{chapterCount} chapters across {course.modules.length} modules</p>
     </header>
     <div class="research-layout">

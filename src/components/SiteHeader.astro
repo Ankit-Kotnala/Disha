@@ -19,6 +19,17 @@ const isActive = (href: string) => pathname.startsWith(siteUrl(href)) || (href =
     </nav>
     <div class="header-actions">
       <a href={siteUrl("/search/")} class="header-search" aria-label="Search the library"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      <div class="notification-center" data-notification-center>
+        <button class="notification-trigger" type="button" data-notification-trigger aria-label="Course updates" aria-haspopup="true" aria-expanded="false" aria-controls="course-updates-panel">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="notification-count" data-notification-count hidden>0</span>
+        </button>
+        <section class="notification-panel" id="course-updates-panel" data-notification-panel aria-labelledby="course-updates-title" hidden>
+          <div class="notification-panel-heading"><div><p class="eyebrow">YOUR LIBRARY</p><h2 id="course-updates-title">Course updates</h2></div><button type="button" class="notification-mark-read" data-notification-mark-read hidden>Mark all read</button></div>
+          <div class="notification-list" data-notification-list aria-live="polite"></div>
+          <p class="notification-sync-note" data-notification-sync-note></p>
+        </section>
+      </div>
       <a href={siteUrl("/dashboard/")} class="header-text-link" data-open-learning hidden>My learning</a>
       <a href={siteUrl("/sign-in/")} class="header-text-link" data-account-link>Sign in</a>
       <details class="mobile-menu">
@@ -26,6 +37,7 @@ const isActive = (href: string) => pathname.startsWith(siteUrl(href)) || (href =
         <nav class="mobile-menu-panel" aria-label="Mobile navigation">
           {navItems.map((item) => <a href={siteUrl(item.href)} class:list={["nav-link", { active: isActive(item.href) }]}>{item.label}</a>)}
           <a href={siteUrl("/dashboard/")} class="nav-link" data-open-learning hidden>My learning</a>
+          <button class="mobile-notification-link" type="button" data-mobile-notifications>Course updates <span data-mobile-notification-count hidden>0</span></button>
           <a href={siteUrl("/sign-in/")} class="nav-link" data-account-link>Sign in</a>
           <a href={siteUrl("/about/")} class="nav-link">About</a>
         </nav>
