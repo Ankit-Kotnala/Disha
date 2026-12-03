@@ -8,12 +8,12 @@
   justify-content: center;
   padding: 24px;
   color: #29475e;
-  background: linear-gradient(110deg, #f2f8fd, #deedf9);
+  background: #fff;
   text-align: center;
 }
 
 .learning-loader-title { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; letter-spacing: -.025em; }
-.learning-loader-detail { margin: 9px 0 0; color: #456579; font-size: .95rem; }
+.learning-loader-detail { margin: 9px 0 0; color: #4b5f73; font-size: .95rem; }
 .learning-loader-progress {
   display: block;
   width: 44px;
@@ -31,7 +31,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition {
-    background: linear-gradient(135deg, #e9ebe4, #cfd8d1);
+    background: #fff;
   }
 
   ::view-transition-old(root) {

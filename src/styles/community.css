@@ -1,15 +1,15 @@
 /* The community library: clear reading, useful controls, and visible contribution. */
 :root {
-  --ink: #162334;
-  --ink-soft: #334458;
-  --muted: #5e6c7d;
-  --muted-light: #7a899a;
-  --paper: #f7f9fc;
-  --line: #dce3ec;
-  --line-dark: #c7d1df;
-  --accent: #3054bf;
-  --accent-deep: #213e9a;
-  --accent-wash: #edf2ff;
+  --ink: #202a34;
+  --ink-soft: #394652;
+  --muted: #626f7a;
+  --muted-light: #89939d;
+  --paper: #fff;
+  --line: #d8dfe5;
+  --line-dark: #c4cdd5;
+  --accent: #3b5c77;
+  --accent-deep: #2c4962;
+  --accent-wash: #eaf0f5;
   --shadow: 0 14px 34px rgba(23, 36, 61, .09);
 }
 body { font-size: 1rem; line-height: 1.65; }
@@ -17,7 +17,7 @@ body { font-size: 1rem; line-height: 1.65; }
 .site-header { background: #fff; }
 .header-inner { min-height: 72px; }
 .brand { gap: .65rem; font-size: 1.15rem; letter-spacing: -.045em; }
-.brand-mark { width: 34px; height: 34px; border-radius: 5px; background: #263f88; font-size: 1.05rem; }
+.brand-mark { width: 34px; height: 34px; border-radius: 5px; background: #3b5c77; font-size: 1.05rem; }
 .brand-light { color: #4a5a70; }
 .main-nav { gap: 1.8rem; }
 .nav-link { min-height: 72px; color: #435267; font-size: .875rem; font-weight: 600; }
@@ -69,14 +69,14 @@ body { font-size: 1rem; line-height: 1.65; }
 .community-popular a { color: #425b87; font-weight: 600; text-decoration: underline; text-decoration-color: #b1c2df; text-underline-offset: 3px; }
 .reading-preview { overflow: hidden; color: #ecf2fc; background: #15253b; border: 1px solid #263b55; border-radius: 7px; box-shadow: 0 20px 36px rgba(25, 43, 75, .16); }
 .reading-preview-header { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; color: #acbdd2; background: #1c304a; border-bottom: 1px solid #334963; font-size: .6875rem; font-weight: 750; letter-spacing: .08em; }
-.preview-file-icon { color: #8fc6c0; font: 700 .875rem/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0; }
+.preview-file-icon { color: #92aac3; font: 700 .875rem/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0; }
 .preview-file-name { margin-left: auto; color: #90a4bd; font: .75rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0; }
 .reading-preview-body { padding: 1.65rem 1.4rem 1.25rem; }
 .preview-topic { color: #a9c3e9; font-size: .75rem; font-weight: 700; letter-spacing: .07em; }
 .preview-topic span { padding-inline: .25rem; color: #7188a4; }
 .reading-preview-body h2 { margin: .5rem 0 .4rem; font-size: 1.75rem; letter-spacing: -.035em; line-height: 1.2; }
 .reading-preview-body > p { margin: 0; color: #b5c4d5; font-size: .9375rem; line-height: 1.65; }
-.reading-preview-body pre { overflow: auto; margin: 1.5rem 0 1.25rem; padding: 1rem 1.1rem; color: #d4eee5; background: #0d1c2e; border: 1px solid #2b4059; border-radius: 3px; font: .875rem/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.reading-preview-body pre { overflow: auto; margin: 1.5rem 0 1.25rem; padding: 1rem 1.1rem; color: #d5e1ed; background: #0d1c2e; border: 1px solid #2b4059; border-radius: 3px; font: .875rem/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .reading-preview-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; padding-top: 1rem; border-top: 1px solid #34475e; }
 .reading-preview-footer span { color: #aabbd0; font-size: .8125rem; }
 .reading-preview-footer a { color: #b5ccff; font-size: .875rem; font-weight: 700; }
@@ -101,7 +101,7 @@ body { font-size: 1rem; line-height: 1.65; }
 .course-open span:last-child { font-size: inherit; }
 .course-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 .skill-tags span { color: #52647a; background: #f0f3f8; }
-.status-complete { color: #286353; background: #e8f4ed; }
+.status-complete { color: #2b4560; background: #e9eef3; }
 .status-preview { color: #815e26; background: #f8f1e4; }
 .community-side-heading { display: flex; justify-content: space-between; align-items: center; padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
 .community-side-heading h2 { margin: 0; font-size: 1.125rem; letter-spacing: -.02em; }
