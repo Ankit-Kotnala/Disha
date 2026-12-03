@@ -4,7 +4,7 @@ import resourceData from '../../content-library/resources.json';
 import guideData from '../../content-library/study-guides.json';
 import questionData from '../../content-library/questions.json';
 import questionExpansionData from '../../content-library/question-expansions.json';
-import { expandQuestionPacks } from '../utils/question-bank.mjs';
+import { expandQuestionPacks, type QuestionPack } from '../utils/question-bank.mjs';
 import type { PracticeQuestion } from '../utils/practice-model';
 
 export type CurriculumLesson = { id: string; title: string; objectives: string[]; practice: string; referenceUrls: string[]; status: 'planned' };
@@ -23,9 +23,12 @@ export const curriculumCourses = records<CurriculumCourse>(curriculumData, 'cour
 export const starterChapters = records<StarterChapter>(draftData, 'lessons');
 export const learningResources = records<LearningResource>(resourceData, 'resources');
 export const studyGuides = records<StudyGuide>(guideData, 'guides');
+// JSON imports widen nested arrays, so restore the reviewed tuple contract here.
+// scripts/library-data.mjs validates the source data before production builds.
+const expandedQuestionPacks = questionExpansionData.questionPacks as unknown as QuestionPack[];
 export const questionBank = [
   ...records<PracticeQuestion>(questionData, 'questions'),
-  ...expandQuestionPacks(questionExpansionData.questionPacks),
+  ...expandQuestionPacks(expandedQuestionPacks),
 ];
 export const courseQuestions = (courseId: string) => questionBank.filter(question => question.courseId === courseId);
 export const courseChapters = (courseId: string) => starterChapters.filter(chapter => chapter.courseId === courseId);
