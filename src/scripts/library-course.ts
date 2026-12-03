@@ -5,6 +5,14 @@ onPageLoad(signal => {
   const root = document.querySelector<HTMLElement>('[data-library-course]');
   if (!root) return;
   const chapters = [...root.querySelectorAll<HTMLAnchorElement>('[data-library-chapter]')];
+  const revealHashTarget = () => {
+    if (!location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = document.getElementById(id);
+    const module = target?.closest<HTMLDetailsElement>('[data-curriculum-module]');
+    if (module) module.open = true;
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'center' }));
+  };
   const renderProgress = () => {
     const completed = readProgress().completedLessons;
     let read = 0;
@@ -12,13 +20,16 @@ onPageLoad(signal => {
       const done = completed.includes('chapter-' + chapter.dataset.libraryChapter);
       if (done) read++;
       const label = chapter.querySelector('[data-library-chapter-status]');
-      if (label) label.textContent = done ? 'Read ✓ · Community draft' : 'Ready to read · Community draft';
+      if (label) label.textContent = done ? 'Read ✓' : 'Expanded reading · Ready';
     });
     const target = chapters.find(chapter => !completed.includes('chapter-' + chapter.dataset.libraryChapter)) ?? chapters[0];
     const action = root.querySelector<HTMLAnchorElement>('[data-library-continue]');
-    if (action && target) { action.href = target.href; action.textContent = read === chapters.length ? 'Review chapters' : read ? 'Continue reading' : 'Start reading'; }
-    const progress = root.querySelector('[data-library-progress]');
-    if (progress) progress.textContent = read ? read + ' of ' + chapters.length + ' chapters read' : chapters.length + ' original draft chapters ready to read';
+    if (action && read) {
+      action.href = target?.href ?? chapters[0]?.href ?? action.href;
+      action.textContent = target ? 'Continue reading' : 'Review a chapter';
+    }
+    const progress = root.querySelector<HTMLElement>('[data-library-progress]');
+    if (progress) progress.textContent = read ? read + (read === 1 ? ' expanded chapter read' : ' expanded chapters read') : progress.dataset.defaultText ?? 'Choose a chapter to begin.';
   };
   const search = root.querySelector<HTMLInputElement>('[data-curriculum-search]');
   const modules = [...root.querySelectorAll<HTMLDetailsElement>('[data-curriculum-module]')];
@@ -41,5 +52,7 @@ onPageLoad(signal => {
   });
   window.addEventListener('dishastack:progress-change', renderProgress, { signal });
   window.addEventListener('openlearning:session-change', renderProgress, { signal });
+  window.addEventListener('hashchange', revealHashTarget, { signal });
   renderProgress();
+  revealHashTarget();
 });

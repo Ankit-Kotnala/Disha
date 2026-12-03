@@ -3,9 +3,10 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import PathCard from "../../components/PathCard.astro";
 import { paths } from "../../data/learning";
 import { siteUrl } from "../../utils/paths";
-import { curriculumCourses, starterChapters, questionBank, courseChapters, courseResources, courseQuestions, plannedLessonCount } from "../../data/library";
+import { curriculumCourses, questionBank, courseChapters, courseResources, courseQuestions, plannedLessonCount } from "../../data/library";
 const initialQuery = Astro.url.searchParams.get("q") ?? "";
 const categories = [...new Set([...paths.map(path=>path.category), ...curriculumCourses.map(course=>course.category)])].sort();
+const totalCourseChapters = curriculumCourses.reduce((total, course) => total + plannedLessonCount(course), 0);
 ---
 
 <SiteLayout title="Courses · OpenLearning" description="Choose a guided technology course and build a project as you learn.">
@@ -14,7 +15,7 @@ const categories = [...new Set([...paths.map(path=>path.category), ...curriculum
       <p class="library-kicker">The library <span aria-hidden="true">/</span> Courses</p>
       <h1>Explore courses</h1>
       <p>Start with a chapter, practise a concept, or follow a subject from the beginning.</p>
-      <div class="library-stat-line"><span>{curriculumCourses.length} subject libraries</span><span>{starterChapters.length} draft chapters</span><span>{questionBank.length} practice questions</span></div>
+      <div class="library-stat-line"><span>{curriculumCourses.length} subject libraries</span><span>{totalCourseChapters} course chapters</span><span>{questionBank.length} practice questions</span></div>
     </div>
     <form class="library-search-line" role="search" action={siteUrl("/paths/")} method="get">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.7" cy="10.7" r="6.7" stroke="currentColor" stroke-width="1.5"/><path d="m15.7 15.7 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -25,12 +26,12 @@ const categories = [...new Set([...paths.map(path=>path.category), ...curriculum
     <div class="library-filters">
       <label><span>Area</span><select data-filter-category aria-label="Filter by area"><option value="all">All areas</option>{categories.map(category=><option>{category}</option>)}</select></label>
       <label><span>Level</span><select data-filter-level aria-label="Filter by level"><option value="all">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
-      <label><span>Availability</span><select data-filter-status aria-label="Filter by content status"><option value="all">All content</option><option value="complete">Starter courses</option><option value="preview">Previews</option><option value="draft">Starter chapter libraries</option><option value="planned">Curriculum plans</option></select></label>
+      <label><span>Availability</span><select data-filter-status aria-label="Filter by content status"><option value="all">All content</option><option value="complete">Starter courses</option><option value="preview">Previews</option><option value="draft">Courses with expanded reading</option><option value="planned">Course chapter outlines</option></select></label>
       <span data-filter-count role="status" aria-live="polite">{paths.length + curriculumCourses.length} results</span>
     </div>
-    <div class="course-list path-grid">{paths.map((path) => <PathCard path={path} />)}{curriculumCourses.map(course => <article class="path-card research-course-card" data-filter-card data-title={course.title} data-category={course.category} data-search={[course.title, course.description, course.category, ...course.modules.flatMap(module => module.lessons.map(lesson => lesson.title))].join(' ').toLowerCase()} data-level={course.level} data-status={courseChapters(course.id).length ? 'draft' : 'planned'}><div class="course-main"><div class="course-label">{course.category} / Learning library</div><h3><a href={siteUrl(`/courses/${course.id}/`)} data-learning-transition={course.title}>{course.title}</a></h3><p>{course.description}</p><div class="library-card-counts"><span>{courseChapters(course.id).length} draft chapters</span><span>{courseQuestions(course.id).length} MCQs</span><span>{courseResources(course.id).length} references</span></div></div><div class="course-facts"><span>{plannedLessonCount(course)} topics planned</span></div><a class="course-open" href={siteUrl(`/courses/${course.id}/`)} data-learning-transition={course.title} aria-label={`Explore ${course.title}`}>Explore</a></article>)}</div>
+    <div class="course-list path-grid">{paths.map((path) => <PathCard path={path} />)}{curriculumCourses.map(course => <article class="path-card research-course-card" data-filter-card data-title={course.title} data-category={course.category} data-search={[course.title, course.description, course.category, ...course.modules.flatMap(module => module.lessons.map(lesson => lesson.title))].join(' ').toLowerCase()} data-level={course.level} data-status={courseChapters(course.id).length ? 'draft' : 'planned'}><div class="course-main"><div class="course-label">{course.category} / Learning library</div><h3><a href={siteUrl(`/courses/${course.id}/`)} data-learning-transition={course.title}>{course.title}</a></h3><p>{course.description}</p><div class="library-card-counts"><span>{plannedLessonCount(course)} chapters</span><span>{courseQuestions(course.id).length} MCQs</span><span>{courseResources(course.id).length} references</span></div></div><div class="course-facts"><span>{course.modules.length} modules</span></div><a class="course-open" href={siteUrl(`/courses/${course.id}/`)} data-learning-transition={course.title} aria-label={`Explore ${course.title}`}>Explore</a></article>)}</div>
     <div class="library-empty" data-filter-empty hidden><h2>No courses found.</h2><p>Try a broader search or clear the filters.</p><button type="button" data-filter-clear>Clear filters</button></div>
-    <p class="library-note course-preview-note">Preview courses contain sample material while their full lessons are being written.</p>
+    <p class="library-note course-preview-note">Every course lists its full chapter sequence. Chapters with expanded reading can be opened directly; outlines include goals, practice prompts, and references.</p>
   </section>
   <script>import "../../scripts/filters.ts";</script>
 </SiteLayout>

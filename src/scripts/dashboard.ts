@@ -111,7 +111,7 @@ if (modelElement && root) {
       if (fill) fill.style.width = percentage + '%';
       if (track) track.setAttribute('aria-valuenow',String(percentage));
       if (percentText) percentText.textContent = percentage + '%';
-      if (countText) countText.textContent = read + ' of ' + currentLibrary.chapters.length + ' draft chapters read';
+      if (countText) countText.textContent = read + (read === 1 ? ' expanded chapter read' : ' expanded chapters read');
     } else {
       if (title) title.textContent = "Choose your first course.";
       if (label) label.textContent = "READY WHEN YOU ARE";

@@ -412,10 +412,12 @@ body .site-header { background: #fff; border-bottom: 0; box-shadow: none; backdr
 .reading-sidebar { position: sticky; top: 96px; max-height: calc(100svh - 120px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 10px 0; border-right: 1px solid #dadee3; scrollbar-width: thin; }
 .reading-navigation { display: flex; flex-direction: column; gap: 3px; }
 .reading-navigation > strong { margin: 22px 0 7px; color: #495664; font-size: .8125rem; }
+.reading-navigation-module { display: grid; gap: 2px; margin-top: 12px; }
+.reading-navigation-module > strong { margin: 0 0 4px; color: #596675; font-size: .75rem; font-weight: 650; }
 .reading-navigation a { min-height: 40px; padding: 9px 10px; color: #4b5662; border-radius: 5px; font-size: .875rem; line-height: 1.5; }
 .reading-navigation a:hover, .reading-navigation a[aria-current] { color: #26384b; background: #e5eaef; }
 .reading-navigation .reading-course-back { padding-left: 0; color: #31465a; font-weight: 650; }
-.reading-chapter-link { display: flex; gap: 9px; align-items: baseline; }
+.reading-navigation .reading-chapter-link { display: flex; min-height: 34px; gap: 8px; align-items: baseline; padding: 7px 6px; font-size: .8125rem; }
 .reading-chapter-link > span { color: #707a83; font-size: .75rem; font-variant-numeric: tabular-nums; }
 .reading-navigation .reading-section-link { min-height: 36px; padding-block: 7px; font-size: .8125rem; }
 .reading-navigation .reading-practice-link { margin-top: 22px; border-top: 1px solid #dadee3; border-radius: 0; font-weight: 650; }

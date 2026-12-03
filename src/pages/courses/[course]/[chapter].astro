@@ -10,6 +10,8 @@ const { chapter } = Astro.props as { chapter: StarterChapter };
 const course = curriculumCourses.find(course => course.id === chapter.courseId)!;
 const siblings = courseChapters(course.id);
 const position = siblings.findIndex(item => item.id === chapter.id);
+const courseTopics = course.modules.flatMap(module => module.lessons);
+const chapterPosition = courseTopics.findIndex(item => item.id === chapter.id);
 const previous = siblings[position - 1], next = siblings[position + 1];
 const minutes = Math.max(3, Math.ceil(chapter.sections.flatMap(section => section.paragraphs).join(' ').split(/\s+/).length / 180));
 ---
@@ -17,8 +19,8 @@ const minutes = Math.max(3, Math.ceil(chapter.sections.flatMap(section => sectio
   <div class="shell course-overview research-course reading-workspace" data-reading-workspace data-reading-progress-id={`chapter-${chapter.id}`}>
     <Breadcrumbs items={[{ label: 'Courses', href: '/paths/' }, { label: course.title, href: `/courses/${course.id}/` }, { label: chapter.title }]} />
     <div class="research-layout reading-layout">
-      <aside class="reading-sidebar"><ReadingNavigation course={course} chapter={chapter} siblings={siblings} /></aside>
-      <details class="reading-mobile-navigation"><summary>Chapters & contents <span>{position + 1} of {siblings.length}</span></summary><ReadingNavigation course={course} chapter={chapter} siblings={siblings} /></details>
+      <aside class="reading-sidebar"><ReadingNavigation course={course} chapter={chapter} /></aside>
+      <details class="reading-mobile-navigation"><summary>Chapters & contents <span>Chapter {chapterPosition + 1} of {courseTopics.length}</span></summary><ReadingNavigation course={course} chapter={chapter} /></details>
       <article class="research-main research-article">
         <div class="reading-toolbar" aria-label="Reading controls">
           <span>{minutes} min read</span>
