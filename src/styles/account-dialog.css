@@ -7,18 +7,19 @@
   margin: auto;
   padding: 0;
   overflow-y: auto;
-  color: #2d4540;
-  background: #fbfcf9;
-  border: 1px solid #d4dfd7;
+  overflow-x: hidden;
+  color: #2e3944;
+  background: #fff;
+  border: 1px solid #d5dade;
   border-radius: 22px;
-  box-shadow: 0 28px 90px rgba(27, 49, 40, .2), 0 4px 16px rgba(27, 49, 40, .06);
+  box-shadow: 0 28px 90px rgba(28, 38, 48, .2), 0 4px 16px rgba(28, 38, 48, .06);
   font: 400 1rem/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .account-dialog:not([open]):not(.account-dialog-embedded) { display: none; }
 .account-dialog-embedded { position: relative; inset: auto; max-height: none; overflow: visible; margin: 48px auto; }
 .account-dialog::backdrop {
-  background: rgba(27, 43, 37, .26);
+  background: rgba(28, 35, 42, .26);
   opacity: 1;
   transition: opacity var(--account-exit-duration, .28s) ease;
 }
@@ -28,7 +29,7 @@
 .account-dialog [hidden] { display: none !important; }
 .account-dialog button, .account-dialog a { font: inherit; }
 .account-dialog a { text-decoration: none; }
-.account-dialog :focus-visible { outline: 2px solid #496d64; outline-offset: 3px; }
+.account-dialog :focus-visible { outline: 2px solid #4b5b6b; outline-offset: 3px; }
 
 .account-dialog-content { padding: 20px 38px 26px; }
 .account-dialog-header {
@@ -38,7 +39,7 @@
   gap: 16px;
   min-height: 40px;
 }
-.account-dialog-brand { color: #536f63; font-size: .875rem; font-weight: 700; letter-spacing: .02em; }
+.account-dialog-brand { color: #54616e; font-size: .875rem; font-weight: 700; letter-spacing: .02em; }
 .account-dialog-close {
   display: grid;
   flex: 0 0 auto;
@@ -46,42 +47,52 @@
   width: 40px;
   height: 40px;
   padding: 9px;
-  color: #526c62;
+  color: #535f6b;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 10px;
   cursor: pointer;
 }
-.account-dialog-close:hover { color: #24483d; background: #e9f0e8; border-color: #dce6dc; }
+.account-dialog-close:hover { color: #263646; background: #e8ecf0; border-color: #dce1e6; }
 .account-dialog-close svg { width: 20px; height: 20px; }
 .account-dialog-identity { display: grid; justify-items: center; gap: 10px; margin-top: -4px; text-align: center; }
-.account-dialog-identity img { display: block; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 6px 16px rgba(37, 76, 62, .13); }
-.account-dialog h2 { margin: 0; color: #203d35; font-size: clamp(1.45rem, 5vw, 1.65rem); font-weight: 680; letter-spacing: -.035em; line-height: 1.2; }
-.account-dialog-intro { max-width: 34ch; margin: 7px auto 17px; color: #60756b; font-size: 1rem; line-height: 1.5; text-align: center; }
+.account-dialog-identity img { display: block; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 6px 16px rgba(39, 56, 74, .13); }
+.account-dialog h2 { margin: 0; color: #212e3c; font-size: clamp(1.45rem, 5vw, 1.65rem); font-weight: 680; letter-spacing: -.035em; line-height: 1.2; }
+.account-dialog-intro { max-width: 34ch; margin: 7px auto 17px; color: #616a74; font-size: 1rem; line-height: 1.5; text-align: center; }
 .account-dialog-email { min-width: 0; margin: 0; padding: 0; border: 0; }
-.account-dialog-mode { display: flex; gap: 22px; margin: 0 0 14px; border-bottom: 1px solid #dce5dc; }
-.account-dialog-mode button { margin-bottom: -1px; padding: 0 0 9px; color: #667b70; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; font-size: .875rem !important; font-weight: 650 !important; }
-.account-dialog-mode button[aria-pressed="true"] { color: #254c40; border-bottom-color: #345e56; }
+.account-dialog-mode { display: flex; gap: 22px; margin: 0 0 14px; border-bottom: 1px solid #dce0e5; }
+.account-dialog-mode button { margin-bottom: -1px; padding: 0 0 9px; color: #67707a; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; font-size: .875rem !important; font-weight: 650 !important; }
+.account-dialog-mode button[aria-pressed="true"] { color: #27384a; border-bottom-color: #36495c; }
 .account-dialog-mode button:disabled { cursor: not-allowed; }
-.account-dialog-email:disabled .account-dialog-forgot, .account-dialog-email:disabled .account-dialog-password-toggle { color: #8c9c93; cursor: not-allowed; }
-.account-dialog-hint { margin: 0 0 12px; color: #60766b; font-size: .875rem; line-height: 1.5; }
+.account-dialog-email:disabled .account-dialog-forgot, .account-dialog-email:disabled .account-dialog-password-toggle { color: #8d949b; cursor: not-allowed; }
+.account-dialog-hint { margin: 0 0 12px; color: #616b75; font-size: .875rem; line-height: 1.5; }
 .account-dialog-field + .account-dialog-field { margin-top: 9px; }
 .account-dialog-field label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.account-dialog-input { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px; color: #81958a; background: #f1f5f0; border: 1px solid #dce5dc; border-radius: 8px; }
+.account-dialog-input { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px; color: #828b94; background: #f0f2f5; border: 1px solid #dce0e5; border-radius: 8px; }
 .account-dialog-input > svg, .account-dialog-password-toggle svg { flex: 0 0 18px; width: 18px; height: 18px; }
-.account-dialog-input input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 0; color: #526a5d; background: transparent; border: 0; font: inherit; font-size: 1rem; -webkit-text-fill-color: #526a5d; opacity: 1; }
-.account-dialog-input input::placeholder { color: #7f9186; -webkit-text-fill-color: #7f9186; opacity: 1; }
-.account-dialog-password-toggle { display: grid; flex: 0 0 26px; place-items: center; padding: 4px; color: #647c70; background: transparent; border: 0; cursor: pointer; }
-.account-dialog-forgot { display: block; margin: 7px 0 10px auto; padding: 0; color: #345e51; background: none; border: 0; cursor: pointer; font-size: .875rem !important; }
-.account-dialog-email-submit { width: 100%; min-height: 44px; padding: 0 16px; color: #fff; background: #345e51; border: 1px solid #345e51; border-radius: 8px; cursor: pointer; font-weight: 650 !important; }
-.account-dialog-email-submit:disabled, .account-dialog-email:disabled .account-dialog-email-submit { color: #e5ece6; background: #7f9488; border-color: #7f9488; cursor: not-allowed; }
-.account-dialog-email-submit:hover:enabled { background: #254c40; }
+.account-dialog-input input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 0; color: #535e69; background: transparent; border: 0; font: inherit; font-size: 1rem; -webkit-text-fill-color: #535e69; opacity: 1; }
+.account-dialog-input input::placeholder { color: #808890; -webkit-text-fill-color: #808890; opacity: 1; }
+.account-dialog-password-toggle { display: grid; flex: 0 0 26px; place-items: center; padding: 4px; color: #65707b; background: transparent; border: 0; cursor: pointer; }
+.account-dialog-forgot { display: block; margin: 7px 0 10px auto; padding: 0; color: #36495c; background: none; border: 0; cursor: pointer; font-size: .875rem !important; }
+.account-dialog-email-submit { width: 100%; min-height: 44px; padding: 0 16px; color: #fff; background: #36495c; border: 1px solid #36495c; border-radius: 8px; cursor: pointer; font-weight: 650 !important; }
+.account-dialog-email-submit:disabled, .account-dialog-email:disabled .account-dialog-email-submit { color: #e5e9ec; background: #808a93; border-color: #808a93; cursor: not-allowed; }
+.account-dialog-email-submit:hover:enabled { background: #27384a; }
 .account-dialog-forgot[hidden] + .account-dialog-email-submit { margin-top: 10px; }
-.account-dialog-availability { margin: 8px 0 0; color: #60766b; font-size: .875rem; line-height: 1.4; }
-.account-dialog-divider { display: flex; align-items: center; gap: 12px; margin: 15px 0 12px; color: #60766b; font-size: .875rem; white-space: nowrap; }
-.account-dialog-divider::before, .account-dialog-divider::after { flex: 1; height: 1px; background: #dfe7df; content: ""; }
-.account-dialog-google { min-height: 44px; }
-.account-dialog-google-loading { display: flex; align-items: center; justify-content: center; min-height: 44px; color: #60766b; background: #f6f8f4; border: 1px solid #dce5dc; border-radius: 7px; font-size: .875rem; }
+.account-dialog-availability { margin: 8px 0 0; color: #616b75; font-size: .875rem; line-height: 1.4; }
+.account-dialog-divider { display: flex; align-items: center; gap: 12px; margin: 15px 0 12px; color: #616b75; font-size: .875rem; white-space: nowrap; }
+.account-dialog-divider::before, .account-dialog-divider::after { flex: 1; height: 1px; background: #dfe3e7; content: ""; }
+.account-dialog-google { width: 100%; min-width: 0; min-height: 44px; overflow: hidden; border-radius: 7px; }
+.account-dialog-google > div,
+.account-dialog-google iframe {
+  display: block;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 44px !important;
+  max-height: 44px !important;
+  border: 0;
+}
+.account-dialog-google-loading { display: flex; align-items: center; justify-content: center; min-height: 44px; color: #616b75; background: #f4f6f8; border: 1px solid #dce0e5; border-radius: 7px; font-size: .875rem; }
 .account-dialog-google-placeholder {
   display: flex;
   align-items: center;
@@ -90,18 +101,18 @@
   width: min(100%, 400px);
   min-height: 44px;
   padding: 0 16px;
-  color: #60716a;
-  background: #f1f4ef;
-  border: 1px solid #d0dbd2;
+  color: #616870;
+  background: #f0f2f3;
+  border: 1px solid #d1d5da;
   border-radius: 6px;
   cursor: not-allowed;
   font-size: .9rem !important;
 }
 .account-dialog-google-placeholder svg { width: 18px; height: 18px; opacity: .7; }
-.account-dialog-unavailable p, .account-dialog-message { margin: 12px 0 0; color: #60766b; font-size: .875rem; line-height: 1.55; }
+.account-dialog-unavailable p, .account-dialog-message { margin: 12px 0 0; color: #616b75; font-size: .875rem; line-height: 1.55; }
 .account-dialog-message:empty { display: none; }
 .account-dialog-social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.account-dialog-social button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 8px; color: #74877b; background: #f6f8f4; border: 1px solid #dce5dc; border-radius: 7px; font-size: .875rem !important; }
+.account-dialog-social button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 8px; color: #757e86; background: #f4f6f8; border: 1px solid #dce0e5; border-radius: 7px; font-size: .875rem !important; }
 .account-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .account-dialog-button {
   display: inline-flex;
@@ -109,20 +120,20 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 17px;
-  color: #34544c;
+  color: #364452;
   background: transparent;
-  border: 1px solid #bacbc0;
+  border: 1px solid #bbc2ca;
   border-radius: 7px;
   cursor: pointer;
   font-size: .9rem !important;
   font-weight: 600 !important;
 }
-.account-dialog-button:hover { background: #edf3ec; }
-.account-dialog-primary { color: #fff !important; background: #345e56; border-color: #345e56; }
-.account-dialog-primary:hover { background: #274d45; }
-.account-dialog-note { margin-top: 22px; padding-top: 16px; color: #536963; border-top: 1px solid #dce5dc; font-size: .875rem; }
+.account-dialog-button:hover { background: #ecf0f3; }
+.account-dialog-primary { color: #fff !important; background: #36495c; border-color: #36495c; }
+.account-dialog-primary:hover { background: #293a4b; }
+.account-dialog-note { margin-top: 22px; padding-top: 16px; color: #545e68; border-top: 1px solid #dce0e5; font-size: .875rem; }
 .account-dialog-note p { margin: 0 0 9px; }
-.account-dialog-note button { margin: 0 12px 6px 0; padding: 0; color: #345e56; background: none; border: 0; cursor: pointer; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.account-dialog-note button { margin: 0 12px 6px 0; padding: 0; color: #36495c; background: none; border: 0; cursor: pointer; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 @starting-style {
   .account-dialog[open]::backdrop { opacity: 0; }
@@ -131,6 +142,12 @@
 @media (max-width: 480px) {
   .account-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); border-radius: 18px; }
   .account-dialog-content { padding: 16px 24px 22px; }
+}
+
+@media (max-width: 360px) {
+  .account-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .account-dialog-content { padding-inline: 18px; }
+  .account-dialog-mode { gap: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
