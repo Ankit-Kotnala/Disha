@@ -56,7 +56,7 @@
 .account-dialog-close:hover { color: #263646; background: #e8ecf0; border-color: #dce1e6; }
 .account-dialog-close svg { width: 20px; height: 20px; }
 .account-dialog-identity { display: grid; justify-items: center; gap: 10px; margin-top: -4px; text-align: center; }
-.account-dialog-identity img { display: block; width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 6px 16px rgba(39, 56, 74, .13); }
+.account-dialog-identity img { display: block; flex: 0 0 48px; width: 48px; height: 48px; aspect-ratio: 1; object-fit: cover; border-radius: 12px; box-shadow: 0 6px 16px rgba(39, 56, 74, .13); }
 .account-dialog h2 { margin: 0; color: #212e3c; font-size: clamp(1.45rem, 5vw, 1.65rem); font-weight: 680; letter-spacing: -.035em; line-height: 1.2; }
 .account-dialog-intro { max-width: 34ch; margin: 7px auto 17px; color: #616a74; font-size: 1rem; line-height: 1.5; text-align: center; }
 .account-dialog-email { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -81,10 +81,10 @@
 .account-dialog-availability { margin: 8px 0 0; color: #616b75; font-size: .875rem; line-height: 1.4; }
 .account-dialog-divider { display: flex; align-items: center; gap: 12px; margin: 15px 0 12px; color: #616b75; font-size: .875rem; white-space: nowrap; }
 .account-dialog-divider::before, .account-dialog-divider::after { flex: 1; height: 1px; background: #dfe3e7; content: ""; }
-.account-dialog-google { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 44px; overflow: visible; }
-.account-dialog-google > div { display: flex; justify-content: center; width: auto; max-width: 100%; min-width: 0; }
-.account-dialog-google iframe { display: block; box-sizing: border-box; width: auto; max-width: 100%; height: 44px; max-height: 44px; border: 0; }
-.account-dialog-google-loading { display: flex; align-items: center; justify-content: center; min-height: 44px; color: #616b75; background: #f4f6f8; border: 1px solid #dce0e5; border-radius: 7px; font-size: .875rem; }
+.account-dialog-google { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; min-width: 0; min-height: 48px; overflow: hidden; border-radius: 7px; }
+.account-dialog-google > div { display: block !important; flex: 0 1 400px; width: 100% !important; max-width: 400px; min-width: 0 !important; height: 48px; margin-inline: auto; overflow: hidden; }
+.account-dialog-google iframe { display: block; box-sizing: border-box; width: 100% !important; min-width: 0; max-width: 100%; height: 44px; max-height: 48px; border: 0; }
+.account-dialog-google-loading { display: flex; align-items: center; justify-content: center; width: min(100%, 400px); height: 48px; min-height: 48px; color: #616b75; background: #f4f6f8; border: 1px solid #dce0e5; border-radius: 7px; font-size: .875rem; }
 .account-dialog-google-placeholder {
   display: flex;
   align-items: center;

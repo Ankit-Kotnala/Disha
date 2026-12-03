@@ -4,7 +4,8 @@ import { readProgress } from './progress';
 onPageLoad(signal => {
   const root = document.querySelector<HTMLElement>('[data-library-course]');
   if (!root) return;
-  const chapters = [...root.querySelectorAll<HTMLAnchorElement>('[data-library-chapter]')];
+  const courseId = root.dataset.libraryCourse ?? '';
+  const lessons = [...root.querySelectorAll<HTMLAnchorElement>('[data-library-lesson]')];
   const revealHashTarget = () => {
     if (!location.hash) return;
     const id = decodeURIComponent(location.hash.slice(1));
@@ -14,22 +15,29 @@ onPageLoad(signal => {
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'center' }));
   };
   const renderProgress = () => {
-    const completed = readProgress().completedLessons;
+    const progressState = readProgress();
+    const completed = progressState.completedLessons;
     let read = 0;
-    chapters.forEach(chapter => {
-      const done = completed.includes('chapter-' + chapter.dataset.libraryChapter);
+    lessons.forEach(lesson => {
+      const lessonId = lesson.dataset.libraryLesson ?? '';
+      const done = completed.includes('chapter-' + lessonId);
       if (done) read++;
-      const label = chapter.querySelector('[data-library-chapter-status]');
-      if (label) label.textContent = done ? 'Read ✓' : 'Expanded reading · Ready';
+      const label = lesson.closest<HTMLElement>('[data-curriculum-topic]')?.querySelector<HTMLElement>('[data-library-lesson-status]');
+      if (label) label.textContent = done ? 'Read ✓' : label.dataset.expandedReading === 'true' ? 'Expanded reading · Ready' : 'Lesson guide · Ready';
     });
-    const target = chapters.find(chapter => !completed.includes('chapter-' + chapter.dataset.libraryChapter)) ?? chapters[0];
+    const rememberedId = progressState.libraryProgress[courseId];
+    const remembered = lessons.find(lesson => lesson.dataset.libraryLesson === rememberedId);
+    const rememberedDone = rememberedId ? completed.includes('chapter-' + rememberedId) : false;
+    const next = lessons.find(lesson => !completed.includes('chapter-' + lesson.dataset.libraryLesson));
+    const target = remembered && !rememberedDone ? remembered : next ?? remembered ?? lessons[0];
+    const started = Boolean(rememberedId) || read > 0;
     const action = root.querySelector<HTMLAnchorElement>('[data-library-continue]');
-    if (action && read) {
-      action.href = target?.href ?? chapters[0]?.href ?? action.href;
-      action.textContent = target ? 'Continue reading' : 'Review a chapter';
+    if (action && target) {
+      action.href = target.href;
+      action.textContent = read === lessons.length && lessons.length ? 'Review course' : started ? 'Resume course' : 'Start course';
     }
     const progress = root.querySelector<HTMLElement>('[data-library-progress]');
-    if (progress) progress.textContent = read ? read + (read === 1 ? ' expanded chapter read' : ' expanded chapters read') : progress.dataset.defaultText ?? 'Choose a chapter to begin.';
+    if (progress) progress.textContent = read ? `${read} of ${lessons.length} lessons completed` : progress.dataset.defaultText ?? 'Choose a lesson to begin.';
   };
   const search = root.querySelector<HTMLInputElement>('[data-curriculum-search]');
   const modules = [...root.querySelectorAll<HTMLDetailsElement>('[data-curriculum-module]')];
@@ -52,6 +60,7 @@ onPageLoad(signal => {
   });
   window.addEventListener('dishastack:progress-change', renderProgress, { signal });
   window.addEventListener('openlearning:session-change', renderProgress, { signal });
+  window.addEventListener('storage', renderProgress, { signal });
   window.addEventListener('hashchange', revealHashTarget, { signal });
   renderProgress();
   revealHashTarget();

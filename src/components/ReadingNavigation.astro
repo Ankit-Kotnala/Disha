@@ -1,15 +1,36 @@
 ---
-import { courseChapters, type CurriculumCourse, type StarterChapter } from '../data/library';
+import { type CurriculumCourse, type CurriculumLesson, type StarterChapter } from '../data/library';
 import { siteUrl } from '../utils/paths';
-interface Props { course: CurriculumCourse; chapter: StarterChapter }
-const { course, chapter } = Astro.props;
-const expandedChapterIds = new Set(courseChapters(course.id).map(item => item.id));
+
+interface Props {
+  course: CurriculumCourse;
+  lesson?: CurriculumLesson;
+  chapter?: StarterChapter;
+}
+
+const { course, lesson, chapter } = Astro.props;
 const courseTopics = course.modules.flatMap(module => module.lessons);
+const activeTopicId = lesson?.id ?? chapter?.id;
 ---
-<nav class="reading-navigation" aria-label="Reading navigation">
+
+<nav class="reading-navigation" aria-label="Course contents">
   <a class="reading-course-back" href={siteUrl(`/courses/${course.id}/`)}>{course.title} overview</a>
-  {course.modules.map(module => <div class="reading-navigation-module"><strong>{module.title}</strong>{module.lessons.map(lesson => { const index = courseTopics.findIndex(item => item.id === lesson.id); const hasExpandedReading = expandedChapterIds.has(lesson.id); const href = hasExpandedReading ? siteUrl(`/courses/${course.id}/${lesson.id}/`) : `${siteUrl(`/courses/${course.id}/`)}#chapter-${lesson.id}`; return <a class="reading-chapter-link" href={href} aria-current={lesson.id === chapter.id ? 'page' : undefined}><span>{String(index + 1).padStart(2,'0')}</span>{lesson.title}</a>; })}</div>)}
-  <strong>In this chapter</strong>
-  {chapter.sections.map((section,index) => <a class="reading-section-link" data-reading-section-link href={`#section-${index + 1}`}>{section.heading}</a>)}
+  {course.modules.map(module => <div class="reading-navigation-module">
+    <strong>{module.title}</strong>
+    {module.lessons.map(topic => <a class="reading-chapter-link" href={siteUrl(`/courses/${course.id}/${topic.id}/`)} aria-current={topic.id === activeTopicId ? 'page' : undefined}>
+      <span>{String(courseTopics.findIndex(item => item.id === topic.id) + 1).padStart(2,'0')}</span>{topic.title}
+    </a>)}
+  </div>)}
+  {chapter ? <>
+    <strong>In this chapter</strong>
+    {chapter.sections.map((section,index) => <a class="reading-section-link" data-reading-section-link href={`#section-${index + 1}`}>{section.heading}</a>)}
+    <a class="reading-section-link" data-reading-section-link href="#try-it">Try it yourself</a>
+    <a class="reading-section-link" data-reading-section-link href="#sources">References</a>
+  </> : <>
+    <strong>In this lesson</strong>
+    <a class="reading-section-link" data-reading-section-link href="#learning-goals">Learning goals</a>
+    <a class="reading-section-link" data-reading-section-link href="#practice">Practice</a>
+    <a class="reading-section-link" data-reading-section-link href="#sources">References</a>
+  </>}
   <a class="reading-practice-link" href={siteUrl(`/practice/?course=${course.id}`)}>Practise this subject</a>
 </nav>

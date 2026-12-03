@@ -120,14 +120,37 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
           },
         });
         let renderedWidth = 0;
+        let renderFrame = 0;
         const renderButton = () => {
-          // GIS caps its rendered button at 400px. Keep the iframe at the exact
-          // width GIS creates instead of stretching it and clipping its label.
-          const width = Math.max(200, Math.min(400, Math.floor(button.clientWidth)));
-          if (!width || width === renderedWidth || signal.aborted || !window.google?.accounts.id) return;
-          renderedWidth = width;
-          button.replaceChildren();
-          window.google.accounts.id.renderButton(button, { type: "standard", theme: "outline", size: "large", text: "continue_with", width });
+          if (renderFrame) window.cancelAnimationFrame(renderFrame);
+          renderFrame = window.requestAnimationFrame(() => {
+            renderFrame = 0;
+            if (signal.aborted || button.hidden || !button.isConnected || !window.google?.accounts.id) return;
+
+            // Measure after the dialog is visible. Measuring while hidden can
+            // return zero and leave GIS with its default-width iframe, which
+            // overflows the button on smaller screens.
+            const availableWidth = Math.floor(button.getBoundingClientRect().width);
+            if (availableWidth < 200) return;
+            const width = Math.min(400, availableWidth);
+            if (width === renderedWidth) return;
+
+            try {
+              button.replaceChildren();
+              window.google.accounts.id.renderButton(button, {
+                type: "standard",
+                theme: "outline",
+                size: "large",
+                text: "continue_with",
+                width,
+              });
+              renderedWidth = width;
+            } catch {
+              googleAvailable = false;
+              render();
+              if (!signal.aborted && message) message.textContent = "Google sign-in is unavailable. Please try again later.";
+            }
+          });
         };
         renderButton();
         if (typeof ResizeObserver !== "undefined") {
@@ -135,6 +158,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
           observer.observe(button);
           signal.addEventListener("abort", () => observer.disconnect(), { once: true });
         }
+        signal.addEventListener("abort", () => window.cancelAnimationFrame(renderFrame), { once: true });
         if (message) message.textContent = "";
       } catch {
         googleAvailable = false;
