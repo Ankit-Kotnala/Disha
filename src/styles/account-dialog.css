@@ -81,11 +81,13 @@
 .account-dialog-availability { margin: 8px 0 0; color: #616b75; font-size: .875rem; line-height: 1.4; }
 .account-dialog-divider { display: flex; align-items: center; gap: 12px; margin: 15px 0 12px; color: #616b75; font-size: .875rem; white-space: nowrap; }
 .account-dialog-divider::before, .account-dialog-divider::after { flex: 1; height: 1px; background: #dfe3e7; content: ""; }
-.account-dialog-providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
-.account-dialog-provider { min-width: 0; }
-.account-dialog-google { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; min-width: 0; min-height: 48px; overflow: hidden; border-radius: 7px; }
-.account-dialog-google > div { display: block !important; flex: 0 1 400px; width: 100% !important; max-width: 400px; min-width: 0 !important; height: 48px; margin-inline: auto; overflow: hidden; }
-.account-dialog-google iframe { display: block; box-sizing: border-box; width: 100% !important; min-width: 0; max-width: 100%; height: 44px; max-height: 48px; border: 0; }
+.account-dialog-providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; gap: 12px; align-items: start; }
+.account-dialog-provider { width: 100%; max-width: 400px; min-width: 0; }
+.account-dialog-google { display: grid; place-items: center; width: 100%; max-width: 400px; height: 48px; min-width: 0; min-height: 48px; overflow: visible; border-radius: 7px; }
+/* Google renders its button in a cross-origin iframe with provider-controlled
+   dimensions. Keep the host responsive, but never resize or crop that iframe. */
+.account-dialog-google > div { max-width: 100%; margin-inline: auto; }
+.account-dialog-google iframe { display: block; max-width: 100%; border: 0; }
 .account-dialog-google-loading { display: flex; align-items: center; justify-content: center; width: min(100%, 400px); height: 48px; min-height: 48px; color: #616b75; background: #f4f6f8; border: 1px solid #dce0e5; border-radius: 7px; font-size: .875rem; }
 .account-dialog-google-placeholder {
   display: flex;
@@ -107,7 +109,7 @@
 .account-dialog-message:empty { display: none; }
 .account-dialog-provider-status { margin: 8px 0 0; color: #616b75; font-size: .8125rem; line-height: 1.4; }
 .account-dialog-provider-status[hidden] { display: none !important; }
-.account-dialog-github { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-width: 0; min-height: 48px; padding: 8px 10px; color: #303942; background: #fff; border: 1px solid #c9d0d7; border-radius: 7px; cursor: pointer; font-size: .875rem !important; font-weight: 600 !important; }
+.account-dialog-github { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; max-width: 400px; min-width: 0; min-height: 48px; padding: 8px 10px; color: #303942; background: #fff; border: 1px solid #c9d0d7; border-radius: 7px; cursor: pointer; font-size: .875rem !important; font-weight: 600 !important; }
 .account-dialog-github:hover { background: #f5f7f8; border-color: #9aa5ae; }
 .account-dialog-github:disabled { color: #68727d; background: #f2f4f5; cursor: not-allowed; }
 .account-dialog-github svg { flex: 0 0 19px; width: 19px; height: 19px; }
