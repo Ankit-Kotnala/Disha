@@ -127,10 +127,11 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
             renderFrame = 0;
             if (signal.aborted || button.hidden || !button.isConnected || !window.google?.accounts.id) return;
 
-            // Measure after the dialog is visible. Measuring while hidden can
-            // return zero and leave GIS with its default-width iframe, which
-            // overflows the button on smaller screens.
-            const availableWidth = Math.floor(button.getBoundingClientRect().width);
+            // Use the layout width, not getBoundingClientRect(): the account
+            // dialog scales in during its entrance animation, so its visual
+            // bounding box is briefly narrower than the final layout. GIS
+            // keeps that first width, leaving an empty strip at the right edge.
+            const availableWidth = button.clientWidth;
             if (availableWidth < 200) return;
             const width = Math.min(400, availableWidth);
             if (width === renderedWidth) return;
