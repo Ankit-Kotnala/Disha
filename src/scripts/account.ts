@@ -48,6 +48,8 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
   let tokenFlow = false;
   let googleAvailable = false;
   let githubAvailable = false;
+  let githubSignInPending = false;
+  let githubPendingTimer: number | undefined;
   let githubStatus: "checking" | "not-configured" | "unreachable" = "checking";
   bindSyncControls(root, signal);
 
@@ -59,7 +61,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     if (title && !tokenFlow) title.textContent = session ? "Your account" : "Sign in to OpenLearning";
     if (unavailable) unavailable.hidden = googleAvailable;
     if (button) button.hidden = !googleAvailable;
-    if (githubButton) githubButton.disabled = !githubAvailable;
+    if (githubButton) githubButton.disabled = !githubAvailable || githubSignInPending;
     if (githubAvailability) {
       githubAvailability.hidden = githubAvailable;
       githubAvailability.textContent = githubStatus === "checking"
@@ -70,6 +72,25 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     }
     if (importWrap) importWrap.hidden = !session || !hasGuestProgress();
     if (reauth) reauth.hidden = !session || readSyncStatus() !== "expired";
+  };
+
+  const setGitHubPending = (pending: boolean) => {
+    githubSignInPending = pending;
+    if (githubPendingTimer !== undefined) {
+      window.clearTimeout(githubPendingTimer);
+      githubPendingTimer = undefined;
+    }
+    if (pending) {
+      githubPendingTimer = window.setTimeout(() => {
+        githubPendingTimer = undefined;
+        githubSignInPending = false;
+        if (message?.textContent === "Connecting to GitHub…") {
+          message.textContent = "GitHub sign-in didn’t start. Please try again.";
+        }
+        render();
+      }, 15000);
+    }
+    render();
   };
 
   root.querySelector<HTMLButtonElement>("[data-account-import]")?.addEventListener("click", () => {
@@ -87,15 +108,23 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
     if (message) message.textContent = "Sign in again to continue syncing your progress.";
   });
   githubButton?.addEventListener("click", () => {
-    if (!githubAvailable || !githubButton) return;
-    githubButton.disabled = true;
+    if (!githubAvailable || githubSignInPending || !githubButton) return;
+    setGitHubPending(true);
     if (message) message.textContent = "Connecting to GitHub…";
     try { beginGitHubSignIn(); }
     catch {
-      githubButton.disabled = false;
+      setGitHubPending(false);
       if (message) message.textContent = "GitHub sign-in is unavailable. Please try again later.";
     }
   }, { signal });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    setGitHubPending(false);
+    if (message?.textContent === "Connecting to GitHub…") message.textContent = "";
+  }, { signal });
+  signal.addEventListener("abort", () => {
+    if (githubPendingTimer !== undefined) window.clearTimeout(githubPendingTimer);
+  }, { once: true });
   window.addEventListener("openlearning:session-change", render, { signal });
   window.addEventListener("openlearning:sync-change", render, { signal });
   root.addEventListener("openlearning:email-action", () => { tokenFlow = true; render(); }, { signal });
