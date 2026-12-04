@@ -109,7 +109,7 @@
 .account-dialog-divider::before, .account-dialog-divider::after { flex: 1; height: 1px; background: #e2e6ea; content: ""; }
 .account-dialog-divider-social { margin: 0 0 12px; }
 .account-dialog-divider-email { margin: 17px 0 13px; }
-.account-dialog-providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
+.account-dialog-providers { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: start; gap: 10px; }
 .account-dialog-provider { width: 100%; min-width: 0; }
 .account-dialog-google {
   display: flex;
@@ -122,9 +122,10 @@
   overflow: visible;
   border-radius: 8px;
 }
-/* Keep Google's cross-origin button at its measured host width; don't crop its logo or label. */
-.account-dialog-google > div { max-width: 100%; margin-inline: auto; }
-.account-dialog-google iframe { display: block; max-width: 100%; border: 0; }
+/* Google may render wider than the requested minimum width. Keep the iframe
+   at its native size so its cross-origin contents and rounded border stay intact. */
+.account-dialog-google > div { margin-inline: auto; }
+.account-dialog-google iframe { display: block; border: 0; }
 .account-dialog-google-loading, .account-dialog-google-placeholder {
   display: flex;
   align-items: center;
@@ -267,7 +268,7 @@
   .account-dialog-context-foot { margin-top: 10px; padding-top: 0; }
 }
 
-@container (max-width: 430px) {
+@container (max-width: 630px) {
   .account-dialog-providers { grid-template-columns: minmax(0, 1fr); gap: 9px; }
 }
 
