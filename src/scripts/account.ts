@@ -181,7 +181,7 @@ function setupAccount(root: HTMLElement, signal: AbortSignal) {
               window.google.accounts.id.renderButton(button, {
                 type: "standard",
                 theme: "outline",
-                size: "large",
+                size: "medium",
                 text: "continue_with",
                 shape: "rectangular",
                 logo_alignment: "center",
