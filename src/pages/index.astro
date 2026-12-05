@@ -54,12 +54,12 @@ const suggestionData = JSON.stringify(suggestionIndex).replace(/</g, "\\u003c");
     </script>
     <script is:inline>
       try {
-        if (!localStorage.getItem("dishastack:welcome-seen")) {
+        if (!sessionStorage.getItem("dishastack:welcome-seen")) {
           document.documentElement.classList.add("first-visit");
-          localStorage.setItem("dishastack:welcome-seen", "1");
+          sessionStorage.setItem("dishastack:welcome-seen", "1");
         }
       } catch {
-        // When storage is unavailable, show the introduction without remembering the visit.
+        // When tab storage is unavailable, show the introduction without remembering the visit.
         document.documentElement.classList.add("first-visit");
       }
       if (document.documentElement.classList.contains("first-visit")) {
